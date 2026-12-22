@@ -66,21 +66,25 @@
       h("div", { class: "std-pop-title" }, t("std_title")),
       codes.map((c) => h("div", { class: "std-item" }, h("b", {}, t("std_" + c + "_code")), h("span", {}, t("std_" + c)))),
       portrait.length ? [h("div", { class: "std-pop-title por-title" }, t("por_title")), KIT.portraitItems(portrait)] : null);
+    /* The note opens beside the panel, so the number pad always stays in full view (shared/screens.css) */
+    pop.prepend(h("button", { type: "button", class: "std-close", "aria-label": t("close_note"), onclick: () => { toggle(false); btn.focus(); } }, "×"));
     const toggle = (open) => {
       const isOpen = open ?? pop.hidden;
       pop.hidden = !isOpen;
+      const job = wrap.closest(".job");
+      if (isOpen && job) job.append(pop); else if (!isOpen && pop.parentNode !== wrap) wrap.append(pop);
       btn.setAttribute("aria-expanded", String(isOpen));
       wrap.classList.toggle("open", isOpen);
     };
     btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
-    const close = (e) => { if (!wrap.contains(e.target)) toggle(false); };
+    const close = (e) => { if (!wrap.contains(e.target) && !pop.contains(e.target)) toggle(false); };
     document.addEventListener("pointerdown", close);
     KIT.onLeave(() => document.removeEventListener("pointerdown", close));
     /* The first standard in kid-friendly words, always in view under the chip. It shows only in the warm look on a
        wide window, where the coach's bubble has left the panel and there is room (shared/warm.css). */
     const line = h("p", { class: "std-line" }, t("std_" + codes[0]));
     wrap.append(btn, line, pop);
-    return { el: wrap, set(newCodes) { const n = KIT.standardsChip(newCodes, portrait); wrap.replaceWith(n.el); return n; } };
+    return { el: wrap, set(newCodes) { toggle(false); const n = KIT.standardsChip(newCodes, portrait); wrap.replaceWith(n.el); return n; } };
   };
 
   /* ---------- Right answers in a row ----------
@@ -130,7 +134,37 @@
     const fb = h("div", { class: "feedback", role: "status", "aria-live": "polite" });
     const panel = h("aside", { class: "panel" }, head, coach, fb, work);
     const root = h("section", { class: "job" }, stage, panel);
+    /* When a long question, a hint, or Spanish makes the panel too tall, close it up a step at a time (fit1 to fit3 in
+       shared/screens.css), so every button and number key stays in view. */
+    const fitPanel = () => {
+      root.classList.remove("fit1", "fit2", "fit3");
+      if (!panel.isConnected) return;
+      const over = () => work.scrollHeight > work.clientHeight + 1 ||
+        work.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom);
+      for (let n = 1; n <= 3 && over(); n++) root.classList.add("fit" + n);
+    };
+    new MutationObserver(fitPanel).observe(panel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden"] });
+    new MutationObserver(fitPanel).observe(root, { childList: true });   // help opened or closed
+    if ("ResizeObserver" in window) new ResizeObserver(fitPanel).observe(panel);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPanel);
+
     const isJob = KIT.JOBS.indexOf(o.id) >= 0;
+
+    /* The coach's face shows how it is going: "calm" (a question), "kind" (a wrong answer), "thinking" (working out an
+       example), or "happy" (a right answer). The pictures are KIT.coachFaces[name], made with the coach's cheer
+       (js/coach-cheer.js). Without them, or while a patient is the one talking, the picture stays as it is. */
+    let mood = "calm";
+    const nameTab = coach.querySelector(".coach-name"), coachTalks = () => !nameTab || (!nameTab.hidden && nameTab.textContent === KIT.GAME.coachName);
+    KIT.coachMood = (name) => {
+      mood = name;
+      const faces = KIT.coachFaces || {}, slot = coach.querySelector(".avatar"), now = slot.firstElementChild;
+      if (!faces[name] || !now || !coachTalks()) return;
+      if (now.dataset.mood === name) return;
+      const face = KIT.art.withPic(faces, name, faces.bg || "#FBE9B7")();   // cropped like the coach's other pictures
+      face.dataset.mood = name;
+      slot.replaceChildren(face);
+    };
+    KIT.coachMood("calm");
 
     /* ---------- The coach over the scene ----------
        Students look at the scene, not the side panel, so help and praise show up there.
@@ -142,6 +176,7 @@
       guideEl.remove(); guideEl = null; root.classList.remove("has-guide");
       stage.removeEventListener("pointerdown", outside, true);
       const fn = guideDone; guideDone = null;
+      if (mood !== "happy") KIT.coachMood("calm");
       if (!silent) KIT.stopSpeaking();
       if (fn && !silent) fn();
     };
@@ -150,6 +185,7 @@
     function guide(html, o) {
       o = o || {};
       closeGuide(true);
+      KIT.coachMood(o.kind === "example" || o.kind === "together" ? "thinking" : "kind");
       const face = coach.querySelector(".avatar");
       const text = h("div", { class: "guide-text", html });
       const say = () => KIT.speak((o.title ? o.title + ". " : "") + KIT.plain(text.innerHTML));
@@ -167,7 +203,8 @@
       guideDone = o.onClose || null;
       /* In the warm look the help takes the place of the coach's large bubble, which lies across the scene and the
          strip below it, so it hangs from the whole job and not from the scene alone (shared/warm.css) */
-      if (document.body.classList.contains("warm")) { root.append(guideEl); root.classList.add("has-guide"); } else stage.append(guideEl);
+      endCheer(); if (document.body.classList.contains("warm")) { root.append(guideEl); root.classList.add("has-guide"); } else stage.append(guideEl);
+      root.style.setProperty("--guide-h", guideEl.offsetHeight + "px");   // in a narrow window the scene shrinks to make room (shared/screens.css)
       if (!o.sticky) { stage.addEventListener("pointerdown", outside, true); setTimeout(() => { const b = more || ok; if (b.isConnected) b.focus({ preventScroll: true }); }, 60); }
       /* Zoomed in, the page scrolls and the help can start below the bottom edge, so bring it into view */
       const under = guideEl.getBoundingClientRect().bottom + 8 - innerHeight;
@@ -178,29 +215,36 @@
     }
     KIT.onLeave(() => closeGuide(true));
 
-    let cheerEl = null, cheerTimer = 0;
+    /* The cheer takes over the coach's speech bubble, so it never covers the scene. A new question ends it. */
+    let cheerEl = null, cheerTimer = 0, cheerAt = 0;
+    const endCheer = () => { clearTimeout(cheerTimer); if (!cheerEl) return; cheerEl.remove(); if (cheerEl._body) cheerEl._body.remove(); cheerEl = null; coach.classList.remove("cheering"); };
     function cheer() {
       const n = KIT.streak.right();
+      KIT.coachMood("happy");
       const big = n >= 3 && (n === 3 || n % 5 === 0);
-      clearTimeout(cheerTimer);
-      if (cheerEl) cheerEl.remove();
-      const pic = KIT.cheerPic;
+      endCheer();
+      const pic = KIT.cheerPic, k = pic ? 104 / pic.h : 1, px = (v) => (v * k).toFixed(1) + "px";
       const body = pic
-        ? h("div", { class: "cheer-sprite", style: `width:${pic.w}px;height:${pic.h}px;background-image:url(${pic.src});--frames:${pic.n};--strip:-${pic.n * pic.w}px;--rest:-${4 * pic.w}px` })
+        ? h("div", { class: "cheer-sprite", style: `width:${px(pic.w)};height:${px(pic.h)};background-size:${px(pic.n * pic.w)} ${px(pic.h)};background-image:url(${pic.src});--frames:${pic.n};--strip:-${px(pic.n * pic.w)};--rest:-${px(4 * pic.w)}` })
         : h("div", { class: "cheer-face" }, KIT.GAME.coach ? KIT.GAME.coach() : null);
       /* On a big streak, the crew members met so far join in */
       const friends = big ? KIT.GAME.careers.filter((c) => store.s.careers[c.id]).slice(0, 3).map((c, i) => h("div", { class: "cheer-friend", style: `animation-delay:${0.12 + i * 0.1}s` }, c.art())) : [];
       cheerEl = h("div", { class: "cheer" + (big ? " big" : ""), "aria-hidden": "true" },
-        h("div", { class: "cheer-crew" }, body, friends),
         h("div", { class: "cheer-words" },
           h("div", { class: "cheer-praise" }, KIT.streak.praise(big)),
-          n >= 2 ? h("div", { class: "cheer-streak" }, KIT.replayIcons ? KIT.replayIcons.zap() : "⚡", " " + t("streak_n", { n })) : null));
-      stage.append(cheerEl);
-      if (big) { KIT.confetti(); KIT.announce(t("streak_n", { n })); }
-      const el = cheerEl;
-      cheerTimer = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, big ? 3000 : 2200);
+          n >= 2 ? h("div", { class: "cheer-streak" }, KIT.replayIcons ? KIT.replayIcons.zap() : "⚡", " " + t("streak_n", { n })) : null),
+        friends.length ? h("div", { class: "cheer-crew" }, friends) : null);
+      cheerEl._body = h("div", { class: "cheer-body", "aria-hidden": "true" }, body);
+      coach.querySelector(".bubble").append(cheerEl);
+      coach.append(cheerEl._body);
+      coach.classList.add("cheering");
+      if (big) KIT.announce(t("streak_n", { n }));
+      cheerAt = performance.now();
+      cheerTimer = setTimeout(endCheer, big ? 3000 : 2200);
     }
-    KIT.onLeave(() => { clearTimeout(cheerTimer); if (cheerEl) cheerEl.remove(); });
+    KIT.onLeave(endCheer);
+    /* The next question is here: stop cheering. If it came with the cheer itself, keep the cheer up for a moment. */
+    const questionIn = () => { if (!cheerEl) return; if (performance.now() - cheerAt > 200) endCheer(); else { clearTimeout(cheerTimer); cheerTimer = setTimeout(endCheer, 1100); } };
 
     /* ---------- Supply crates for the career mini game ----------
        Finishing a round of a main job drops a crate into the mini game (KIT.store.crate in shared/core.js).
@@ -211,7 +255,7 @@
       clearTimeout(crateTimer);
       if (crateEl) crateEl.remove();
       crateEl = h("div", { class: "crate-note", role: "status" }, KIT.crateIcon(), h("span", {}, t("crate_note", { game: t("mini_title") })));
-      stage.append(crateEl);
+      (document.querySelector("#topbar .tb-spacer") || stage).append(crateEl);   // in the top bar, never over the scene
       KIT.announce(t("crate_note", { game: t("mini_title") }));
       const el = crateEl;
       crateTimer = setTimeout(() => el.remove(), 3600);
@@ -231,8 +275,12 @@
       /* Adaptive difficulty: show the level for the skill this round practices (see shared/adapt.js) */
       setTrack(tr) { track = tr; lvlEl.replaceChildren(tr ? KIT.adapt.badge(tr) : ""); },
       setStandards(codes) { chip = chip.set(codes); },
-      clearStage() { svg.replaceChildren(); },
+      clearStage() { svg.replaceChildren(); stage.querySelectorAll(".stage-sign").forEach((x) => x.remove()); },
+      /* A fact about the scene ("Fence bought: 30 ft"), pinned to the bottom corner where no label or grid is */
+      sign(text, icon) { stage.append(h("div", { class: "stage-sign" }, icon || null, h("span", {}, text))); },
       setPrompt(html) {
+        questionIn();
+        KIT.coachMood("calm");
         prompt.innerHTML = html;
         prompt.classList.remove("pop"); void prompt.offsetWidth; prompt.classList.add("pop");
         if (store.s.settings.autoRead) KIT.speak(KIT.plain(html));
@@ -242,13 +290,14 @@
       setFeedback(html, kind, o) {
         fb.className = "feedback" + (kind ? " " + kind : "");
         fb.innerHTML = html || "";
+        root.classList.toggle("has-fb", !!html);
         if (html) KIT.announce(html);
         if (!(o && o.quiet)) closeGuide(true);
         if (!html) return;
         if (kind === "hint" || kind === "reveal") {
           KIT.streak.miss();
           if (!(o && o.quiet)) guide(html, { kind, title: kind === "reveal" ? t("guide_reveal_title") : null });
-        } else if (kind === "good" && !(o && o.again)) { if (o && o.quiet) KIT.streak.right(); else cheer(); }
+        } else if (kind === "good" && !(o && o.again)) { if (o && o.quiet) { KIT.streak.right(); KIT.coachMood("happy"); } else cheer(); }
       },
       guide, closeGuide, cheer,
       setWork(...els) { work.replaceChildren(...els); },

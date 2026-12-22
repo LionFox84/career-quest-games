@@ -21,11 +21,12 @@
   <noscript>This game needs JavaScript turned on.</noscript>
 
   <!-- Waiting Room, Clinic Rush's career mini game. It is its own page so the main game's page does not grow.
-       Its clinic is clay blocks made in code (js/wait-scene.js), so it does not load the main game's furniture models.
+       Its rooms use the main game's furniture and light (js/rooms-cr.js and js/clay-cr.js), but not the rest of that game.
        Plain script tags (no build step) so it runs by opening this file. -->
   <script src="../shared/strings.js"></script>
   <script src="../shared/strings-mini.js"></script>
   <script src="js/strings.js"></script>
+  <script src="js/strings-afternoon.js"></script>
   <script src="js/strings-wait.js"></script>
   <script src="js/game.js"></script>
   <script src="../shared/core.js"></script>
@@ -35,7 +36,9 @@
   <script src="js/portraits.js"></script>
   <script src="../shared/ui.js"></script>
   <script src="../shared/three.min.js"></script>
-  <script src="../valley-grower/js/vg3d.js"></script>
+  <script src="../shared/vg3d.js"></script>
+  <script src="../shared/clay-kit.js"></script>
+  <script src="../shared/clay-farm.js"></script>
   <script src="../shared/kk/kaykit-lite.js"></script>
   <script src="../shared/kk/kk-rig.js"></script>
   <script src="../shared/kk/kk-gear.js"></script>
@@ -44,6 +47,8 @@
   <script src="../shared/mini.js"></script>
   <script src="../shared/pics-people.js"></script>
   <script src="../shared/mini-more.js"></script>
+  <script src="js/clay-cr.js"></script>
+  <script src="js/rooms-cr.js"></script>
   <script src="js/wait-scene.js"></script>
   <script src="js/wait.js"></script>
   <script src="../shared/demo.js"></script>

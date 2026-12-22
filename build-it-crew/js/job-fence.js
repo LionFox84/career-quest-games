@@ -108,8 +108,8 @@
       sh.svg.append(
         lbl(f, L / 2, 0, 0, -32, L + " " + t("u_ft")),
         lbl(f, L / 2, Wd, 0, 34, L + " " + t("u_ft")),
-        qLabel,
-        rollSign(t("fence_bought", { p: P })));
+        qLabel);
+      sh.sign(t("fence_bought", { p: P }), rollIcon());
       sh.setPrompt(t("f3_prompt", { p: P, l: L }));
       sh.askNumber({
         unit: t("u_ft"), answer: Wd, track: "perim",
@@ -128,14 +128,10 @@
     /* A label beside grid point (i, j), moved dx and dy stage units away from it */
     function lbl(f, i, j, dx, dy, text, o) { const p = f.P(i, j); return art.label(p[0] + dx, p[1] + dy, text, o); }
 
-    function rollSign(text) {
-      const g = s("g", { class: "top-sign", transform: "translate(400 44)" });   // top-sign: slides down clear of the coach's bubble
-      g.append(
-        s("rect", { x: -150, y: -24, width: 300, height: 48, rx: 12, fill: "#FFF8E1", stroke: "#7A4A21", "stroke-width": 3 }),
-        s("circle", { cx: -122, cy: 0, r: 14, fill: "#C98B4E", stroke: "#7A4A21", "stroke-width": 3 }),
-        s("circle", { cx: -122, cy: 0, r: 5, fill: "#7A4A21" }),
-        s("text", { x: 14, y: 8, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: "#1F2A44" }, text));
-      return g;
+    /* A roll of fence, for the sign that says how much was bought */
+    function rollIcon() {
+      return s("svg", { viewBox: "0 0 32 32", "aria-hidden": "true" },
+        s("circle", { cx: 16, cy: 16, r: 14, fill: "#C98B4E", stroke: "#7A4A21", "stroke-width": 3 }), s("circle", { cx: 16, cy: 16, r: 5, fill: "#7A4A21" }));
     }
   };
 })();

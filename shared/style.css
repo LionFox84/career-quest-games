@@ -1,5 +1,6 @@
 /* Shared styles for all games. Designed for a 1366 x 768 Chromebook screen (Lenovo 300e),
    and it scales down to smaller windows. */
+@font-face { font-family: "Nunito"; src: url("nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: block; }
 :root {
   --ink: #1F2A44;
   --ink-soft: #4A5672;

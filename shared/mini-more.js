@@ -2,7 +2,7 @@
    Loaded by a mini game page after shared/mini.js. My Farm does not need it.
 
    - KIT.mini.LOOKS, lookEntry, lookFace: the six preset looks a player picks from, as a 3D person or a flat face
-   - KIT.mini.people3d(st): people on a 3D stage (valley-grower/js/vg3d.js) who idle, walk, wave, and cheer, and a
+   - KIT.mini.people3d(st): people on a 3D stage (shared/vg3d.js) who idle, walk, wave, and cheer, and a
                             picture of one for the closet
    - KIT.mini.crew(after):  every career person in this game on one list, with the gifts each still has to give
    - KIT.mini.steps(o):     a short "Try my job" task made of steps. A wrong answer is explained and costs nothing

@@ -30,8 +30,9 @@
     };
   }
   const count = (rows) => Object.values(lines(rows)).filter(Boolean).length;
-  function drawShape(svg, rows, color) {
-    const grid = art.pixelGrid(rows[0].length, rows.length, { x: 190, y: 90, w: 420, h: 380 }, { color: color || "#B39DDB" });
+  /* Without a place, the shape is a small picture for the coach's help. With one, it is on the studio's monitor. */
+  function drawShape(svg, rows, color, place) {
+    const grid = art.pixelGrid(rows[0].length, rows.length, place || { x: 190, y: 90, w: 420, h: 380 }, { color: color || "#B39DDB" });
     grid.load(rows);
     svg.append(grid.g);
     return grid;
@@ -44,6 +45,22 @@
     if (L.d1) ln(x0 - e, y0 - e, x1 + e, y1 + e);
     if (L.d2) ln(x1 + e, y0 - e, x0 - e, y1 + e);
   }
+  /* The monitor in the game studio: a dark screen with a bar of words across the top. b is the whole screen.
+     Words with two sentences go on two lines. */
+  function monitor(svg, b, words, o) {
+    const B = KIT.ssBoard, say = words ? words.split(/(?<=\.) /) : [], bar = say.length > 1 ? 84 : 56;
+    svg.append(B.screen(b), s("rect", { x: b.x, y: b.y, width: b.w, height: bar, fill: "#3B3578" }));
+    say.forEach((line, i) => svg.append(B.say(b.x + b.w / 2, b.y + (say.length > 1 ? 35 + i * 34 : 38), line, Object.assign({ "font-size": 28 }, o))));
+    KIT.ssRoom(svg, "studio", b);
+  }
+  const SHAPE_AT = { x: 232, y: 96, w: 460, h: 420 }, SHAPE_SCREEN = { x: 0, y: 0, w: 736, h: 556 };
+  /* Round 2's screen: the shape on the right and the fold line buttons on the left */
+  function shapeScreen(svg, rows, color) {
+    monitor(svg, SHAPE_SCREEN);
+    const grid = drawShape(svg, rows, color, SHAPE_AT);
+    return { grid, tools: foldTools(svg, grid) };
+  }
+
   /* Does a line of symmetry of this shape cut through squares (not along a grid line)? Up-down and side-to-side lines do
      when the shape is an odd number of squares across, and corner-to-corner lines always do. */
   const cuts = (rows) => { const L = lines(rows); return (L.v && rows[0].length % 2 === 1) || (L.h && rows.length % 2 === 1) || L.d1 || L.d2; };
@@ -59,13 +76,14 @@
   function foldTools(svg, grid) {
     const layer = s("g", { class: "try-lines" }), tools = s("g", { class: "fold-tools" });
     const shown = {};
-    tools.append(art.stageText(96, 118, t("sp2_try"), { "font-size": 17, fill: "#FFD23F" }));
+    const words = t("sp2_try");
+    tools.append(s("path", { d: "M196 56V556", stroke: "#3B3578", "stroke-width": 6 }), KIT.ssBoard.say(22, 38, words, { "text-anchor": "start", "font-size": 32, fill: "#FFD84A" }));
     FOLDS.forEach((k, i) => {
-      const y = 140 + i * 78, c = [96, y + 32];
-      const mark = { v: [c[0], c[1] - 20, c[0], c[1] + 20], h: [c[0] - 20, c[1], c[0] + 20, c[1]], d1: [c[0] - 16, c[1] - 16, c[0] + 16, c[1] + 16], d2: [c[0] + 16, c[1] - 16, c[0] - 16, c[1] + 16] }[k];
+      const y = 76 + i * 118, c = [98, y + 52];
+      const mark = { v: [c[0], c[1] - 36, c[0], c[1] + 36], h: [c[0] - 36, c[1], c[0] + 36, c[1]], d1: [c[0] - 30, c[1] - 30, c[0] + 30, c[1] + 30], d2: [c[0] + 30, c[1] - 30, c[0] - 30, c[1] + 30] }[k];
       const btn = s("g", { class: "fold-btn", "aria-pressed": "false" },
-        s("rect", { x: 60, y, width: 72, height: 64, rx: 14 }),
-        s("rect", { x: c[0] - 13, y: c[1] - 13, width: 26, height: 26, rx: 4, class: "fold-ico" }),
+        s("rect", { x: 34, y, width: 128, height: 104, rx: 8 }),
+        s("rect", { x: c[0] - 23, y: c[1] - 23, width: 46, height: 46, rx: 3, class: "fold-ico" }),
         s("line", { x1: mark[0], y1: mark[1], x2: mark[2], y2: mark[3], class: "fold-mark" }));
       const toggle = () => {
         if (shown[k]) { shown[k].remove(); shown[k] = null; KIT.sfx.tap(); }
@@ -77,7 +95,8 @@
       tools.append(btn);
     });
     svg.append(layer, tools);
-    return { clear() { layer.remove(); tools.remove(); } };
+    /* After the answer the buttons stay as they are but can't be used, so the screen keeps its shape */
+    return { clear() { layer.remove(); tools.classList.add("off"); tools.querySelectorAll(".fold-btn").forEach((b) => { b.removeAttribute("tabindex"); b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-disabled", "true"); }); } };
   }
 
   /* A small shape for the coach's worked example: its lines of symmetry drawn on it, or (for "try one together")
@@ -94,7 +113,8 @@
     };
     return { q: "", answer: count(rows), unit: t("u_lines"), steps: (a) => pic(a.indexOf("?") < 0) + t("ex_sym_steps", { n: a }) };
   }
-  KIT.ssSym = { SHAPES, lines, count, cuts, drawShape, drawLines, foldTools, example: symExample };
+  KIT.ssSym = { SHAPES, lines, count, cuts, screen: shapeScreen, drawLines, example: symExample };
+  KIT.ssMonitor = monitor;
 
   /* ---------- Animation patterns ---------- */
   /* R gives random numbers; lv is 0 to 2. Returns the numbers shown, the frame asked for, and the rule. */
@@ -118,22 +138,26 @@
     return { seq, shown: 4, ask, answer: seq[ask - 1], rule, k, last: seq[3], next: seq[4] };
   }
   function drawPattern(svg, p, color) {
-    const n = p.ask, w = Math.min(140, 720 / n), x0 = 400 - (n * w) / 2, y = 190;
-    svg.append(art.techBg(), s("rect", { x: x0 - 14, y: y - 34, width: n * w + 28, height: 250, rx: 16, fill: "#0F1730", stroke: "#5C6BC0", "stroke-width": 4 }));
+    const n = p.ask, w = n > 5 ? 136 : 160, W = n * w + 40, x0 = 20, y = 104, B = KIT.ssBoard;
+    KIT.ssMonitor(svg, { x: 0, y: 0, w: W, h: 420 }, t("pt_strip"));
+    /* the film: a dark strip with holes along both edges */
+    svg.append(s("rect", { x: 0, y: y - 34, width: W, height: 336, fill: "#0F1430" }));
+    let holes = ""; for (let x = 12; x < W - 12; x += 32) holes += `M${x} ${y - 24}h14v14h-14ZM${x} ${y + 278}h14v14h-14Z`;
+    svg.append(s("path", { d: holes, fill: "#5A6299", "shape-rendering": "crispEdges" }));
     const cells = [];
     for (let i = 0; i < n; i++) {
       const cx = x0 + i * w + w / 2, known = i < p.shown, isAsk = i === n - 1;
       const g = s("g", {},
-        s("rect", { x: cx - w / 2 + 6, y, width: w - 12, height: 120, rx: 10, fill: isAsk ? "#3A2F6B" : "#26325A", stroke: isAsk ? "#FFD23F" : "#3A4668", "stroke-width": 3 }),
-        s("rect", { x: cx - w / 2 + 14, y: y - 22, width: 12, height: 10, rx: 2, fill: "#3A4668" }), s("rect", { x: cx + w / 2 - 26, y: y - 22, width: 12, height: 10, rx: 2, fill: "#3A4668" }),
-        s("text", { x: cx, y: y + 150, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#9FB0E8" }, t("pt_frame", { n: i + 1 })));
-      const sprite = art.critter(cx, y + 48 - (known ? (i % 2) * 10 : 0), Math.min(56, w * 0.5), known ? color || "#43C59E" : "#4A5672");
-      const num = s("text", { x: cx, y: y + 108, "text-anchor": "middle", "font-size": 30, "font-weight": 900, fill: isAsk ? "#FFD23F" : "#fff" }, known ? p.seq[i] : isAsk ? "?" : "…");
+        s("rect", { x: cx - w / 2 + 5, y, width: w - 10, height: 216, rx: 4, fill: isAsk ? "#4B3A96" : "#2C3568", stroke: isAsk ? "#FFD84A" : "#5A6299", "stroke-width": isAsk ? 6 : 4 }),
+        s("rect", { x: cx - w / 2 + 12, y: y + 122, width: w - 24, height: 5, fill: isAsk ? "#6C5AC0" : "#46508E" }),
+        B.say(cx, y + 256, t("pt_frame", { n: i + 1 }), { "font-size": Math.min(26, w / (t("pt_frame", { n: 1 }).length * 0.6)), fill: "#C5CEFF" }));
+      /* every second frame is the other pose, a little higher, so the strip looks like it moves */
+      const size = w * 0.6, sprite = art.critter(cx, y + 122 - size / 2 - (known && i % 2 ? 12 : 0), size, known ? color || "#43C59E" : "#6A6FA8", i % 2 === 1);
+      const num = B.say(cx, y + 186, known ? p.seq[i] : isAsk ? "?" : "…", { "font-size": 50, fill: isAsk ? "#FFD84A" : "#FFFFFF" });
       g.append(sprite, num);
       svg.append(g);
       cells.push({ num });
     }
-    svg.append(art.stageText(400, 100, t("pt_strip"), { "font-size": 24 }));
     return { fill() { cells.forEach((c, i) => (c.num.textContent = p.seq[i])); } };
   }
   const patternVars = (p) => ({ a: p.seq[0], b: p.seq[1], c: p.seq[2], d: p.seq[3], k: p.k, n: p.answer, next: p.next, f: p.ask, rule: t("pt_rule_" + p.rule, { k: p.k }) });
@@ -142,6 +166,15 @@
     const p = makePattern(KIT.ssRand, 0), v = patternVars(p);
     return KIT.example(t("sp3_prompt", v), "sp3_reveal", v, "n", p.answer);
   }
+  /* Half a sprite on the monitor, with the mirror line and its name. flat: the line goes side to side. */
+  KIT.ssMirror = {
+    at: { x: 60, y: 90, w: 640, h: 440 },
+    draw(svg, grid, flat) {
+      const f = grid.f, mx = f.X(grid.W / 2), my = f.Y(grid.H / 2), gw = grid.W * f.u, w = Math.max(gw + 120, 620);
+      monitor(svg, { x: 380 - w / 2, y: 0, w, h: f.Y(grid.H) + 40 }, t("sp_mirror_line"), { fill: "#FFC46B", "font-size": 34 });
+      svg.append(grid.g, flat ? s("line", { x1: f.X(0) - 36, y1: my, x2: f.X(grid.W) + 36, y2: my, class: "sym-line" }) : s("line", { x1: mx, y1: 62, x2: mx, y2: f.Y(grid.H) + 28, class: "sym-line" }));
+    }
+  };
   KIT.ssPattern = { make: makePattern, draw: drawPattern, vars: patternVars, example: patternExample };
 
   /* ---------- The job ---------- */
@@ -162,7 +195,7 @@
       const flat = lv === 3;                       // top level: the mirror line goes side to side
       const given = (r, c) => flat ? r < H / 2 : c < W / 2;
       const twin = (r, c) => flat ? [H - 1 - r, c] : [r, W - 1 - c];
-      const grid = art.pixelGrid(W, H, { x: 150, y: 80, w: 500, h: 400 }, { color });
+      const grid = art.pixelGrid(W, H, KIT.ssMirror.at, { color });
       // Random half sprite: about half the pixels on, and something touching the mirror line
       let tries = 0, n, edge;
       do {
@@ -170,10 +203,7 @@
         grid.each((r, c) => { if (given(r, c)) { const v = Math.random() < 0.5; grid.set(r, c, v); if (v) { n++; if (flat ? r === H / 2 - 1 : c === W / 2 - 1) edge++; } } });
       } while (++tries < 60 && (n < (W * H) / 2 * 0.4 || n > (W * H) / 2 * 0.65 || edge < 2));
       const f = grid.f;
-      const line = flat
-        ? s("line", { x1: f.X(0) - 30, y1: f.Y(H / 2), x2: f.X(W) + 30, y2: f.Y(H / 2), class: "sym-line" })
-        : s("line", { x1: f.X(W / 2), y1: f.Y(0) - 30, x2: f.X(W / 2), y2: f.Y(H) + 30, class: "sym-line" });
-      sh.svg.append(art.techBg(), grid.g, line, art.stageText(400, 44, t("sp_mirror_line"), { "font-size": 20, fill: "#FFB347" }));
+      KIT.ssMirror.draw(sh.svg, grid, flat);
       const paint = KIT.ssPaint(sh, grid, (r, c) => !given(r, c), (r, c) => t("px_label", { r: r + 1, c: c + 1 }));
       const wrongCells = () => { const bad = []; grid.each((r, c, el) => { el.classList.remove("wrong"); if (!given(r, c)) { const [tr, tc] = twin(r, c); if (grid.get(r, c) !== grid.get(tr, tc)) bad.push(el); } }); return bad; };
       sh.setPrompt(t(flat ? "sp1_prompt_flat" : "sp1_prompt"));
@@ -200,23 +230,20 @@
       const lv = AD.level("sprite");
       if (lv > 1) { ask(R.pick(SHAPES[lv])); return; }
       const rows = ["11111", "00100", "00100", "00100", "00100"];
-      sh.svg.append(art.techBg());
-      const grid = drawShape(sh.svg, rows, color), f = grid.f, mx = (f.X(0) + f.X(grid.W)) / 2;
+      monitor(sh.svg, SHAPE_SCREEN, t("sp2_demo_note"), { fill: "#FFC46B" });
+      const grid = drawShape(sh.svg, rows, color, { x: 138, y: 122, w: 460, h: 400 }), f = grid.f, mx = (f.X(0) + f.X(grid.W)) / 2;
       /* The left half, as a see-through copy that folds over the line onto the right half */
       const fold = s("g", { class: "fold-half", style: `transform-origin:${mx}px 0` });
       grid.each((r, c) => { if (grid.get(r, c) && f.X(c) < mx) fold.append(s("rect", { x: f.X(c) + 2, y: f.Y(r) + 2, width: Math.min(f.X(c + 1), mx) - f.X(c) - 2, height: f.u - 4 })); });
       const [a, b, c2, d] = [mx, f.Y(0) - 26, mx, f.Y(grid.H) + 26];
-      sh.svg.append(fold, s("line", { x1: a, y1: b, x2: c2, y2: d, class: "sym-line fold-in" }),
-        art.stageText(400, 44, t("sp2_demo_note"), { "font-size": 20, fill: "#FFB347" }));
+      sh.svg.append(fold, s("line", { x1: a, y1: b, x2: c2, y2: d, class: "sym-line fold-in" }));
       sh.setPrompt(t("sp2_demo"));
       const cutting = SHAPES[lv].filter(cuts);
       sh.nextButton(t("sp2_demo_ok"), () => { sh.clearStage(); ask(R.pick(cutting.length ? cutting : SHAPES[lv])); });
     }
     function ask(rows) {
       const n = count(rows);
-      sh.svg.append(art.techBg());
-      const grid = drawShape(sh.svg, rows, color);
-      const tools = foldTools(sh.svg, grid);
+      const { grid, tools } = shapeScreen(sh.svg, rows, color);
       sh.setPrompt(t("sp2_prompt"));
       AD.ask(sh, "sprite", {
         unit: t("u_lines"), answer: n, hints: [t("sp2_h1"), t("sp2_h2")], reveal: t(n ? "sp2_reveal" : "sp2_reveal0", { n }), good: t(n ? "sp2_good" : "sp2_good0", { n }),

@@ -17,17 +17,7 @@ Kenney (www.kenney.nl), CC0 1.0 Universal. https://kenney.nl/assets/mini-charact
 
 FURNITURE AND GARDEN
 
-The furniture and garden models in js/models.js come from these asset packs by
-Kay Lousberg (www.kaylousberg.com). All three are released under CC0 1.0 Universal
-(public domain dedication): free for any use, no attribution required. We credit them anyway.
-
-- KayKit Furniture Bits 1.0     https://kaylousberg.itch.io/furniture-bits
-- KayKit Restaurant Bits 1.0    https://kaylousberg.itch.io/restaurant-bits
-- KayKit City Builder Bits 1.0  https://kaylousberg.itch.io/city-builder-bits
-
-Source files: https://github.com/KayKit-Game-Assets
-License text: https://creativecommons.org/publicdomain/zero/1.0/
-
-The models were converted to a compact form (shape plus baked colors, slightly warmed
-to match the clay look). Walls, floors, trees, and medical equipment
-are drawn in code and are original to this project.
+Since 2026-12-22 the walls, floors, furniture, medical equipment, trees, and the rest of the garden are
+made in code and are original to this project (js/rooms-cr.js, js/clay-cr.js, and shared/clay-kit.js).
+Before that, the furniture came from KayKit Furniture Bits, Restaurant Bits, and City Builder Bits by
+Kay Lousberg (CC0 1.0 Universal).

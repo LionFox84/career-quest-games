@@ -33,70 +33,63 @@
   }
 
   /* ---------- The 3D clay room ----------
-     One room of the clinic on the small stage engine (../valley-grower/js/vg3d.js): the same white walls, floor colors,
-     furniture makers (KIT.crRef in world.js), and KayKit patients (kk-people.js) as the two shifts, without building a
-     whole clinic. The room is 8 tiles wide and 6 deep, open at the front, with the patient in the middle. */
+     One room of the clinic on the small stage engine (../shared/vg3d.js): the same walls, floor colors, furniture
+     (rooms-cr.js), light (clay-cr.js), and KayKit patients (kk-people.js) as the two shifts, without building a whole
+     clinic. The room is 8 tiles wide and 6 deep, open at the front, with the patient in the middle. */
   const V = KIT.vg3d, T3 = window.THREE;
-  const CAM = { pos: [0, 7.9, 10.6], look: [0, 0.8, -0.8], fov: 30, sky: "#EFE3CB" };
+  const CAM = { pos: [0, 7.9, 10.6], look: [0, 0.8, -0.8], fov: 30, sky: "#E4EAE6" };
   const HALFW = 4, BACK = -3.5, FRONT = 1.5;
   function room3d(st, type, name, look) {
-    const T = st.T, rs = KIT.crRoomStyle(type), REF = KIT.crRef, CLAY = REF.CLAY, L = KIT.crLooks;
+    const T = st.T, C = KIT.crClay, rs = KIT.crRoomStyle(type), L = KIT.crLooks, LOOKS = KIT.crLook;
     st.view(CAM);
-    st.grass("#EFE3CB", 60);
-    /* Floor: the room's color with soft speckles and tile lines */
+    C.scene(st, { at: [0, 0, -0.8], box: [-9, 9, -7, 7] });
+    /* Floor: the room's color, in the clinic's soft checks */
     st.patch(-HALFW, BACK, HALFW, FRONT + 1, 40, (g, w, h, ppu) => {
       g.fillStyle = rs.floor; g.fillRect(0, 0, w, h);
-      const r = V.rnd(look + 3);
-      for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.16)" : "rgba(120,80,40,.07)"; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 2.6, 0, 7); g.fill(); }
-      g.strokeStyle = "rgba(120,80,40,.09)"; g.lineWidth = 2;
+      g.fillStyle = "rgba(255,255,255,.2)"; for (let z = 0; z <= FRONT - BACK + 1; z++) for (let x = z % 2; x < HALFW * 2; x += 2) g.fillRect(x * ppu, z * ppu, ppu, ppu);
+      g.strokeStyle = "rgba(70,90,100,.07)"; g.lineWidth = 2;
       for (let x = 1; x < HALFW * 2; x++) { g.beginPath(); g.moveTo(x * ppu, 0); g.lineTo(x * ppu, h); g.stroke(); }
       for (let z = 1; z <= FRONT - BACK + 1; z++) { g.beginPath(); g.moveTo(0, z * ppu); g.lineTo(w, z * ppu); g.stroke(); }
     });
-    /* Walls: soft white with a teal rail, like the clinic's (world.js), at the back and the sides. The pieces overlap so
-       each wall reads as one smooth stretch. The front is open so the whole room shows. */
-    const b = V.Builder(), WALL = 1.15, TH = 0.66, LOOKS = KIT.crLook;
-    const piece = (x, z, along) => b.p("box", LOOKS.wall, along ? 1.3 : TH, WALL, along ? TH : 1.3, x, WALL / 2, z).p("box", LOOKS.rail, along ? 1.3 : TH + 0.07, 0.15, along ? TH + 0.07 : 1.3, x, 0.7, z);
-    for (let x = -HALFW - 0.2; x <= HALFW + 0.21; x += 0.84) piece(x, BACK - TH / 2, true);
-    for (let z = BACK + 0.2; z <= FRONT + 0.6; z += 0.9) { piece(-HALFW - TH / 2, z, false); piece(HALFW + TH / 2, z, false); }
-    /* Furniture along the back wall, made by the same code as the clinic's rooms */
-    const UP = new T.Vector3(0, 1, 0), Q = new T.Quaternion(), shade = [];
-    const items = FURNITURE[type] || [], total = items.reduce((n, it) => n + it[1], 0), gap = (HALFW * 2 - total) / (items.length + 1);
+    /* Walls: soft white with a teal rail, like the clinic's (world.js), at the back and the sides. The front is open so the whole room shows. */
+    const b = V.Clay(), WALL = 1.15, TH = 0.66, long = FRONT + 1.05 - BACK;
+    const wall = (w, d, x, z) => b.box(LOOKS.wall, w, WALL, d, x, WALL / 2, z, 0, 0, 0, 0.09).box(LOOKS.rail, w + 0.07, 0.15, d + 0.07, x, 0.7, z, 0, 0, 0, 0.05);
+    wall(HALFW * 2 + TH * 2, TH, 0, BACK - TH / 2); [-1, 1].forEach((k) => wall(TH, long, k * (HALFW + TH / 2), BACK + long / 2 - 0.05));
+    /* Furniture along the back wall */
+    const items = FURNITURE[type] || [], total = items.reduce((n, it) => n + it[1], 0), gap = (HALFW * 2 - total) / (items.length + 1), stood = [];
     let x = -HALFW + gap;
-    REF.reset();
-    items.forEach(([kind, len]) => {
-      const base = new T.Matrix4().compose(new T.Vector3(x + len / 2, 0, BACK + 0.5), Q.setFromAxisAngle(UP, 0), new T.Vector3(1, 1, 1));
-      const at = (sx, sy, sz, px, py, pz, ry) => new T.Matrix4().multiplyMatrices(base, new T.Matrix4().compose(new T.Vector3(px, py, pz), new T.Quaternion().setFromAxisAngle(UP, ry || 0), new T.Vector3(sx, sy, sz)));
-      REF.DRAW[kind](
-        (shape, sx, sy, sz, color, px, py, pz, ry) => b.pAt(shape, CLAY[color] || color, at(sx, sy, sz, px, py, pz, ry)),
-        (mname, sx, sy, sz, px, py, pz, ry) => b.mAt(mname, at(sx, sy, sz, px, py, pz, ry)));
-      shade.push([x + len / 2, BACK + 0.62, len * 0.5, 0.5]);
-      x += len + gap;
+    items.forEach(([kind, len], i) => {
+      b.at(x + len / 2, 0, BACK + 0.5, 0, 1, () => C.furnish(b, kind, type, { n: i, out: 1 }));
+      stood.push({ kind, wall: "N", x0: x, x1: x + len - 1, y0: BACK }); x += len + gap;
     });
+    /* The pieces a room gets besides its furniture, along the two sides, and its mats. The middle is the patient's. */
+    const full = new Set(), sq = (tx, ty) => tx + "," + ty, pz = 0.5;
+    for (let tx = -HALFW; tx < HALFW; tx++) full.add(sq(tx, BACK));
+    const solid = (tx, ty) => full.has(sq(tx, ty)), take = (tx, ty) => (solid(tx, ty) || Math.abs(tx + 0.5) < 3 ? false : !!full.add(sq(tx, ty)));
+    C.extras(b, { type, x0: -HALFW, x1: HALFW - 1, y0: BACK, y1: FRONT, doorSide: "S", door: { x0: 99, x1: 99 }, furniture: stood }, { solid, take });
+    /* A poster on the back wall, beside the room's sign, on the side with the lower furniture */
+    if (C.hasPoster(type) && type !== "pharmacy") {   // the Pharmacy's shelves reach across both ends
+      const at = C.stand(b, "poster", type === "lab" || type === "neuro" ? 3.3 : -3.3, WALL, BACK - TH / 2), c = document.createElement("canvas"); c.width = 384; c.height = 256; C.poster(type, c.getContext("2d"), 384, 256, true);
+      const p = new T.Mesh(st.keep(new T.PlaneGeometry(1.2, 0.8)), st.keep(new T.MeshBasicMaterial({ map: C.picture(st.keep(new T.CanvasTexture(c))), transparent: true }))); p.applyMatrix4(at); st.add(p);
+    }
     st.mesh(b, "hard");
-    /* For a tall, narrow stage: more of the clinic floor in front of the room and behind it, with plants, stools, rugs,
-       and benches, fading out in the distance. The engine keeps all of it out of the 800 by 560 picture. */
+    /* For a tall, narrow stage: more of the clinic floor in front of the room and behind it, with plants, chairs, and
+       benches, fading out in the distance. The engine keeps all of it out of the 800 by 560 picture. */
     { const out = st.outside(), front = [Math.max(out.front + 0.6, FRONT + 2.2), out.near], behind = [out.back - 1, out.back - 26];
-      const sow = (name, hgt, z, n, more) => st.scatter(Object.assign({ piece: (pb) => pb.m(name, hgt, 0, 0, 0, 0), z, n, seed: look + n + hgt * 10, tall: hgt, shadeTo: shade }, more));
-      st.air("#EFE3CB", 24, 78);
-      sow("rug_b", 0.06, front, 6, { gap: 1.8, size: [0.8, 1] });
-      sow("rug_a", 0.06, behind, 4, { gap: 2.2, size: [1.3, 1.8] });
-      sow("cactus_a", 1.15, front, 40, { gap: 0.7, shade: 0.4, edge: 0.4, size: [0.9, 1.2] });
-      sow("cactus_b", 1.15, behind, 12, { gap: 0.9, shade: 0.4, size: [1, 1.7] });
-      sow("cactus_s", 0.7, behind, 10, { gap: 1, shade: 0.4, size: [1, 1.6] });
-      sow("stool", 0.5, front, 24, { gap: 1.6, shade: 0.8, edge: 0.25 });
-      sow("parkbench", 0.45, behind, 7, { gap: 2.2, shade: 1.6, size: [1, 1.5], still: true });
+      const sow = (piece, tall, z, n, more) => st.scatter(Object.assign({ piece: () => { const pb = V.Clay(); piece(pb); return pb; }, z, n, seed: look + n + tall * 10, tall }, more));
+      sow((pb) => C.DRAW.plant(pb, { n: 1 }), 1.15, front, 30, { gap: 0.8, edge: 0.4, size: [0.9, 1.2] });
+      sow((pb) => C.DRAW.plant(pb, { n: 2 }), 1.15, behind, 14, { gap: 1, size: [1, 1.7] });
+      sow((pb) => C.THING.stool(pb, rs.tag), 0.6, front, 16, { gap: 1.6, edge: 0.25 });
+      sow((pb) => C.OUTDOOR.parkbench(pb), 0.9, behind, 7, { gap: 2.2, size: [1, 1.5], still: true });
     }
     /* The patient, picked the way the shifts pick theirs: a head that fits the name, and sometimes a wheelchair, cane, crutch, or glasses */
     const kinds = KIT.crPeopleKinds[(KIT.crNameKind || {})[name]] || KIT.crPeopleNames();
     const aid = type === "rehab" ? (look % 2 ? "crutch" : "wheelchair") : [null, "glasses", "wheelchair", null, "cane", "glasses", null][look % 7];
     const o = { skin: L.SKIN[(look * 3) % L.SKIN.length], shirt: L.SHIRT[look % L.SHIRT.length], pants: L.PANTS[look % L.PANTS.length], hair: L.HAIR[look % L.HAIR.length], style: (look * 7 + 1) % 5, aid };
-    const mat = st.keep(new T.MeshLambertMaterial({ vertexColors: true }));
-    const rig = KIT.crPersonRig(T, kinds[(look * 3 + 1) % kinds.length], o, mat, st.keep);
-    const g = new T.Group(), SIZE = 1.55, pz = 0.1;
+    const rig = KIT.crPersonRig(T, kinds[(look * 3 + 1) % kinds.length], o, st.mats.hard, st.keep);
+    const g = new T.Group(), SIZE = 1.46;
     g.add(rig.body); g.scale.setScalar(SIZE); g.position.set(0, 0, pz);
     st.add(g);
-    shade.push([0, pz + 0.05, aid === "wheelchair" ? 0.95 : 0.6]);
-    st.shadows(shade);
     if (!st.calm) st.tick((dt) => rig.tick(dt));
     return { foot: st.project(0, 0, pz + 0.9), cheer() { if (!rig.seated) { rig.arms[0].rotation.z = -2.5; rig.arms[1].rotation.z = 2.5; } } };
   }
@@ -116,8 +109,7 @@
   /* A patient waiting in the room. Returns what after() needs. */
   function picture(svg, type, name, look) {
     const st = V && V.stage;
-    if (st && T3 && KIT.crRef && KIT.crPersonRig) {
-      V.modelData = KIT.crModelData;
+    if (st && T3 && KIT.crClay && KIT.crClay.furnish && KIT.crPersonRig) {
       try { const r = room3d(st, type, name, look); signs(svg, type, name, [r.foot[0], Math.min(520, r.foot[1] + 26)]); return r; }
       catch (e) { st.reset(); svg.replaceChildren(); }
     }

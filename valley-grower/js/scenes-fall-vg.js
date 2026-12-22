@@ -1,57 +1,36 @@
 /* Valley Grower 3D scenes for Fall: loading crates on the truck, the farmers market stand,
    and the port where the harvest ships out. See scenes-vg.js for how these work.
-   The port (rebuilt 2026-12-15) is the one scene with 3D people: three dock workers from the shared character kit
+   The port (rebuilt 2026-12-15) has three dock workers from the shared character kit
    (../shared/kk/), which index.html loads for it. Its pieces are makers on V.port, and the reference viewer builds
    its Port pages from the same makers. */
 (function () {
   const { s } = KIT;
   const V = KIT.vg3d;
   if (!V || !V.swap) return;
-  const T = window.THREE, { swap, FARM, flat } = V, { ease, smooth } = V.util;
+  const T = window.THREE, K = V.clay, { swap, FARM, flat } = V, { ease, smooth } = V.util;
   const A = KIT.art;
-
-  /* A packed-dirt yard painted on the ground */
-  function yard(st, x0, z0, x1, z1, color) {
-    st.patch(x0 - 0.6, z0 - 0.6, x1 + 0.6, z1 + 0.6, 30, (g, w, hh) => {
-      const r = V.rnd(6), m = 0.6 * 30;
-      g.shadowColor = color; g.shadowBlur = 16; g.fillStyle = color;
-      g.beginPath(); g.moveTo(m + 20, m); g.arcTo(w - m, m, w - m, hh - m, 26); g.arcTo(w - m, hh - m, m, hh - m, 26); g.arcTo(m, hh - m, m, m, 26); g.arcTo(m, m, w - m, m, 26); g.closePath(); g.fill();
-      g.shadowColor = "transparent";
-      for (let i = 0; i < w * hh / 500; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,240,205,.2)" : "rgba(110,80,40,.12)"; g.beginPath(); g.arc(m + r() * (w - 2 * m), m + r() * (hh - 2 * m), 1 + r() * 2.6, 0, 7); g.fill(); }
-    });
-  }
 
   /* ---------- Round 1: a flatbed truck, and crates that hop between the pile and the truck ---------- */
   let load = null;   // the truck scene on screen, so crate() can add crates to it
   swap("truck", (st) => {
     st.view(FARM);
-    st.grass();
+    K.scene(st);
     const BED = 0.78, CR = 0.4;   // height of the truck bed, and of a crate
     /* The mission puts crates on the truck in 2 rows of 5. Find where those spots land on the bed. */
     const rowA = st.ground(565, 310, BED + CR / 2), rowB = st.ground(565, 264, BED + CR / 2);
     const left = st.ground(424, 310, BED).x, right = st.ground(706, 310, BED).x, zc = (rowA.z + rowB.z) / 2, deep = Math.abs(rowA.z - rowB.z) + 1.0;
     const cabW = 0.95, len = right - left;
-    yard(st, st.ground(20, 300).x, zc - 3.4, right + cabW + 1.4, zc + 3.6, "#D9C59A");
-    V.farmyard(st, { x0: -9, x1: 9.5, z0: zc - 3.2, z1: zc + 3.6 }, { seed: 14 });
+    V.farmyard(st, { x0: -9, x1: 9.5, z0: zc - 3.2, z1: zc + 3.6 }, { seed: 14, dirt: K.patch(st.ground(20, 300).x - 0.3, zc - 3.5, right + cabW + 1.8, zc + 3.7, 1.2) });
     const b = V.Builder(), cx = (left + right) / 2;
     const nose = V.truck(b, { len, deep, bed: BED, cab: cabW });
     const truck3 = new T.Mesh(st.keep(b.geo()), st.mats.hard);
     truck3.position.set(cx, 0, zc);
     st.add(truck3);
-    const shadow = new T.Mesh(st.keep(new T.PlaneGeometry(len / 2 + nose + 0.1, deep + 0.3)), st.keep(new T.MeshBasicMaterial({ color: 0x4a3214, transparent: true, opacity: 0.16, depthWrite: false })));
-    const shadeX = (nose - len / 2) / 2;
-    shadow.rotation.x = -Math.PI / 2; shadow.position.set(cx + shadeX, 0.03, zc + 0.1); st.add(shadow);
     /* The Ag Mechanic keeps the truck running. They stand by the cab, and wave when it drives off. */
     const mechAt = st.ground(768, 512), mech = V.person(st, "VG-AGMECH", mechAt.x, mechAt.z, { turn: -0.5, size: 0.78, lean: 0.2 });
 
     /* Crates: one model, copied. Each copy follows its see-through SVG button. */
-    const cb = V.Builder();
-    cb.m("crate_big", CR * 0.78, 0, 0, 0, 0, 2.36);
-    /* Bunches of purple grapes piled on top */
-    [[-0.2, -0.14], [0.02, -0.16], [0.22, -0.12], [-0.22, 0.1], [0, 0.12], [0.2, 0.14], [-0.1, 0], [0.12, 0]].forEach(([x, z], i) => {
-      cb.p("dot", i % 2 ? "#7A3F98" : "#8A4CA8", 0.2, 0.18, 0.2, x, CR * 0.8 + (i > 5 ? 0.08 : 0), z);
-    });
-    cb.p("dot", "#6FA850", 0.2, 0.05, 0.12, 0.08, CR * 0.8 + 0.16, 0.04, 0.6);
+    const cb = V.Clay(); V.grapeCrate(cb, CR);
     const crates = new T.InstancedMesh(st.keep(cb.geo()), st.mats.hard, 16);
     crates.frustumCulled = false; crates.count = 0; st.add(crates);
     const list = [], M = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), S = new T.Vector3(1, 1, 1), P = new T.Vector3();
@@ -63,7 +42,7 @@
       if (load !== here) return;
       if (drive < 0 && el.parentNode && el.parentNode.classList.contains("drive")) drive = now;
       const go = drive < 0 ? 0 : st.calm ? 40 : Math.pow(Math.max(0, now - drive), 2.2) * 7;
-      truck3.position.x = cx + go; shadow.position.x = cx + shadeX + go;
+      truck3.position.x = cx + go;
       if (mech) mech.show(drive >= 0 && now - drive < 4.5 ? "wave" : "idle", dt);
       truck3.position.y = drive >= 0 || st.calm ? Math.abs(Math.sin(now * 18)) * 0.015 * Math.min(1, go) : 0;
       list.forEach((c, i) => {
@@ -84,6 +63,16 @@
     });
     return el;
   });
+  V.market = {};   // the market's pieces: the stand, baskets of produce, crates, and pumpkins
+  /* A wood crate piled with bunches of purple grapes. Its bottom is at 0. */
+  V.grapeCrate = function (b, tall) {
+    K.woodCrate(b, tall * 0.8);
+    const r = V.rnd(12), g = K.sphere(7, 4), C = ["#6F3796", "#8747AE", "#9C5CC2"];
+    for (let i = 0; i < 34; i++) { const a = i * 2.4, d = Math.sqrt((i + 0.5) / 34), x = Math.cos(a) * d * tall * 0.52, z = Math.sin(a) * d * tall * 0.4, up = 1 - Math.hypot(x / tall, z / tall * 1.2); b.put(g, C[i % 3], x, tall * (0.7 + up * 0.26), z, 0, 0, 0, tall * 0.27); }
+    b.put(K.tube([[0.02, tall * 0.9, 0], [0.05, tall * 1.12, 0.01], [0.11, tall * 1.16, 0.03]], 0.014, 5), "#7A5A36");
+    [0.5, 2.4].forEach((a) => b.put(K.leaf(), "#77B84C", 0.03, tall * 1.02, 0, a, 0, 0.12, tall * 0.36, tall * 0.4, tall * 0.3));
+    return b;
+  };
   swap("crate", (st, x, y, w) => {
     if (!load || load.st !== st) return flat.crate(x, y, w);
     const g = s("g", { class: "crate" }, s("rect", { x: x - 2, y: y - 8, width: w + 4, height: w * 0.7 + 10, rx: 6, fill: "transparent" }));
@@ -95,39 +84,70 @@
   let stand = null;
   swap("stall", (st) => {
     st.view(FARM);
-    st.grass();
+    K.scene(st, { box: [-13, 13, -9, 10] });
     const TOP = 1.5;   // height of the counter
     const fl = st.ground(96, 505), fr = st.ground(704, 505), back = st.ground(400, 300, TOP);
     const x0 = fl.x, x1 = fr.x, zf = fl.z, zb = Math.min(back.z, zf - 2.2), wide = x1 - x0, deep = zf - zb, cx = (x0 + x1) / 2, cz = (zf + zb) / 2;
-    yard(st, x0 - 2.5, zb - 2.5, x1 + 2.5, zf + 1.6, "#DCCBA4");
-    V.farmyard(st, { x0: x0 - 2.6, x1: x1 + 2.6, z0: zb - 0.8, z1: zf + 2 }, { seed: 23 });
-    const b = V.Builder();
+    V.farmyard(st, { x0: x0 - 2.6, x1: x1 + 2.6, z0: zb - 0.8, z1: zf + 2 }, { seed: 23, dirt: K.patch(x0 - 2.5, zb - 2.4, x1 + 2.5, zf + 1.6, 1.2) });
+    const b = V.Builder(), c = V.Clay();
     V.market.stand(b, x0, x1, zb, zf, TOP);
-    /* Extra crates beside the stand */
-    b.m("crate_car", 0.5, x0 - 1.2, 0, zf - 0.6, 0.3).m("crate_let", 0.5, x1 + 1.2, 0, zf - 0.8, -0.2).m("crate_pot", 0.5, x1 + 1.5, 0, zf + 0.5, 0.5).m("barrel", 0.8, x0 - 1.3, 0, zf + 0.5, 0).m("pumpkin", 0.55, x0 - 2.1, 0, zf - 0.1, 0.6).m("pumpkin", 0.4, x0 - 1.9, 0, zf + 1.1, 2);
-    st.mesh(b, "hard");
-    st.shadows([[cx, zf + 0.15, wide / 2 + 0.3, 0.5], [x0 - 1.4, zf, 1, 1.1], [x1 + 1.3, zf - 0.1, 0.9, 1]]);
-    stand = { st, TOP, items: V.Builder(), mesh: null, n: 0 };
+    /* Extra harvest beside the stand */
+    [[x0 - 1.2, zf - 0.6, 0.3, 0], [x1 + 1.2, zf - 0.8, -0.2, 1], [x1 + 1.5, zf + 0.5, 0.5, 2]].forEach(([x, z, ry, k]) => c.at(x, 0, z, ry, 1, (q) => V.market.crate(q, k)));
+    c.at(x0 - 1.3, 0, zf + 0.55, 0, 1.9, K.barrel);
+    [[x0 - 2.15, zf - 0.1, 0.36, 0.6], [x0 - 1.95, zf + 1.1, 0.27, 2], [x1 + 2.4, zf - 0.2, 0.3, 1]].forEach(([x, z, k, ry]) => c.at(x, 0, z, ry, k, K.pumpkin));
+    st.mesh(b, "hard"); st.mesh(c, "hard");
+    stand = { st, TOP, items: V.Clay(), mesh: null, n: 0 };
     /* The Agribusiness Entrepreneur runs the stand. They stand behind the counter, wave hello once, then wait. */
     const boss = V.person(st, "VG-AGBIZ", cx, zb - 0.5, { size: 1.0, y: 0.5, lean: 0.1, shade: false });
     if (boss) st.tick((dt, now) => boss.show(now > 0.8 && now < 3.4 ? "wave" : "idle", dt));
     return s("g", { class: "stall" });
   });
+  /* Baskets of produce. Each maker fills a V.Clay() with one full basket about 1.25 wide, with its bottom at 0. */
   const PILE = [[-0.3, 0, 0.1], [0, 0, 0.16], [0.3, 0, 0.1], [-0.16, 0, -0.12], [0.16, 0, -0.12], [-0.14, 0.17, 0.06], [0.15, 0.17, 0.04], [0, 0.2, -0.06], [0, 0.32, 0.02]];
+  const nutG = (() => { let g; return () => g || (g = K.surf(9, 6, (u, v) => { const a = u * 6.2832, p = v * Math.PI, q = Math.sin(p) * (0.5 - 0.16 * Math.cos(p)); return [Math.cos(p) * 0.85, Math.cos(a) * q * 0.62, Math.sin(a) * q]; }, true)); })();
+  V.market.basket = function (b) {
+    const n = 40;
+    b.put(K.surf(n, 7, (u, v) => { const a = u * 6.2832, k = Math.round(v * 7), wave = ((Math.floor(u * n) + k) % 2 ? 1 : -1) * 0.012, q = [0.5, 0.63, 0.625, 0.61, 0.59, 0.565, 0.54, 0.5][k] + (k && k < 7 ? wave : 0), y = [0.27, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0][k]; return [Math.cos(a) * q, y, -Math.sin(a) * q * 0.82]; }, true, (u, v) => K.times(K.rgb("#D8AE72"), (Math.floor(u * n) + Math.round(v * 7)) % 2 ? 1.05 : 0.84)), null);
+    b.put(K.tube(Array.from({ length: 25 }, (_, i) => [Math.cos(i / 24 * 6.2832) * 0.615, 0.31, Math.sin(i / 24 * 6.2832) * 0.505]), 0.042, 7), "#B98048");
+    b.put(K.turn([[0, 0.24], [0.56, 0.23]], 20), "#7D5630", 0, 0, 0, 0, 0, 0, 1, 1, 0.82);
+    return b;
+  };
+  V.market.produce = function (b, kind) {
+    V.market.basket(b);
+    const r = V.rnd(9), ball = K.sphere(12, 8), bead = K.sphere(8, 5);
+    if (kind === "almonds" || (kind !== "peaches" && kind !== "grapes")) {
+      const nut = kind === "almonds", C = nut ? ["#C98F55", "#B87B42", "#D9A468"] : ["#5A3B31", "#4A2E27", "#6B4A3B"];
+      for (let i = 0; i < 62; i++) { const a = i * 2.4, d = Math.sqrt((i + 0.5) / 62), y = 0.3 + (1 - d * d) * 0.34 + r() * 0.03; b.put(nut ? nutG() : K.blob([[0, 0, 0, 0.5], [0.34, 0.02, 0.1, 0.3], [-0.3, 0, -0.12, 0.34]], C[1], C[2], 8, 6), nut ? C[i % 3] : null, Math.cos(a) * d * 0.53, y, Math.sin(a) * d * 0.44, r() * 6, r() * 0.6 - 0.3, r() * 0.8 - 0.4, nut ? 0.125 : 0.13, nut ? 0.125 : 0.075, nut ? 0.125 : 0.1); }
+      return b;
+    }
+    PILE.forEach(([dx, dy, dz], i) => {
+      const x = dx * 1.2, y = 0.42 + dy, z = dz * 1.4;
+      if (kind === "peaches") {
+        b.put(K.surf(14, 9, (u, v) => { const a = u * 6.2832, p = v * Math.PI, k = 0.5 * (1 - 0.13 * Math.exp(-Math.pow(Math.atan2(Math.sin(a), Math.cos(a)) * 3, 2)) * Math.sin(p) - 0.12 * Math.exp(-p * p * 7)), q = Math.sin(p) * k; return [Math.cos(a) * q, Math.cos(p) * k, -Math.sin(a) * q]; }, true, (u, v) => K.blend(K.rgb("#FFC06A"), K.rgb("#F0705A"), K.step(0.25, 0.75, K.noise(Math.cos(u * 6.2832) * 1.4 + i, v * 2.4)))), null, x, y, z, i * 1.9 + 4, 0.2, 0, 0.35);
+        if (i > 3) b.put(K.leaf(), "#6FB24A", x, y + 0.14, z, i * 1.7, 0, 0.3, 0.2, 0.2, 0.16);
+      } else {
+        for (let k = 0; k < 11; k++) { const a = k * 2.4, d = 0.13 * Math.sqrt(k / 11); b.put(bead, ["#6F3796", "#8747AE", "#A062C6"][(k + i) % 3], x + Math.cos(a) * d, y + 0.02 - d * 0.6 + (k % 3) * 0.02, z + Math.sin(a) * d, 0, 0, 0, 0.13); }
+        if (i > 5) b.put(K.tube([[x, y + 0.05, z], [x + 0.02, y + 0.16, z]], 0.014, 5), "#7A5A36").put(K.leaf(), "#77B84C", x, y + 0.1, z, i * 2, 0, 0.25, 0.2, 0.2, 0.17);
+      }
+    });
+    return b;
+  };
+  /* A crate of carrots (0), lettuce (1), or potatoes (2) */
+  V.market.crate = function (b, kind) {
+    K.woodCrate(b, 0.42, 0.86, 0.66);
+    const r = V.rnd(kind + 4);
+    if (kind === 0) for (let i = 0; i < 13; i++) { const x = -0.31 + (i % 7) * 0.103, z = i < 7 ? 0.1 : -0.06, y = i < 7 ? 0.41 : 0.47; b.put(K.turn([[0, 0.22], [0.035, 0.21], [0.05, 0.16], [0.03, -0.08], [0, -0.22]], 8), i % 2 ? "#F58A2C" : "#EE7420", x + r() * 0.02, y, z, 0, 1.45, 0).put(K.leaf(), "#5FA045", x, y, z + 0.2, -1.571, 0, 0.5, 0.2, 0.2, 0.12).put(K.leaf(), "#7DBB57", x, y, z + 0.2, -1.2, 0, 0.8, 0.17, 0.2, 0.1); }
+    else if (kind === 1) for (let i = 0; i < 6; i++) { const x = -0.26 + (i % 3) * 0.26, z = i < 3 ? 0.14 : -0.14; b.put(K.blob([[0, 0, 0, 0.11], [0.05, 0.02, 0.03, 0.08], [-0.05, 0.02, -0.03, 0.08]], "#7DB84C", "#D9F09A", 12, 7), null, x, 0.44, z); for (let k = 0; k < 7; k++) b.put(K.leaf(), k % 2 ? "#93CC58" : "#74B446", x, 0.4, z, k * 0.9, 0, 0.75, 0.2, 0.22, 0.24); }
+    else for (let i = 0; i < 16; i++) b.put(K.bit(), i % 2 ? "#D2A871" : "#C2955C", (r() - 0.5) * 0.62, 0.38 + r() * 0.1, (r() - 0.5) * 0.42, r() * 6, 0, 0, 0.1, 0.075, 0.08);
+    return b;
+  };
   swap("produce", (st, kind, cx, cy) => {
     if (!stand || stand.st !== st) return flat.produce(kind, cx, cy);
-    const p = st.ground(cx, cy + 34, stand.TOP + 0.1), b = stand.items, y = stand.TOP + 0.1;
-    b.p("cyl", "#C9A26B", 1.25, 0.3, 1.0, p.x, y + 0.15, p.z).p("cyl", "#B08A56", 1.32, 0.08, 1.07, p.x, y + 0.3, p.z);
-    PILE.forEach(([dx, dy, dz], i) => {
-      const x = p.x + dx * 1.25, yy = y + 0.42 + dy, z = p.z + dz * 1.4;
-      if (kind === "almonds") b.p("bit", i % 2 ? "#B5814F" : "#A87444", 0.34, 0.2, 0.22, x, yy - 0.04, z, i * 1.3);
-      else if (kind === "peaches") { b.p("bit", i % 2 ? "#F4A77E" : "#F2B48C", 0.34, 0.32, 0.34, x, yy, z); if (i > 4) b.p("bit", "#6FA850", 0.14, 0.05, 0.08, x + 0.05, yy + 0.17, z, i); }
-      else if (kind === "grapes") { b.p("bit", "#7A3F98", 0.22, 0.22, 0.22, x - 0.08, yy - 0.03, z).p("bit", "#8A4CA8", 0.2, 0.2, 0.2, x + 0.09, yy - 0.02, z + 0.05).p("bit", "#6C378A", 0.18, 0.18, 0.18, x, yy + 0.08, z - 0.04); }
-      else b.p("bit", i % 2 ? "#5B4038" : "#4E342E", 0.2, 0.15, 0.16, x - 0.08, yy - 0.06, z, i).p("bit", "#63463C", 0.18, 0.14, 0.15, x + 0.1, yy - 0.05, z + 0.06, i * 2);
-    });
+    const p = st.ground(cx, cy + 34, stand.TOP + 0.1);
+    stand.items.at(p.x, stand.TOP + 0.13, p.z, 0, 1, (b) => V.market.produce(b, kind));
     /* Rebuild the one mesh that holds every basket */
     if (stand.mesh) st.root.remove(stand.mesh);
-    stand.mesh = st.mesh(b, "hard");
+    stand.mesh = st.mesh(stand.items, "hard");
     return s("g", { class: "produce" });
   });
 
@@ -147,7 +167,6 @@
 
   /* The farmers market stand: a plank counter on legs, a striped awning held high at the back so it never hides the
      produce, a scale at one end, and a cash box at the other. The counter runs from x0 to x1 and from zb back to zf. */
-  V.market = {};
   V.market.stand = function (b, x0, x1, zb, zf, TOP) {
     const wide = x1 - x0, deep = zf - zb, cx = (x0 + x1) / 2, cz = (zf + zb) / 2, WOOD = "#B98A5C", TRIM = "#C99A6A", FACE = "#E9CFA2", LINE = "#D8BB8B";
     b.p("box", FACE, wide, TOP - 0.16, deep, cx, (TOP - 0.16) / 2 + 0.16, cz);                 // counter, up on legs
@@ -184,13 +203,21 @@
     return b;
   };
 
-  /* One container with its bottom at y. It lies along x unless turned. Three ribs and a door end give it its look. */
+  /* One container with its bottom at y. It lies along x unless turned. */
+  const steelBox = {};
   P.container = function (b, col, x, y, z, ry) {
-    const c = Math.cos(ry || 0), s = Math.sin(ry || 0), d = shadeOf(col, 0.8);
-    b.p("box", col, CL, CH, CW, x, y + CH / 2, z, ry);
-    [-0.36, 0, 0.36].forEach((k) => b.p("box", d, 0.09, CH * 0.9, CW * 1.035, x + c * k * CL, y + CH / 2, z - s * k * CL, ry));
-    b.p("box", d, 0.07, CH * 0.76, CW * 0.8, x + c * (CL / 2 - 0.012), y + CH / 2, z - s * (CL / 2 - 0.012), ry);
-    return b;
+    if (!steelBox[col]) {
+      const c = V.Clay(), d = shadeOf(col, 0.82), w = K.rgb(col), n = 11, wave = (k) => (k % 4 < 2 ? 0 : 0.022);
+      /* Wavy steel sides and roof, then the frame, the corner blocks, and the door with its bars */
+      const sheet = (len, tall) => K.surf(n * 4, 1, (u, v) => { const k = Math.round(u * n * 4); return [(u - 0.5) * len, (0.5 - v) * tall, wave(k)]; }, false, (u) => K.times(w, Math.round(u * n * 4) % 4 < 2 ? 0.9 : 1.04));
+      const sidePiece = sheet(CL - 0.08, CH - 0.06), roof = sheet(CL - 0.08, CW - 0.06);
+      c.put(sidePiece, null, 0, CH / 2, CW / 2 - 0.03).put(sidePiece, null, 0, CH / 2, 0.03 - CW / 2, Math.PI).put(roof, null, 0, CH - 0.03, 0, 0, -Math.PI / 2);
+      [-1, 1].forEach((k) => { [0.03, CH - 0.03].forEach((h) => c.box(d, CL, 0.06, 0.05, 0, h, k * (CW / 2 - 0.022), 0, 0, 0, 0.012).box(d, 0.05, 0.06, CW, k * (CL / 2 - 0.022), h, 0, 0, 0, 0, 0.012)); [-1, 1].forEach((q) => c.box(d, 0.07, CH, 0.07, q * (CL / 2 - 0.03), CH / 2, k * (CW / 2 - 0.03), 0, 0, 0, 0.018)); });
+      [-1, 1].forEach((k) => c.box(w, 0.04, CH - 0.08, CW - 0.1, k * (CL / 2 - 0.035), CH / 2, 0, 0, 0, 0, 0.01));
+      [-0.16, -0.06, 0.06, 0.16].forEach((k) => c.box("#D9DEE0", 0.022, CH - 0.12, 0.02, CL / 2 - 0.008, CH / 2, k)); c.box(d, 0.012, CH - 0.1, 0.012, CL / 2 - 0.014, CH / 2, 0);
+      steelBox[col] = c.geo();
+    }
+    return b.g(steelBox[col], null, 1, 1, 1, x, y, z, ry);
   };
 
   /* The ship's hull: one smooth shape from the square stern to the pointed bow, so the nose is part of the hull.
@@ -372,41 +399,42 @@
   P.sailboat = (b) => { const H = boatHull(b, 2.5, 0.84, 0.44, ["#4E9C97", "#F3E6D0", "#4E9C97", "#C7B08A"]); return b.p("box", "#F3E6D0", 0.6, 0.2, 0.46, -0.45, 0.52, 0).p("post", "#8A6A4A", 0.08, 2, 0.08, 0.1, 1.42, 0).p("cone", "#FBF4E6", 1.1, 1.6, 0.06, -0.32, 1.52, 0).p("cone", "#F4B8C6", 0.7, 1.2, 0.06, 0.5, 1.32, 0); };
   P.motorboat = (b) => { boatHull(b, 2.7, 0.94, 0.5, ["#3f6b9e", "#4F86C6", "#F3E6D0", "#F3E6D0"]); return b.p("box", "#FBF4E6", 0.7, 0.5, 0.66, -0.45, 0.74, 0).p("box", "#9DD3D0", 0.06, 0.24, 0.56, -0.09, 0.8, 0).p("box", "#D9604F", 0.84, 0.1, 0.8, -0.45, 1.04, 0); };
   P.buoy = (b) => b.p("cyl", "#D9604F", 0.5, 0.5, 0.5, 0, 0.12, 0).p("cyl", "#FBF4E6", 0.36, 0.3, 0.36, 0, 0.48, 0).p("dot", "#EDB84A", 0.2, 0.2, 0.2, 0, 0.72, 0);
-  P.gull = (b) => b.p("bit", PC.white, 0.34, 0.13, 0.14, 0, 0, 0).p("dot", PC.white, 0.13, 0.12, 0.12, 0.2, 0.03, 0).p("dot", PC.yellow, 0.07, 0.04, 0.04, 0.28, 0.02, 0)
-    .p("box", PC.white, 0.16, 0.03, 0.4, 0, 0.07, 0.2, 0, -0.35).p("box", PC.white, 0.16, 0.03, 0.4, 0, 0.07, -0.2, 0, 0.35).p("box", "#9AA3A8", 0.12, 0.03, 0.14, 0, 0.14, 0.4, 0, -0.1).p("box", "#9AA3A8", 0.12, 0.03, 0.14, 0, 0.14, -0.4, 0, 0.1);
+  /* A gull in a glide: long white wings with gray backs and dark tips */
+  P.gull = (b) => {
+    b.p("puff", PC.white, 0.4, 0.13, 0.14, 0, 0, 0).p("bit", PC.white, 0.14, 0.13, 0.12, 0.2, 0.035, 0).p("cone", PC.yellow, 0.045, 0.09, 0.04, 0.29, 0.025, 0, 0, 0, -Math.PI / 2).p("box", PC.white, 0.16, 0.02, 0.12, -0.22, 0.01, 0);
+    [1, -1].forEach((k) => { b.p("dot", PC.dark, 0.022, 0.022, 0.022, 0.235, 0.055, k * 0.05).p("puff", PC.white, 0.17, 0.035, 0.36, 0.03, 0.07, k * 0.2, 0, -k * 0.35).p("puff", "#DCE2E6", 0.14, 0.03, 0.44, 0.0, 0.115, k * 0.4, k * 0.22, -k * 0.1).p("bit", PC.dark, 0.07, 0.026, 0.13, -0.035, 0.135, k * 0.57, k * 0.3, -k * 0.1); });
+    return b;
+  };
   /* The three dock workers (cast IDs), built by the shared character kit when the page has it */
   P.WORKERS = ["VG-DOCK-WALKER", "VG-DOCK-CHECKER", "VG-DOCK-SIGNAL"];
 
   swap("port", (st) => {
     st.view(FARM);
+    K.scene(st, { box: [-15, 15, -9, 10], at: [0.4, 0, -1.2] });
     const calm = st.calm, r = V.rnd(31);
     const dockZ = st.ground(400, 338).z, lx = st.ground(120, 350).x - 0.25;
     const mesh = (b, kind) => st.mesh(b, kind || "hard");
 
-    /* ---- The sea: a painted, repeating picture that drifts, on a sheet that rolls in slow, low waves ---- */
-    const seaTex = (() => {
-      const c = document.createElement("canvas"); c.width = c.height = 256;
-      const g = c.getContext("2d"), rr = V.rnd(2);
-      g.fillStyle = "#4B9FD0"; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 46; i++) { const x = rr() * 256, y = rr() * 256, w = 14 + rr() * 26; g.strokeStyle = rr() < 0.6 ? "rgba(255,255,255,.3)" : "rgba(20,70,120,.2)"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 5, x + w, y); g.stroke(); }
-      const tex = st.keep(new T.CanvasTexture(c)); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(14, 14);
-      if ("colorSpace" in tex) tex.colorSpace = T.SRGBColorSpace || tex.colorSpace;
-      return tex;
-    })();
-    const swell = { value: 0 };
-    const seaMat = st.keep(new T.MeshLambertMaterial({ map: seaTex }));
-    if (!calm) seaMat.onBeforeCompile = (sd) => {
-      sd.uniforms.vgSea = swell;
-      const wave = "float vgA = position.x * 0.8 + vgSea * 1.1, vgB = position.y * 1.15 + position.x * 0.35 - vgSea * 0.8, vgC = ( position.x - position.y ) * 2.1 + vgSea * 1.7;\n";
-      sd.vertexShader = "uniform float vgSea;\n" + sd.vertexShader
-        .replace("#include <beginnormal_vertex>", wave + "vec3 objectNormal = normalize( vec3( -( cos( vgA ) * 0.8 * 0.07 + cos( vgB ) * 0.35 * 0.05 + cos( vgC ) * 2.1 * 0.018 ) * 2.2, -( cos( vgB ) * 1.15 * 0.05 - cos( vgC ) * 2.1 * 0.018 ) * 2.2, 1.0 ) );")
-        .replace("#include <begin_vertex>", "vec3 transformed = vec3( position.xy, position.z + sin( vgA ) * 0.07 + sin( vgB ) * 0.05 + sin( vgC ) * 0.018 );");
-    };
-    const sea = new T.Mesh(st.keep(new T.PlaneGeometry(90, 90, 80, 80)), seaMat);
-    sea.rotation.x = -Math.PI / 2; sea.position.y = SEA; st.add(sea);
+    /* ---- The sea: a sheet that rolls in slow, low waves, with foam along the dock, the pier, and the ship ---- */
+    const swell = { value: 0 }, hull = { value: new T.Vector4(0, 0, 1, 1) };
+    const sea = new T.Mesh(st.keep(new T.PlaneGeometry(90, 90, 110, 110).rotateX(-Math.PI / 2)), K.mat(st, { plain: true, key: "sea", rim: "0.0", wrap: "0.4", uniforms: { vgSea: swell, vgHull: hull, vgDock: { value: new T.Vector2(lx, dockZ) } },
+      vertPars: "uniform float vgSea;\nvarying float vWave;\n",
+      vert: "vWave = sin( ckW.x * .8 + vgSea * 1.1 ) * .07 + sin( ckW.z * -1.15 + ckW.x * .35 - vgSea * .8 ) * .05 + sin( ( ckW.x + ckW.z ) * 2.1 + vgSea * 1.7 ) * .018;\nckW.y += vWave;\n",
+      fragPars: "uniform float vgSea;\nuniform vec4 vgHull;\nuniform vec2 vgDock;\nvarying float vWave;\n",
+      frag: `
+        float t = vgSea; vec2 q = vCk.xz;
+        float n1 = texture2D( ckNoise, q * .13 + vec2( t * .012, t * .007 ) ).g, n2 = texture2D( ckNoise, q * .19 - vec2( t * .014, -t * .006 ) ).g, n3 = texture2D( ckNoise, q * .045 ).r;
+        vec3 c = mix( vec3( .06, .43, .68 ), vec3( .17, .62, .80 ), smoothstep( .3, .7, n1 * .45 + n2 * .35 + vWave * 1.6 + n3 * .2 ) );
+        c = mix( c, vec3( .34, .77, .84 ), .5 * smoothstep( .03, .12, vWave + ( n1 - .5 ) * .1 ) );
+        float glint = smoothstep( .03, .0, abs( n1 - n2 ) ) * smoothstep( .46, .62, n3 + vWave );
+        vec2 e = abs( q - vgHull.xy ) - vgHull.zw; float edge = min( length( max( e, 0. ) ) + min( max( e.x, e.y ), 0. ) + .3 * smoothstep( .3, 1., abs( q.x - vgHull.x ) / vgHull.z ), min( q.y - vgDock.y, q.x - vgDock.x ) );
+        float foam = smoothstep( .24, .04, edge + ( n2 - .5 ) * .5 ) + .55 * smoothstep( .05, .0, abs( edge - .42 - .1 * sin( t * .9 ) + ( n1 - .5 ) * .5 ) );
+        diffuseColor.rgb = mix( c, vec3( .95, .99, 1. ), clamp( foam * .85 + glint * .38, 0., 1. ) );
+      ` }));
+    sea.position.y = SEA; sea.userData.noCast = true; st.add(sea);
 
     /* ---- The land: a concrete dock along the back and a wooden pier down the left side ---- */
-    const hard = V.Builder(), soft = V.Builder(), shade = [];
+    const hard = V.Builder();
     hard.p("box", "#D8C7A4", 60, 0.9, 18, 0, DY - 0.45, dockZ - 9).p("box", "#B9AC96", 60, 0.2, 0.4, 0, DY - 0.04, dockZ - 0.2);
     hard.p("box", "#C9A070", 12, 0.9, 30, lx - 6, DY - 0.45, dockZ + 12).p("box", "#A87C4F", 0.4, 0.2, 30, lx - 0.2, DY - 0.04, dockZ + 12);
     for (let i = 0; i < 12; i++) hard.p("post", PC.wood, 0.26, 1.1, 0.26, lx + 0.12, 0.1, dockZ + 0.8 + i * 1.3);
@@ -415,7 +443,7 @@
     for (let i = 0; i < 5; i++) P.bollard(hard, lx - 0.2, DY + 0.06, dockZ + 1.4 + i * 2.6);
 
     /* Where things stand on the back dock, from the water back: the crane's two rails, the road, the container yard */
-    const K = P.CRANE, craneX = 0.5, craneZ = dockZ - 0.55 - K.G / 2, roadZ = dockZ - 4.75, yardZ = dockZ - 6.5;
+    const CN = P.CRANE, craneX = 0.5, craneZ = dockZ - 0.55 - CN.G / 2, roadZ = dockZ - 4.75, yardZ = dockZ - 6.5;
     const shipX = 0.3, shipZ = dockZ + 0.34 + P.SHIP.B / 2;
     /* Painted ground: concrete slabs, the road, the rails, a yellow line at the edge, and a box for every stack */
     const COLS = [], STEP = CL + 0.16;
@@ -437,7 +465,7 @@
       /* a crossing from the yard to the crane */
       g.fillStyle = "#FBF4E6"; for (let k = 0; k < 6; k++) g.fillRect(X(craneX + 2.6), Z(roadZ - 0.72) + k * 0.25 * ppu, 0.9 * ppu, 0.13 * ppu);
       /* the crane's rails, and the yellow safety line at the edge of the dock */
-      g.fillStyle = "#6B625A"; [craneZ - K.G / 2, craneZ + K.G / 2].forEach((z) => { g.fillRect(0, Z(z) - 3.5, w, 2.5); g.fillRect(0, Z(z) + 1, w, 2.5); });
+      g.fillStyle = "#6B625A"; [craneZ - CN.G / 2, craneZ + CN.G / 2].forEach((z) => { g.fillRect(0, Z(z) - 3.5, w, 2.5); g.fillRect(0, Z(z) + 1, w, 2.5); });
       g.fillStyle = "#EDB84A"; g.fillRect(0, Z(dockZ - 0.62) , w, 3.5);
       /* the spot under the crane where containers wait */
       g.strokeStyle = "#EDB84A"; g.lineWidth = 3; g.strokeRect(X(craneX - CL / 2 - 0.16), Z(craneZ - 0.95), (CL + 0.32) * ppu, 1.9 * ppu);
@@ -463,11 +491,12 @@
       const up = 1 + Math.floor(r() * 3 - (k < 2 ? 0.4 : 0));
       for (let j = 0; j < Math.max(1, up); j++) P.container(hard, BOX[(i * 3 + k * 2 + j * 5) % 7], x, DY + j * (CH + 0.01), z);
     }));
-    [-4, 4].forEach((i) => { P.lamp(hard, i * STEP, DY, yardZ + 0.9, Math.PI / 2); shade.push([i * STEP, yardZ + 0.9, 0.2]); });
+    [-4, 4].forEach((i) => { P.lamp(hard, i * STEP, DY, yardZ + 0.9, Math.PI / 2); });
     P.warehouse(hard, 7.2, DY, dockZ - 11.3, 5.2, 1.8, "#C9604A"); P.warehouse(hard, -4.6, DY, dockZ - 11.3, 6.4, 1.8, "#4E9C97");
     hard.m("watertower", 2.8, 12.8, DY, dockZ - 11, 0);
     st.taken = [[7.2, dockZ - 11.3, 3.2], [-4.6, dockZ - 11.3, 3.8], [12.8, dockZ - 11, 1.2]];
-    for (let i = 0; i < 16; i++) V.tree(soft, 2 + r() * 1.2, -19 + i * 2.5 + r(), dockZ - 13.4 - r() * 2, r());
+    const pines = [[], []]; for (let i = 0; i < 16; i++) { const x = -19 + i * 2.5 + r(), z = dockZ - 14.2 - r() * 2; pines[i % 2].push([x, DY - 0.05, z, 2.2 + r() * 1.1, r() * 6, r()]); st.taken.push([x, z, 1.1]); }
+    V.plantAll(st, { pines });
     /* On the pier: the valley's harvest on pallets, a few containers, and a shed */
     P.pallets(hard, lx - 2.5, DY, dockZ + 1.0); P.pallets(hard, lx - 2.5, DY, dockZ + 6.4);
     for (let i = 0; i < 5; i++) P.container(hard, BOX[(i * 2 + 1) % 7], lx - 5.2 - (i > 2 ? 0.75 : 0), DY + (i === 4 ? CH + 0.01 : 0), dockZ + 2.2 + (i % 3) * 2.3, Math.PI / 2);
@@ -476,14 +505,10 @@
     /* The crane's frame */
     const crane = V.Builder(); P.crane(crane);
     const craneM = mesh(crane); craneM.position.set(craneX, DY, craneZ);
-    [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => shade.push([craneX + sx * K.S / 2, craneZ + sz * K.G / 2, 0.42, 0.2])));
-    mesh(hard); mesh(soft, "soft").position.y = DY;
-    st.shadows(shade);
-    st.root.children[st.root.children.length - 1].position.y = DY;
+    mesh(hard);
 
     /* For a tall, narrow stage: green land, woods, and mountains behind the port, and small boats and buoys out on the water */
-    const land = st.grass("#8DB56B");
-    land.position.set(0, DY - 0.02, dockZ - 18 - 180 + 0.5);
+    K.land(st, { y: DY - 0.02, z: [dockZ - 150, dockZ - 13.1], fine: [dockZ - 18, dockZ - 13.1] });
     V.around(st, { seed: 95, sea: true, y: DY });
     const front = [st.outside().front + 0.8, st.outside().near];
     for (let z = dockZ; z < dockZ + 30; z += 2.5) st.taken.push([lx - 4.4, z, 4.6]);   // no boats under the pier
@@ -496,7 +521,7 @@
     shipG.add(new T.Mesh(st.keep(sb.geo()), st.mats.hard));
     shipG.position.set(shipX, SEA, shipZ); st.add(shipG);
     /* Puffs from the funnel once the ship is under way */
-    const PUFFS = 5, puffs = new T.InstancedMesh(st.keep(new T.SphereGeometry(0.5, 7, 5)), st.keep(new T.MeshLambertMaterial({ color: "#F6F1E7" })), PUFFS);
+    const PUFFS = 5, puffs = new T.InstancedMesh(st.keep(new T.SphereGeometry(0.5, 7, 5)), K.mat(st, { key: "puff", wrap: "0.6", frag: "diffuseColor.rgb = vec3( .97, .95, .91 );\n" }), PUFFS);
     puffs.frustumCulled = false; puffs.visible = false; shipG.add(puffs);
 
     /* ---- The crane's moving parts: the trolley, its ropes, the spreader, and four containers to load ---- */
@@ -505,7 +530,7 @@
     trolleyG.add(new T.Mesh(st.keep(P.trolley(V.Builder()).geo()), st.mats.hard));
     spreadG.add(new T.Mesh(st.keep(P.spreader(V.Builder()).geo()), st.mats.hard));
     const ropes = new T.Mesh(st.keep(P.ropes(V.Builder(), 0, 1).geo()), st.mats.hard); trolleyG.add(ropes);
-    const ropeTop = K.boom - 0.27;
+    const ropeTop = CN.boom - 0.27;
     const PILE = [[-0.45, 1], [0.35, 1], [-0.45, 0], [0.35, 0]].map(([z, lv]) => ({ z, y: lv * (CH + 0.01) }));
     const loads = info.slots.map((q, i) => {
       const m = new T.Mesh(st.keep(P.container(V.Builder(), q.color, 0, 0, 0).geo()), st.mats.hard);
@@ -517,23 +542,21 @@
     const toShip = (m, q) => { shipG.add(m); m.position.set(q.x - 0, q.y, q.z); };
     const TIME = [1.5, 0.35, 1.5, 2.1, 1.3, 0.35, 1.3, 2.1];
     const job = { i: 0, ph: 0, t: 0 };
-    let tz = PILE[0].z, hy = K.high;
+    let tz = PILE[0].z, hy = CN.high;
     const place = () => { trolleyG.position.z = tz; spreadG.position.y = hy; ropes.position.y = hy + 0.2; ropes.scale.y = Math.max(0.02, ropeTop - hy - 0.2); };
     place();
 
     /* ---- Trucks on the road, and the forklift on the pier ---- */
-    const blob = st.keep(new T.CircleGeometry(0.5, 14)), blobMat = st.keep(new T.MeshBasicMaterial({ color: 0x4a3214, transparent: true, opacity: 0.2, depthWrite: false }));
-    const under = (g, w, d) => { const m = new T.Mesh(blob, blobMat); m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.y = 0.03; g.add(m); };
-    const mover = (b, w, d) => { const g = new T.Group(); g.add(new T.Mesh(st.keep(b.geo()), st.mats.hard)); under(g, w, d); st.add(g); return g; };
+    const mover = (b) => { const g = new T.Group(); g.add(new T.Mesh(st.keep(b.geo()), st.mats.hard)); st.add(g); return g; };
     const SPAN = 17;
     const trucks = [["#D9604F", BOX[1], 1, 1.5, 0], ["#4F86C6", null, -1, 1.25, 9], ["#5FA052", BOX[4], 1, 1.5, 17], ["#EDB84A", BOX[6], -1, 1.25, 26]].map(([cab, cont, dir, speed, lead]) => {
-      const g = mover(P.truck(V.Builder(), cab, cont), 3, 0.9);
+      const g = mover(P.truck(V.Builder(), cab, cont));
       g.rotation.y = dir > 0 ? 0 : Math.PI; g.position.set(0, DY, roadZ + dir * 0.4);
       return { g, dir, speed, lead };
     });
     const drive = (now) => trucks.forEach((q) => { const u = ((now * q.speed + q.lead) % (SPAN * 2)) - SPAN; q.g.position.x = q.dir * u; q.g.position.y = DY + (calm ? 0 : Math.abs(Math.sin(now * 9 + q.lead)) * 0.012); });
     drive(0);
-    const fork = mover(P.forklift(V.Builder()), 1.5, 0.8), forkX = lx - 1.15, forkA = dockZ + 3.3, forkB = dockZ + 5.6;
+    const fork = mover(P.forklift(V.Builder())), forkX = lx - 1.15, forkA = dockZ + 3.3, forkB = dockZ + 5.6;
     fork.position.set(forkX, DY, forkA); fork.rotation.y = -Math.PI / 2;
 
     /* ---- Dock workers: one walks the quay, one checks the harvest with a clipboard, one signals the crane ---- */
@@ -545,7 +568,7 @@
       try { k = KIT.kkBuild(T, entry, st.mats.hard, "idle", { fast: true }); } catch (e) { return null; }
       k.scale.setScalar(SIZE);
       k.traverse((o) => { o.frustumCulled = false; if (o.geometry) st.keep(o.geometry); if (o.material && o.material !== st.mats.hard) st.keep(o.material); });
-      const body = new T.Group(); body.add(k); under(body, 0.5, 0.5);
+      const body = new T.Group(); K.tone(st, k); body.add(k);
       body.position.set(x, DY, z); body.rotation.y = turn || 0; st.add(body);
       k.play("idle", 0);
       const p = { k, body, clip: "idle", t: r() * 3, shown: -1 };
@@ -560,7 +583,7 @@
       people.push(p);
       return p;
     };
-    const walkZ = craneZ - K.G / 2 - 0.5;
+    const walkZ = craneZ - CN.G / 2 - 0.5;
     const walker = worker(P.WORKERS[0], -5.2, walkZ, Math.PI / 2), checker = worker(P.WORKERS[1], lx - 1.4, dockZ + 1.7, -1.0), signal = worker(P.WORKERS[2], shipX + P.SHIP.L / 2 + 0.9, dockZ - 1.0, -Math.PI / 2 + 0.6);
     const beat = { dir: 1, rest: 0 };
 
@@ -592,12 +615,12 @@
       if (sail < 0 && ship.classList.contains("sail")) sail = now;
       const away = sail >= 0;
       const go = !away ? 0 : calm ? 40 : Math.pow(Math.max(0, now - sail - 0.5), 2) * 3.2;
-      shipG.position.x = shipX + go;
+      shipG.position.x = shipX + go; hull.value.set(shipX + go, shipZ, P.SHIP.L / 2 - 0.2, P.SHIP.B / 2 - 0.02);
       if (calm) return;
       /* The ship rides the swell: up and down, a slow roll, and a little nod of the bow */
       shipG.position.y = SEA + Math.sin(now * 1.25) * 0.06;
       shipG.rotation.x = Math.sin(now * 0.95) * 0.03; shipG.rotation.z = Math.sin(now * 1.25 + 1.2) * 0.012;
-      swell.value = now; seaTex.offset.set(now * 0.014, Math.sin(now * 0.3) * 0.03);
+      swell.value = now;
       floats.forEach(({ m, i }) => { m.position.y = SEA + Math.sin(now * 1.5 + i * 2) * 0.07; m.rotation.z = Math.sin(now * 1.1 + i) * 0.07; m.rotation.x = Math.sin(now * 0.9 + i * 3) * 0.05; });
       drive(now); fly(now);
       /* The forklift carries crates up the pier, turns, and comes back */
@@ -606,18 +629,18 @@
         fork.rotation.y = u < 0.42 ? -Math.PI / 2 : u < 0.5 ? -Math.PI / 2 + Math.PI * smooth((u - 0.42) / 0.08) : u < 0.92 ? Math.PI / 2 : Math.PI / 2 + Math.PI * smooth((u - 0.92) / 0.08); }
       /* The crane lifts each waiting container onto the ship. When the ship leaves, it pulls back and holds still. */
       if (away || job.i >= loads.length) {
-        tz += ((away ? PILE[0].z : PILE[1].z) - tz) * Math.min(1, dt * 2.6); hy += (K.high - hy) * Math.min(1, dt * 3.2);
+        tz += ((away ? PILE[0].z : PILE[1].z) - tz) * Math.min(1, dt * 2.6); hy += (CN.high - hy) * Math.min(1, dt * 3.2);
       } else {
         const q = info.slots[job.i], from = PILE[job.i], pick = from.y + CH, over = shipZ + q.z - craneZ, drop = shipG.position.y + q.y + CH - DY;
         job.t += dt;
         const k = smooth(Math.min(1, job.t / TIME[job.ph]));
-        if (job.ph === 0) { tz = from.z; hy = mix(K.high, pick, k); }
+        if (job.ph === 0) { tz = from.z; hy = mix(CN.high, pick, k); }
         else if (job.ph === 1) hy = pick;
-        else if (job.ph === 2) hy = mix(pick, K.high, k);
-        else if (job.ph === 3) { tz = mix(from.z, over, k); hy = K.high; }
-        else if (job.ph === 4) hy = mix(K.high, drop, k);
+        else if (job.ph === 2) hy = mix(pick, CN.high, k);
+        else if (job.ph === 3) { tz = mix(from.z, over, k); hy = CN.high; }
+        else if (job.ph === 4) hy = mix(CN.high, drop, k);
         else if (job.ph === 5) hy = drop;
-        else if (job.ph === 6) hy = mix(drop, K.high, k);
+        else if (job.ph === 6) hy = mix(drop, CN.high, k);
         else tz = mix(over, (PILE[job.i + 1] || PILE[1]).z, k);
         if (job.t >= TIME[job.ph]) {
           if (job.ph === 1) toHook(loads[job.i]);

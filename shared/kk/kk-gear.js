@@ -1,10 +1,17 @@
 /* Builds a finished character from a cast entry (cast.js): the KayKit person from lib/kk-rig.js plus its
    details, hat, face, badge, and tools, all made in code. Used by the reference viewer and by the games,
    so a character looks the same everywhere. Needs three.js, kaykit data, kk-rig.js, and KIT.vg3d (the shape builder).
-   KIT.kkBuild(THREE, castEntry, material, pose, opt) returns a group with .pose(clip, frame). */
+   KIT.kkBuild(THREE, castEntry, material, pose, opt) returns a group with .play(clip, frame).
+
+   The clay look (since 2026-12-22): a person given a material made by the clay kit (V.clay.mat, or st.mats.hard after
+   V.clay.scene) gets a face that shows feelings, rounder hats, hair, and sleeves, and gear joined into fewer pieces.
+   opt.clay = true or false chooses for them. With any other material a person looks as before. In the clay look:
+   - k.play makes the person blink while they stand, and smile wide when they cheer or wave.
+   - k.mood(name) holds one feeling: "calm", "happy", "thinking", "kind" (a gentle "nice try"), or "proud".
+     Call k.play after it, because the head tilts too. k.mood(null) goes back to choosing by itself. */
 (function () {
   const V = KIT.vg3d;
-  let T = window.THREE, mat = null;
+  let T = window.THREE, mat = null, clay = false;
   /* ---------- Gear made in code ----------
      Everything is built where it sits on the T-pose, then fixed to one joint so it follows every pose.
      The hands hang down in most poses, so a tool that should stand upright is built lying along the arm. */
@@ -248,6 +255,185 @@
   };
   const HATS = { sunhat: 1, cap: 1, hardhat: 1, beanie: 1 };
 
+  /* ---------- The clay look: rounder gear ----------
+     These stand in for the pieces of the same name above. Everything else in KKX is used as it is, with rounder balls
+     and boxes from the clay kit. */
+  const TAU = Math.PI * 2;
+  const clayMesh = (fill) => { const b = V.Clay(); fill(b); return new T.Mesh(b.geo(), mat); };
+  /* How far forward the face is at a point */
+  const faceZ = (x, y) => Math.sqrt(Math.max(0.02, 0.2155 - x * x * 0.86 - Math.pow(y - 1.6, 2) * 0.55));
+  /* A closed ring around one eye, for glasses and goggles. pow 2 is round, and more is squarer. */
+  const eyeRing = (K, x, w, hgt, pow, off, r) => K.tube(Array.from({ length: 27 }, (_, i) => { const a = i / 26 * TAU, c = Math.cos(a), s = Math.sin(a), px = x + Math.sign(c) * Math.pow(Math.abs(c), 2 / pow) * w; return [px, EYE.y + Math.sign(s) * Math.pow(Math.abs(s), 2 / pow) * hgt, off - 0.75 * Math.pow(Math.abs(px) - 0.05, 2)]; }), r, 7);
+  /* Every closed hat has a lining that runs in to the head, so there is no gap over short hair or a bald head */
+  const LINING = 0.4;
+  const SOFT = {
+    /* A hard hat turned as one smooth shell: a round dome, a rolled brim that is longer in front, and three ribs. It sits level. */
+    hardhat(g, c) {
+      const K = V.clay, color = c.hat || "#FFC83D", R = 0.6, H = 0.46, prof = [];
+      for (let i = 0; i <= 9; i++) { const t = i / 9 * Q; prof.push([Math.sin(t) * R, Math.cos(t) * H, 0]); }
+      prof.push([R + 0.012, -0.012, 0.18], [R + 0.05, -0.03, 0.75], [R + 0.078, -0.04, 1], [R + 0.082, -0.058, 1], [R + 0.05, -0.07, 0.9], [R - 0.04, -0.066, 0.2], [R - 0.08, -0.045, 0], [LINING, -0.03, 0]);
+      g.attach(clayMesh((b) => b.at(0, BRIM + 0.055, 0, 0, 1, () => {
+        b.put(K.surf(36, prof.length - 1, (u, v) => {
+          const [r, y, out] = prof[Math.round(v * (prof.length - 1))], a = u * TAU, x = Math.cos(a), z = -Math.sin(a), front = Math.pow(Math.max(0, z), 1.6), reach = r + out * front * 0.17;
+          return [x * reach, y - out * front * 0.03, z * (reach * 1.045)];
+        }, true), color);
+        [-0.17, 0, 0.17].forEach((x, i) => { const pts = []; for (let j = 0; j <= 10; j++) { const t = -1.12 + j / 10 * 2.24, q = Math.sqrt(1 - Math.pow(x / R, 2)); pts.push([x, Math.cos(t) * H * q - 0.012, Math.sin(t) * R * 1.03 * q]); } b.put(K.tube(pts, (v) => (i === 1 ? 0.045 : 0.03) * Math.pow(Math.sin(Math.PI * (0.08 + v * 0.84)), 0.5), 8), i === 1 ? color : shade(color, 0.86)); });
+      })), "head");
+    },
+    /* A ball cap: a round crown and a bill that curves down at its sides */
+    cap(g, c) {
+      const K = V.clay, col = c.cap || "#2F8F92", R = 0.585, H = 0.43, prof = [[LINING, -0.015], [R - 0.05, -0.03], [R - 0.004, -0.04], [R + 0.006, -0.02], [R + 0.004, 0.02]];
+      for (let i = 1; i <= 8; i++) { const t = i / 8 * Q; prof.push([Math.cos(t) * R, 0.02 + Math.pow(Math.sin(t), 0.9) * H]); }
+      const lip = [[0, 0.02], [0.45, 0.018], [0.93, 0.016], [1, 0], [0.93, -0.018], [0.45, -0.016], [0, -0.016]];
+      g.attach(clayMesh((b) => b.at(0, BRIM + 0.012, 0, 0, 1, () => {
+        b.put(K.surf(32, prof.length - 1, (u, v) => { const [r, y] = prof[prof.length - 1 - Math.round(v * (prof.length - 1))], a = u * TAU; return [Math.cos(a) * r, y, -Math.sin(a) * r * 1.035]; }, true), col);
+        b.put(K.surf(18, lip.length - 1, (u, v) => {
+          const [out, y] = lip[Math.round(v * (lip.length - 1))], a = (0.5 - u) * 2.1, long = 0.42 * Math.pow(Math.max(0, Math.cos(a * 1.49)), 0.6), x = Math.sin(a) * (R - 0.03 + long * out * 0.25), z = Math.cos(a) * (R - 0.02) * 1.035 + long * out;
+          return [x, y - 0.012 - Math.pow(x / 0.5, 2) * 0.05 * out - 0.04 * out, z];
+        }), shade(col, 0.88));
+        b.put(K.bit(), shade(col, 0.85), 0, H + 0.02, 0, 0, 0, 0, 0.055, 0.035, 0.055);
+      })), "head");
+    },
+    /* A straw sun hat. Its crown stays a separate ball at BRIM, because the farm finds the hat by it to push the hat back (V.hatBack). */
+    sunhat(g) {
+      const K = V.clay, straw = K.rgb("#EDCB82"), rows = [[0.52, 0.07], [0.61, 0.035], [0.7, 0.022], [0.8, 0.014], [0.9, 0.0], [0.98, -0.018], [1.03, -0.04], [1.035, -0.056], [1.0, -0.062], [0.85, -0.03], [0.62, -0.012], [0.5, 0]];
+      const brim = clayMesh((b) => b.put(K.surf(44, rows.length - 1, (u, v) => { const [r, y] = rows[Math.round(v * (rows.length - 1))], a = u * TAU, wave = Math.pow(Math.max(0, r - 0.6) / 0.43, 2) * 0.022 * Math.sin(a * 3 + 0.7); return [Math.cos(a) * r, BRIM + 0.01 + y + wave, -Math.sin(a) * r]; }, true, (u, v) => K.times(straw, Math.round(v * (rows.length - 1)) % 2 ? 0.93 : 1.0)), null)
+        .put(K.turn([[0.565, 0.12], [0.6, 0.115], [0.612, 0.09], [0.612, 0.05], [0.6, 0.02], [0.56, 0.01]], 36), "#C9503F", 0, BRIM + 0.02, 0, 0, 0, 0, 1, 1, 1.035));
+      g.attach(group(dome("#EDCB82", 1.17, 0.42, 1.21, BRIM + 0.02), brim), "head");
+    },
+    /* A knit cap: soft ribs, a rolled cuff, and a pom-pom */
+    beanie(g, c) {
+      const K = V.clay, col = (c.tint && c.tint.beanie) || "#C0607B", R = 0.585, H = 0.5, N = 7;
+      g.attach(clayMesh((b) => b.at(0, BRIM, 0, 0, 1, () => {
+        b.put(K.surf(48, N, (u, v) => { const t = v * Q, a = u * TAU, r = Math.sin(t) * R * (1 + 0.016 * Math.cos(a * 16)); return [Math.cos(a) * r, 0.06 + Math.cos(t) * H, -Math.sin(a) * r * 1.035]; }, true), col);
+        const cuff = [[0.55, 0.13], [0.6, 0.145], [0.633, 0.115], [0.642, 0.04], [0.63, -0.03], [0.595, -0.055], [0.54, -0.035], [LINING, -0.02]];
+        b.put(K.surf(48, cuff.length - 1, (u, v) => { const [r0, y] = cuff[Math.round(v * (cuff.length - 1))], a = u * TAU, r = r0 * (1 + 0.012 * Math.cos(a * 24)); return [Math.cos(a) * r, y, -Math.sin(a) * r * 1.035]; }, true), shade(col, 0.82));
+        const pom = [[0, 0, 0, 0.1]]; for (let i = 0; i < 6; i++) pom.push([Math.cos(i * 1.047) * 0.05, (i % 2) * 0.05 - 0.02, Math.sin(i * 1.047) * 0.05, 0.075]);
+        b.put(K.blob(pom, shade(col, 1.05), shade(col, 1.35), 14, 9), null, 0, 0.06 + H + 0.07, 0);
+      })), "head");
+    },
+    /* Round glasses that sit on the nose, thin enough that the eyes still show the feeling */
+    glasses(g) {
+      const K = V.clay, dark = "#3A3F4A";
+      g.attach(clayMesh((b) => {
+        [-1, 1].forEach((sd) => b.put(eyeRing(K, sd * 0.207, 0.148, 0.148, 2, 0.527, 0.017), dark).put(K.tube([[sd * 0.352, EYE.y + 0.03, 0.458], [sd * 0.425, EYE.y + 0.045, 0.34], [sd * 0.495, EYE.y + 0.045, 0.16], [sd * 0.505, EYE.y + 0.03, 0]], 0.016, 6), dark));
+        b.put(K.tube([[-0.066, EYE.y + 0.045, 0.527], [0, EYE.y + 0.068, 0.55], [0.066, EYE.y + 0.045, 0.527]], 0.016, 6), dark);
+      }), "head");
+    },
+    /* Safety goggles: a thick soft frame around clear lenses, so the eyes still show, and a strap around the head */
+    goggles(g, c) {
+      const K = V.clay, dark = "#3A3F4A", strap = [], bald = /^Barbarian/.test(c.kk.parts[0]) ? 0.045 : 0;
+      for (let i = 0; i <= 20; i++) { const a = 0.72 + i / 20 * (TAU - 1.44); strap.push([Math.sin(a) * (0.55 - bald), EYE.y + 0.02, Math.cos(a) * (0.55 - bald) - 0.01]); }
+      g.attach(clayMesh((b) => {
+        [-1, 1].forEach((sd) => b.put(eyeRing(K, sd * 0.212, 0.168, 0.15, 3, 0.54, 0.031), dark).put(eyeRing(K, sd * 0.212, 0.146, 0.128, 3, 0.552, 0.012), "#9FD8F0"));
+        b.put(K.tube(strap, 0.03, 6), "#4E5564").put(K.tube([[-0.06, EYE.y + 0.05, 0.545], [0, EYE.y + 0.066, 0.565], [0.06, EYE.y + 0.05, 0.545]], 0.03, 7), dark);
+      }), "head");
+    }
+  };
+  /* A short sleeve with a rounded hem, over the pack's arm */
+  function sleeve(g, sd, color) {
+    const K = V.clay, rows = [[0.135, 0.255], [0.158, 0.3], [0.168, 0.38], [0.172, 0.47], [0.176, 0.505], [0.172, 0.525], [0.158, 0.53], [0.13, 0.52], [0.115, 0.49]], base = K.rgb(color);
+    g.attach(clayMesh((b) => b.put(K.surf(16, rows.length - 1, (u, v) => { const [r, x] = rows[Math.round(v * (rows.length - 1))], a = u * TAU * sd; return [sd * x, 1.107 + Math.sin(a) * r, Math.cos(a) * r]; }, true, (u, v) => K.times(base, v > 0.45 && v < 0.9 ? 0.93 : 1)), null)), "upperarm." + (sd > 0 ? "l" : "r")).name = "sleeve";
+  }
+  /* Join the parts of one piece of gear into one mesh on the shared material, so it is one thing to draw and takes the
+     clay light like the rest of the person. A sun hat keeps its two parts (see SOFT.sunhat). */
+  function joinGear(k) {
+    const paint = (m) => { const n = m.geometry.attributes.position.count, C = new Float32Array(n * 3), c = m.material.color; for (let i = 0; i < n; i++) { C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; } m.geometry.setAttribute("color", new T.BufferAttribute(C, 3)); };
+    const join = (box) => {
+      const parts = []; box.updateMatrixWorld(true);
+      const home = new T.Matrix4().copy(box.matrixWorld).invert();
+      box.traverse((m) => { if (m.isMesh) parts.push(m); });
+      if (parts.length === 1 && parts[0].material === mat) return;
+      const b = V.Clay(), flip = (geo) => { const q = geo.clone(), I = q.index.array, N = q.attributes.normal.array; for (let i = 0; i < I.length; i += 3) { const a = I[i]; I[i] = I[i + 1]; I[i + 1] = a; } for (let i = 0; i < N.length; i++) N[i] = -N[i]; return q; };
+      parts.forEach((m) => {
+        const both = m.material.side === T.DoubleSide; if (m.material !== mat) { paint(m); m.material.dispose(); }
+        b.under(new T.Matrix4().multiplyMatrices(home, m.matrixWorld), () => { b.put(m.geometry, null); if (both) b.put(flip(m.geometry), null); });
+      });
+      box.clear(); box.add(new T.Mesh(b.geo(), mat));
+    };
+    k.children.forEach((kid) => {
+      if (kid.isMesh) return;
+      if (/^sunhat/.test(kid.name)) { kid.traverse((m) => { if (m.isMesh && m.material !== mat) { paint(m); m.material.dispose(); m.material = mat; } }); return; }
+      if (k.wheels && k.wheels.length && k.wheels[0].parent === kid) kid.children.forEach(join); else join(kid);
+    });
+  }
+
+  /* ---------- The clay look: a face that shows feelings ----------
+     eyes: how open, and where they look. brows: [height, tilt] for each side. mouth: which shape. tilt: the head. */
+  const MOODS = {
+    calm: { open: 1, look: [0, 0], brows: [[0, 0.1], [0, 0.1]], mouth: "smile" },
+    happy: { open: 1, look: [0, 0.01], brows: [[0.028, 0.06], [0.028, 0.06]], mouth: "laugh", tilt: 0.06 },
+    thinking: { open: 0.92, look: [0.024, 0.032], brows: [[0.004, -0.08], [0.045, 0.2]], mouth: "hmm", tilt: -0.12 },
+    kind: { open: 1.04, look: [0, 0], brows: [[0.03, 0.34], [0.03, 0.34]], mouth: "warm", tilt: 0.1 },
+    proud: { open: 0, look: [0, 0], brows: [[0.035, 0.05], [0.035, 0.05]], mouth: "laugh", tilt: 0.04 }
+  };
+  KIT.kkMoods = Object.keys(MOODS);
+  /* Each head's mouth: how high it is, how big, and how far it stands off the face. The bearded heads have less room. */
+  const MOUTH = { Knight: [1.436, 1, 0], Mage: [1.446, 1, 0], Rogue: [1.446, 1, 0], Ranger: [1.414, 0.82, 0.014], Barbarian: [1.4, 0.86, 0.042] };
+  /* One feeling on one kind of head is one shape, made the first time it is needed and shared by everyone who has it */
+  const faces = {};
+  function faceShape(head, hair, name, shut, fine) {
+    const id = [head, hair, name, shut ? 1 : 0, fine ? 1 : 0].join("/");
+    if (faces[id]) return faces[id];
+    const K = V.clay, mood = MOODS[name], lash = head === "Mage" || head === "Rogue", b = V.Clay(), DARK = "#231A18", LIP = head === "Barbarian" ? "#C98374" : "#7A3A30", closed = shut || mood.open < 0.25, n = fine ? 8 : 5;
+    const ball = (nu, nv) => K.surf(nu, nv, (u, v) => { const a = u * TAU, p = v * Math.PI; return [Math.cos(a) * Math.sin(p), Math.cos(p), -Math.sin(a) * Math.sin(p)]; }, true);
+    const big = ball(fine ? 20 : 12, fine ? 12 : 6), small = ball(fine ? 14 : 7, fine ? 8 : 4);
+    const put = (x, y, z, ry, rx, rz, sx, sy, fill) => b.under(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, "YXZ")), new T.Vector3(sx, sy, 1)), fill);
+    /* Eyes: a tall dark oval with a warm brown lower half and two glints, set on the curve of the face */
+    [-1, 1].forEach((sd, i) => {
+      const x = sd * 0.196, y = 1.602, z = faceZ(x, y) - 0.012;
+      if (closed) {
+        /* Shut eyes curve down in a blink and up when they are squeezed shut by a big smile */
+        const up = mood.open < 0.25 ? -1.25 : 1;
+        put(x, y + (up < 0 ? 0 : -0.01), z, sd * 0.34, 0, 0, 1, 1, () => b.put(K.tube([[-0.07, 0.012, 0.012], [-0.035, -0.012, 0.024], [0, -0.02, 0.028], [0.035, -0.012, 0.024], [0.07, 0.012, 0.012]].map((p) => [p[0], p[1] * up, p[2]]), 0.0125, n), "#2A1E1A"));
+      } else {
+        const lx = mood.look[0] * 0.7, ly = mood.look[1] * 0.7;
+        put(x + lx * Math.cos(sd * 0.34), y + ly, z - lx * Math.sin(sd * 0.34), sd * 0.34, 0, 0, 1, mood.open, () => {
+          b.put(big, DARK, 0, 0, 0, 0, 0, 0, 0.066, 0.092, 0.03).put(big, "#6A4128", 0, -0.026, 0.0085, 0, 0, 0, 0.047, 0.054, 0.024).put(big, DARK, 0, -0.008, 0.0125, 0, 0, 0, 0.034, 0.047, 0.0225);
+          b.put(small, "#FFFFFF", 0.02, 0.036, 0.031, 0, 0, 0, 0.0225, 0.0255, 0.009).put(small, "#FFFFFF", -0.021, -0.036, 0.032, 0, 0, 0, 0.011, 0.012, 0.006);
+          if (lash) b.put(K.tube([[-0.03, 0.078, 0.01], [0.012, 0.09, 0.016], [0.048, 0.076, 0.014], [0.074, 0.062, 0.006], [0.1, 0.07, -0.006]].map((p) => [p[0] * sd, p[1], p[2]]), (v) => 0.013 * (1 - Math.pow(Math.abs(v * 2 - 1), 3) * 0.55), n), DARK);
+        });
+      }
+      /* Eyebrows, thick in the middle and round at the ends. A hat's brim sits just above them. */
+      const [up, tilt] = mood.brows[i], bx = sd * 0.2, by = 1.757;
+      put(bx, by + up, faceZ(bx, by) + 0.004, sd * 0.36, 0, -sd * tilt, 1, 1, () => b.put(K.tube([[-0.092, -0.016, -0.012], [-0.055, 0.006, 0.004], [0, 0.017, 0.012], [0.055, 0.006, 0.004], [0.092, -0.016, -0.014]], (v) => 0.01 + (lash ? 0.0165 : 0.021) * Math.sin(Math.PI * (0.12 + v * 0.76)), n), hair));
+    });
+    const [low, wide, off] = MOUTH[head] || MOUTH.Knight, shape = mood.mouth, laugh = shape === "laugh", y = low + (shape === "smile" || shape === "hmm" ? 0.012 : 0.022) * wide, k = wide * (laugh ? 1.16 : 1);
+    put(shape === "hmm" ? 0.02 : 0, y, faceZ(0, y) + 0.005 + off, 0, 0.12, 0, k, k, () => {
+      const line = (pts, r) => b.put(K.tube(pts, (v) => r * (0.55 + 0.45 * Math.sin(Math.PI * v)), n), LIP);
+      const curve = (w, d, m) => Array.from({ length: m }, (_, i) => { const u = i / (m - 1) * 2 - 1; return [u * w, u * u * d - d, -Math.abs(u) * u * u * w * 0.2]; });
+      if (shape === "smile") line(curve(0.088, 0.036, 9), 0.0145);
+      if (shape === "warm") line(curve(0.112, 0.052, 11), 0.0155);
+      if (shape === "hmm") line([[-0.045, -0.02, 0], [-0.015, -0.012, 0.004], [0.02, -0.012, 0.004], [0.056, 0.004, 0]], 0.0145);
+      if (laugh) {
+        /* An open smile: round below, nearly flat on top, with teeth and a tongue */
+        const dee = (w, h, z, top) => K.surf(fine ? 22 : 14, 3, (u, v) => { const a = u * TAU, x = Math.cos(a), q = 1 - v, s = Math.sin(a); return [x * w * v, (s > 0 ? s * h * top : s * h) * v, z + 0.012 * q * (1 + q) - x * x * v * v * 0.022]; }, true);
+        b.put(dee(0.116, 0.092, 0, 0.17), LIP).put(dee(0.103, 0.079, 0.005, 0.1), "#5B1F24").put(K.rbox(0.158, 0.026, 0.014, 0.008), "#FFFDF8", 0, -0.009, 0.0245).put(small, "#E77D7D", 0, -0.055, 0.0165, 0, 0, 0, 0.05, 0.02, 0.009);
+      }
+    });
+    return (faces[id] = b.geo());
+  }
+  function clayFace(k, c, fine) {
+    const head = c.kk.parts[0].split("_")[0], hair = c.kk.colors.hair || "#3A2A20", m = new T.Mesh(faceShape(head, hair, "calm", false, fine), mat), nod = k.bend("head", ["head"]), level = (c.extras || []).includes("hardhat");
+    let held = null, now = "calm", shut = false, last = 0, turns = 0;
+    const seed = Array.from(c.id + hair + c.kk.colors.top).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7), REST = { idle: 1, sit: 1 };
+    m.userData.face = m.userData.noCast = true;   // small and close to the skin, so it makes no shadow of its own
+    k.attach(m, "head").name = "face, on head";
+    const show = (name, eyes) => { if (name === now && eyes === shut) return; now = name; shut = eyes; m.geometry = faceShape(head, hair, name, eyes, fine); };
+    const tilt = () => { nod.rz = level ? 0 : MOODS[now].tilt || 0; };   // a hard hat sits level, so that person's head stays straight
+    k.mood = (name) => { held = MOODS[name] ? name : null; show(held || "calm", false); tilt(); };
+    /* Called by k.play. A blink is one frame long, once in every two or three times through the clip. It never falls on
+       frame 0, so a still picture and a person under reduce motion have open eyes. */
+    k.feel = (clip, f) => {
+      const n = KIT.kkClip(clip).n; f = f || 0;
+      if (f < last) turns++;
+      last = f;
+      const turn = turns + Math.floor(f / n) + seed;
+      show(held || (clip === "cheer" || clip === "wave" ? "happy" : "calm"), !!REST[clip] && Math.floor(f % n) === 5 && turn % 5 % 2 === 1);
+      tilt();
+    };
+  }
+
   /* A small smile and a glint in each eye. Heads with a mustache or beard get the glint only. */
   const SMILE = { Knight: 1.4, Mage: 1.41, Rogue: 1.41 };
   function face(g, c) {
@@ -262,17 +448,28 @@
   /* opt.skip: names of extras to leave off (for example hand tools in a head-and-shoulders picture). opt.fast: see kk-rig.js. */
   function build(c, pose, opt) {
     opt = opt || {};
+    /* The clay kit's materials name themselves, so a person fits the scene they are put in */
+    clay = !!V.clay && (opt.clay === undefined ? !!mat.customProgramCacheKey && /^clay/.test(mat.customProgramCacheKey()) : !!opt.clay) && c.kk.face !== false;
+    const was = V.fine;
+    if (clay && V.clay.fine) V.fine = V.clay.fine;
+    try { return make(c, pose, opt); } finally { V.fine = was; }
+  }
+  function make(c, pose, opt) {
     const skip = opt.skip || {}, ex = (c.extras || []).filter((e) => !skip[e]);
     /* Under a welding mask the hair is drawn in harder, since the flipped-up shield sits close over the forehead */
     let o = ex.includes("weldmask") ? Object.assign({ tuck: { y: BRIM - 0.03, top: BRIM + 0.3, k: 0.74 } }, c.kk) : ex.some((e) => HATS[e]) ? Object.assign({ tuck: { y: BRIM, top: BRIM + 0.33, k: 0.84 } }, c.kk) : c.kk;
     if (opt.fast) o = Object.assign({ fast: true }, o);
+    if (clay) { o = Object.assign({}, o, { clayFace: true, round: !opt.fast }); if (o.tuck && !ex.includes("weldmask")) o.tuck = { y: BRIM, top: BRIM + 0.27, k: 0.8 }; }
     const k = KIT.kkPerson(T, o, mat), p = pose || c.pose || "idle";
+    k.clay = clay;
     k.pose(p, 0);
-    if (c.kk.face !== false) face(k, c);
+    if (clay) clayFace(k, c, !opt.fast); else if (c.kk.face !== false) face(k, c);
+    if (clay && c.kk.arms === "short") [1, -1].forEach((sd) => sleeve(k, sd, c.kk.colors.sleeve || c.kk.colors.top));
     if (c.kk.torso) { const w = Cloth(c); (c.kk.details || []).forEach((d) => DETAILS[d](w, c)); k.cloth = w; }
     /* Each piece of gear is named after what it is, for tools/model-check.js */
-    ex.forEach((e) => { const had = k.children.length; KKX[e](k, c); k.children.slice(had).forEach((x) => { x.name = e + (x.name ? ", " + x.name : ""); }); });
+    ex.forEach((e) => { const had = k.children.length; (clay && SOFT[e] || KKX[e])(k, c); k.children.slice(had).forEach((x) => { x.name = e + (x.name ? ", " + x.name : ""); }); });
     if (k.cloth) k.cloth.done(k);
+    if (clay) joinGear(k);
     /* k.play(clip, frame, o) is how every game and the reference viewer show a clip, so a person moves the same way
        everywhere and there is one copy to change (Chris, 2026-12-15). Call it in place of k.pose. For most people it is
        the clip as recorded. People with a mobility aid get the differences below.
@@ -321,6 +518,7 @@
         k.pose("sit", 0);
       };
     }
+    if (k.feel) { const act = k.play; k.play = (name, f, o) => { k.feel(name, f); act(name, f, o); }; }
     k.pose(p, 0);
     return k;
   }

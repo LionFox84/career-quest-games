@@ -5,7 +5,6 @@
   const G = KIT.GAME;
   const screenEl = () => document.getElementById("screen");
   let current = { name: "title", arg: null };
-  const shortCode = (c) => t("std_" + c + "_code").replace(/^\S+\s/, "");
 
   /* ---------- Router ---------- */
   KIT.go = function (name, arg) {
@@ -109,95 +108,101 @@
       h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("close")))));
   }
 
-  /* ---------- Job board ---------- */
+  /* ---------- Job board ----------
+     Students choose by picture and name. Codes, Portrait of a Learner skills, and the level wait behind each card's
+     Skills button (Chris, 2026-12-22). */
   function boardScreen(mount) {
-    const nCrew = G.careers.filter((c) => store.s.careers[c.id]).length;
+    const nMet = store.badges(), total = G.careers.length;
+    const fresh = KIT.JOBS.every((j) => store.jobStars(j) === 0);
     const card = (job, i) => {
-      const id = job.id;
-      const fresh = KIT.JOBS.every((j) => store.jobStars(j) === 0) && i === 0;
-      return h("button", { type: "button", class: "job-card", onclick: () => { sfx.tap(); KIT.go("job", id); } },
-        fresh ? h("span", { class: "badge" }, t("start_here")) : null,
-        h("span", { class: "ticket-no" }, "#" + (i + 1)),
-        h("span", { class: "job-ico" }, job.icon()),
-        h("span", { class: "job-name" }, t("job_" + id)),
-        h("span", { class: "job-desc" }, t("job_" + id + "_desc")),
-        h("span", { class: "job-std" }, t("practice") + " " + job.std.map(shortCode).join(" · ")),
-        job.portrait ? KIT.portraitPills(job.portrait) : null,
-        KIT.starRow(store.jobStars(id), 3),
-        job.track && KIT.adapt ? h("span", { class: "job-lvl" }, KIT.adapt.badge(job.track)) : null);
+      const id = job.id, name = t("job_" + id);
+      return h("article", { class: "jb-card" },
+        h("button", { type: "button", class: "jb-open", onclick: () => { sfx.tap(); KIT.go("job", id); } },
+          h("span", { class: "jb-pic" }, KIT.placePic(id) || job.icon()),
+          h("span", { class: "jb-name" }, name),
+          h("span", { class: "jb-desc" }, t("job_" + id + "_desc"))),
+        fresh && i === 0 ? h("span", { class: "badge" }, t("start_here")) : null,
+        h("div", { class: "jb-foot" }, KIT.starRow(store.jobStars(id), 3),
+          h("button", { type: "button", class: "skills-btn", "aria-label": t("skills_for", { name }), onclick: () => { sfx.tap(); KIT.skillsWindow(name, job.std, job.portrait || [], job.track); } }, t("skills_btn"))));
     };
-    mount(h("section", { class: "board" },
-      h("div", { class: "board-head" }, h("div", { class: "avatar big" }, G.coach()),
+    mount(h("section", { class: "jb board" },
+      h("div", { class: "jb-head board-head" }, h("div", { class: "avatar" }, G.coach()),
         h("div", {}, h("h1", {}, t("board_title")), h("p", {}, t("board_intro")))),
-      h("div", { class: "cards" },
-        G.jobs.map(card),
-        h("button", { type: "button", class: "job-card crew-card", onclick: () => { sfx.tap(); KIT.go("crew"); } },
-          h("span", { class: "job-ico" }, G.crewIcon()),
-          h("span", { class: "job-name" }, t("crew_title")),
-          h("span", { class: "job-desc" }, t("crew_count", { n: nCrew, total: G.careers.length })),
-          h("span", { class: "job-std badge-count" }, KIT.badgeIcon(), t("badge_count", { n: store.badges(), total: G.careers.length })),
-          h("span", { class: "crew-faces" }, G.careers.map((c) => h("span", { class: "face" + (store.s.careers[c.id] ? "" : " locked") }, c.art()))))),
-      miniCard(),
-      KIT.modeStrip ? KIT.modeStrip() : null));
+      h("div", { class: "jb-jobs n" + G.jobs.length }, G.jobs.map(card)),
+      h("div", { class: "jb-more" },
+        h("button", { type: "button", class: "jb-tile team", onclick: () => { sfx.tap(); KIT.go("crew"); } },
+          h("span", { class: "jb-faces" }, G.careers.slice(0, 4).map((c) => h("span", { class: "face" + (store.s.careers[c.id] ? "" : " shadow") }, (store.s.careers[c.id] ? KIT.cutout(c.id) : KIT.shadowOf(c.id)) || c.art()))),
+          h("span", { class: "jb-txt" }, h("b", {}, t("crew_title")), h("span", {}, t("met_count", { n: nMet, total })))),
+        miniCard(),
+        KIT.modeStrip ? KIT.modeStrip() : null)));
   }
 
-  /* ---------- The career mini game's card (GAME.mini) ----------
-     It opens once the student has met their first career person. Until then it says how to open it.
-     Each career's tool is listed, so the student can see what the next season adds. */
+  /* What a job practices: opened from the Skills button on its card */
+  KIT.skillsWindow = function (name, std, portrait, track) {
+    let m;
+    m = KIT.modal(h("div", { class: "skw" },
+      h("h2", {}, t("skills_for", { name })),
+      h("div", { class: "skw-cols" }, h("div", {}, h("h3", {}, t("skills_do")),
+      h("ul", { class: "skw-list" }, std.map((c) => h("li", {}, h("span", { class: "skw-check", "aria-hidden": "true" }, "✓"), h("span", {}, t("std_" + c), h("small", {}, t("std_" + c + "_code"))))))),
+      h("div", {}, portrait.length ? [h("h3", {}, t("por_title")), KIT.portraitItems(portrait)] : null,
+      track && KIT.adapt ? h("p", { class: "skw-level" }, t("skills_level"), KIT.adapt.badge(track)) : null)),
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("close")))), { cls: "skw-box" });
+  };
+
+  /* The career mini game's card (GAME.mini). It opens once the student has met their first career person.
+     Until then it says how to open it. */
   function miniCard() {
     const M = G.mini;
     if (!M) return null;
-    const open = store.miniOpen(), ms = store.s.mini || {}, tools = M.tools || {};
-    const parts = G.careers.filter((c) => tools[c.id]).map((c) => {
-      const got = store.has(c.id);
-      return h("span", { class: "mini-part" + (got ? " got" : "") },
-        h("span", { class: "face" + (store.s.careers[c.id] ? "" : " locked") }, c.art()),
-        h("span", {}, h("b", {}, t("mini_tool_" + tools[c.id])),
-          h("span", { class: "mini-part-how" }, got ? t("mini_part_got") : store.s.careers[c.id] ? t("mini_part_meet", { name: t("c_" + c.id) }) : t("locked_hint", { job: t("job_" + c.job) }))));
-    });
+    const open = store.miniOpen(), ms = store.s.mini || {};
     const body = [
-      h("span", { class: "mini-ico" }, M.icon()),
-      h("span", { class: "mini-txt" },
-        h("span", { class: "mini-kicker" }, t("mini_kicker")),
-        h("span", { class: "mini-name" }, t("mini_title")),
-        h("span", { class: "mini-desc" }, open ? t("mini_desc") : t("mini_locked")),
-        open ? h("span", { class: "mini-status" },
-          h("span", { class: "coin-pill" }, KIT.coinIcon(), " " + t("mini_coins_n", { n: ms.coins || 0 })),
-          ms.crates ? h("span", { class: "crate-pill" }, KIT.crateIcon(), " " + t("mini_crates_n", { n: ms.crates })) : null) : null),
-      parts.length ? h("span", { class: "mini-parts" }, parts) : null,
-      open ? h("span", { class: "mini-go" }, t("play") + " ›") : null
+      h("span", { class: "jb-minipic" }, KIT.placePic("mini") || M.icon()),
+      h("span", { class: "jb-txt" },
+        h("b", {}, t("mini_title")),
+        h("span", {}, open ? t("mini_kicker") : t("jb_mini_locked")),
+        open ? h("span", { class: "jb-pills" },
+          h("span", { class: "coin-pill" }, KIT.coinIcon(), " " + (ms.coins || 0), h("span", { class: "sr-only" }, " " + t("mini_coins_unit"))),
+          ms.crates ? h("span", { class: "crate-pill" }, KIT.crateIcon(), " " + ms.crates, h("span", { class: "sr-only" }, " " + t("mini_crates_n", { n: ms.crates }))) : null) : null)
     ];
-    return h("div", { class: "modes mini-wrap" },
-      open ? h("a", { class: "mini-card", href: M.url, onclick: () => sfx.tap() }, body, ms.crates ? h("span", { class: "badge" }, t("mini_new_crate")) : null)
-           : h("div", { class: "mini-card locked" }, body));
+    return open ? h("a", { class: "jb-tile mini", href: M.url, onclick: () => sfx.tap() }, body, ms.crates ? h("span", { class: "badge" }, t("mini_new_crate")) : null)
+      : h("div", { class: "jb-tile mini locked" }, body);
   }
 
-  /* ---------- Crew cards ---------- */
+  /* ---------- Career cards ----------
+     Everyone stands in their workplace. Someone not unlocked yet shows as a shadow, with how to meet them.
+     The words (what they do, skills, schools) are one tap away, in a window with room for them. */
   function crewScreen(mount) {
-    mount(h("section", { class: "crew" },
-      h("h1", {}, t("crew_title")),
-      h("p", { class: "crew-intro" }, t("crew_intro")),
-      h("div", { class: "crew-grid" }, G.careers.map((c) => {
-        const open = store.s.careers[c.id];
-        if (!open) {
-          return h("article", { class: "crew-tile locked" },
-            h("div", { class: "crew-pic" }, c.art()),
-            h("h2", {}, t("locked")),
-            h("p", {}, t("locked_hint", { job: t("job_" + c.job) })),
-            h("button", { type: "button", class: "btn", onclick: () => KIT.go("job", c.job) }, t("job_" + c.job)));
-        }
-        const met = !!store.s.met[c.id];
-        return h("article", { class: "crew-tile" + (met ? " met" : " unmet") },
-          h("div", { class: "crew-pic" }, c.art(), met ? h("span", { class: "crew-badge", title: t("meet_met") }, KIT.badgeIcon()) : null),
-          h("h2", {}, t("c_" + c.id)),
-          /* The stamp from the "My path" lesson in the career mini game: the school the student liked best */
-          ((store.s.mini || {}).lessons || {})[c.id] && store.s.mini.lessons[c.id].path ? h("p", { class: "crew-stamp" }, h("span", { "aria-hidden": "true" }, "★ "), t("mini_stamp")) : null,
-          met ? null : h("button", { type: "button", class: "btn primary meet-now", onclick: () => { sfx.tap(); KIT.meetCareer(c.id, () => KIT.rerender()); } }, t("meet_tap")),
-          h("p", {}, t("c_" + c.id + "_desc")),
-          h("p", { class: "crew-math" }, h("b", {}, t("math_use") + " "), t("c_" + c.id + "_math")),
-          h("div", { class: "crew-schools" }, h("b", {}, t("learn_at")),
-            h("ul", {}, c.schools.map(([school, path]) => h("li", {}, h("span", { class: "school" }, school), " · ", path)))));
+    const M = G.mini || {}, tools = M.tools || {};
+    mount(h("section", { class: "cc" },
+      h("div", { class: "cc-head" }, h("h1", {}, t("crew_title")), h("p", {}, t("crew_intro"))),
+      h("div", { class: "cc-grid" + (G.careers.length > 4 ? " many" : "") }, G.careers.map((c) => {
+        const open = store.s.careers[c.id], met = !!store.s.met[c.id], job = t("job_" + c.job);
+        const line = !open ? t("who_how", { job }) : tools[c.id] ? t("gives_you", { tool: t("mini_tool_" + tools[c.id]) }) : t("job_" + c.job);
+        return h("article", { class: "cc-card" + (open ? met ? " met" : " unmet" : " locked") },
+          h("div", { class: "cc-pic" }, KIT.workplace(c.id, null, !open), met ? h("span", { class: "cc-badge", title: t("meet_met") }, KIT.badgeIcon()) : null),
+          h("h2", {}, open ? t("c_" + c.id) : t("who_works")),
+          h("p", { class: open ? "extra" : "" }, line),
+          !open ? h("button", { type: "button", class: "btn", onclick: () => { sfx.tap(); KIT.go("job", c.job); } }, t("go_job", { job }))
+            : met ? h("button", { type: "button", class: "btn", onclick: () => { sfx.tap(); careerWindow(c); } }, t("see_card"))
+              : h("button", { type: "button", class: "btn primary", onclick: () => { sfx.tap(); KIT.meetCareer(c.id, () => KIT.rerender()); } }, t("meet_tap")));
       }))));
+  }
+
+  function careerWindow(c) {
+    let m;
+    const stamped = (((store.s.mini || {}).lessons || {})[c.id] || {}).path;
+    const say = t("c_" + c.id) + ". " + t("c_" + c.id + "_desc") + " " + t("card_uses") + ": " + t("c_" + c.id + "_math") + ".";
+    m = KIT.modal(h("div", { class: "cw" },
+      h("div", { class: "cw-pic" }, KIT.workplace(c.id), h("span", { class: "cc-badge" }, KIT.badgeIcon())),
+      h("div", { class: "cw-body" },
+        h("div", { class: "cw-title" }, h("h2", {}, t("c_" + c.id)),
+          KIT.canSpeak ? h("button", { type: "button", class: "speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: () => KIT.speak(say) }, KIT.speakerIcon()) : null),
+        stamped ? h("p", { class: "crew-stamp" }, "★ " + t("mini_stamp")) : null,
+        h("p", {}, t("c_" + c.id + "_desc")),
+        h("h3", {}, t("card_uses")), h("p", {}, t("c_" + c.id + "_math")),
+        h("h3", {}, t("card_school")),
+        h("ul", {}, c.schools.map(([school, path]) => h("li", {}, h("b", {}, school), " ", path))),
+        h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("close")))), { cls: "cw-box" });
   }
 
   /* ---------- Start ---------- */

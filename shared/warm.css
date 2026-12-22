@@ -199,3 +199,13 @@ body.warm {
 .warm .mini-part { background: var(--paper); border-color: var(--w-track); }
 /* Clinic Rush hides the name tab when a staff member with no name is talking */
 .warm .coach-name[hidden] { display: none; }
+
+/* ---------- Words for 4th graders are at least 16 pixels (since 2026-12-22), in the jobs, finish screens, and mini games ---------- */
+.warm .finish-std, .warm .finish-std .nw, .warm .finish .tip, .warm .mini-crew .meet-btn, .warm .mini-crew .met, .warm .guide-title, .warm .round-text, .warm .happy-pill, .warm .hud-n, .warm .shop-tag, .warm .pick-label,
+.warm .tb-btn, .warm .bat-top, .warm .prog-head, .warm .prog-count, .warm .prog-empty, .warm .sheet, .warm .r-row, .warm .offer-txt, .warm .offer-pay, .warm .price, .warm .order-each, .warm .pt-line, .warm .pt-txt, .warm .tag-btn, .warm .pt-line .back-btn,
+.warm .loan-line, .warm .seed-info, .warm .seed-free, .warm .seed-name, .warm .closet-lock, .warm .cq-tag, .warm .cr-role { font-size: 16px; }
+@media (max-height: 680px) {   /* My Farm: bigger words, closer together, so the crates line stays in view */
+  .warm .farm-panel { gap: 6px; } .warm .farm-panel .seed-info { line-height: 1.2; padding: 4px 9px; }
+  .warm .farm-panel .seed-btn { min-height: 66px; padding: 2px; gap: 0; line-height: 1.2; } .warm .farm-panel .seed-btn .crop-ico { width: 28px; height: 28px; } .warm .farm-panel .seed-grid { gap: 5px; }
+}
+@media (max-height: 620px) { .warm .farm-panel { gap: 4px; padding-top: 6px; } .warm .farm-acts .btn, .warm .farm-acts .btn.big { min-height: 44px; padding: 3px 12px; font-size: 19px; } .warm .farm-acts { gap: 5px; } }

@@ -23,7 +23,7 @@
     { id: "vg", url: "valley-grower/index.html", key: "valleyGrower.v1", path: "path_ag", tile: "#FFD466", ring: "#3F8F3A", scene: () => art.vgTitle(), portrait: ["think", "comm", "adapt"], is3D: true,
       skills: [["sk_fractions", ["4NFA1", "4NFB3"]], ["sk_plants", ["LS1_1"]], ["sk_water", ["HSS447"]], ["sk_money", ["4NBT6", "4MDA2", "4OAA3"]], ["sk_trade", ["HSS446"]]],
       careers: [["farmer", () => art.growers.farmer()], ["envsci", () => art.growers.envsci()], ["agmech", () => art.growers.agmech()], ["agbiz", () => art.growers.agbiz()]] },
-    { id: "ss", url: "signal-squad/index.html", key: "signalSquad.v1", path: "path_cs", tile: "#8E9BEA", ring: "#5C6BC0", scene: () => art.ssTitle(true), portrait: ["think", "comm", "digital", "adapt"],
+    { id: "ss", url: "signal-squad/index.html", key: "signalSquad.v1", path: "path_cs", tile: "#8E9BEA", ring: "#5B5BD6", scene: () => art.ssTitle(true), portrait: ["think", "comm", "digital", "adapt"],
       skills: [["sk_patterns", ["PS4_3"]], ["sk_symmetry", ["4GA3"]], ["sk_rules", ["4OAC5"]], ["sk_debug", ["ETS1_3"]], ["sk_multistep", ["4OAA3"]]],
       careers: [["coder", () => art.squad.coder()], ["gameart", () => art.squad.gameart()], ["ux", () => art.squad.ux()], ["robotics", () => art.squad.robotics()]] },
     /* Clinic Rush is the 3D prototype: two missions in a clinic that is rebuilt every play */
@@ -58,11 +58,11 @@
     const out = [];
     GAMES.forEach((g, i) => {
       const p = all[i], game = t("g_" + g.id);
-      p.jobs.forEach((j) => out.push({ id: g.id + ".job." + j.id, name: t("hb_job_" + j.id), where: game, n: j.stars, total: 3, color: g.ring, why: t("hp_why_job", { name: t("hb_job_" + j.id) }) }));
-      out.push({ id: g.id + ".crew", name: t("hp_b_crew"), where: game, n: p.careers.filter((c) => c.met).length, total: p.careers.length, color: g.ring, why: t("hp_why_crew", { game }) });
+      p.jobs.forEach((j, k) => out.push({ order: k, pic: (((CFG[g.key] || {}).jobs || []).find((x) => x.id === j.id) || {}).icon, id: g.id + ".job." + j.id, name: t("hb_job_" + j.id), where: game, n: j.stars, total: 3, color: g.ring, why: t("hp_why_job", { name: t("hb_job_" + j.id) }) }));
+      out.push({ order: 9, kind: "crew", pic: () => KIT[p.careers.every((c) => c.met) ? "cutout" : "shadowOf"](g.careers[g.id === "cr" ? 1 : 0][0], g.id), id: g.id + ".crew", name: t("hp_b_crew"), where: game, n: p.careers.filter((c) => c.met).length, total: p.careers.length, color: g.ring, why: t("hp_why_crew", { game }) });
     });
-    out.push({ id: "daily", name: t("hp_b_daily", { n: DAILY_GOAL }), where: t("hub_daily"), n: Math.min(DAILY_GOAL, sum(all.map((p) => p.days))), total: DAILY_GOAL, color: "#2D7FC4", why: t("hp_why_daily", { n: DAILY_GOAL }) });
-    out.push({ id: "shift", name: t("hp_b_shift", { n: SHIFT_GOAL }), where: t("hub_shift"), n: Math.min(SHIFT_GOAL, Math.max(0, ...all.map((p) => p.best))), total: SHIFT_GOAL, color: "#8A5BC9", why: t("hp_why_shift", { n: SHIFT_GOAL }) });
+    out.push({ kind: "mode", id: "daily", name: t("hp_b_daily", { n: DAILY_GOAL }), where: t("hub_daily"), n: Math.min(DAILY_GOAL, sum(all.map((p) => p.days))), total: DAILY_GOAL, color: "#2D7FC4", why: t("hp_why_daily", { n: DAILY_GOAL }) });
+    out.push({ kind: "mode", id: "shift", name: t("hp_b_shift", { n: SHIFT_GOAL }), where: t("hub_shift"), n: Math.min(SHIFT_GOAL, Math.max(0, ...all.map((p) => p.best))), total: SHIFT_GOAL, color: "#8A5BC9", why: t("hp_why_shift", { n: SHIFT_GOAL }) });
     out.forEach((b) => { b.full = b.total > 0 && b.n >= b.total; b.claimed = b.full && !!hub.claimed[b.id]; b.ready = b.full && !b.claimed; });
     /* Ready to claim first, then the closest to full, then not started, then the ones already claimed */
     const rank = (b) => (b.ready ? 0 : b.claimed ? 3 : b.n > 0 ? 1 : 2);
@@ -147,29 +147,23 @@
   };
   KIT.rerender = () => render();
 
-  /* ---------- A game's page ---------- */
+  /* ---------- A game's page: its place and its people, one line, stars so far, and Play ---------- */
   function gamePage(g, p) {
     const name = t("g_" + g.id), metN = p.careers.filter((c) => c.met).length;
-    return h("div", { class: "cq-game" },
-      h("div", { class: "cq-game-pic" },
-        h("a", { class: "cq-scene", href: g.url, tabindex: "-1", "aria-hidden": "true" }, g.scene()),
-        h("h3", {}, t("careers_label")),
-        h("div", { class: "cq-faces" }, p.careers.map((c) => h("span", { class: "cq-face" + (c.met ? " met" : ""), title: t("c_" + c.id) }, c.pic()))),
-        h("p", { class: "cq-names" }, p.careers.map((c) => t("c_" + c.id)).join(", "))),
-      h("div", { class: "cq-game-body" },
-        h("span", { class: "cq-tag" }, t(g.path)),
-        h("h2", {}, name),
-        h("p", { class: "cq-desc" }, t("g_" + g.id + "_desc")),
-        h("div", { class: "cq-prog" },
-          ring(p.stars, p.total, "#E08A00", "star"),
-          h("div", {},
-            h("div", { class: "cq-prog-big" }, t("progress", { n: p.stars, total: p.total })),
-            h("div", { class: "cq-prog-sm" }, t("hp_careers_n", { n: metN, total: p.careers.length })),
-            p.best ? h("div", { class: "cq-prog-sm" }, t("hub_best", { n: p.best })) : null)),
-        h("div", { class: "cq-grow" }),
-        h("div", { class: "cq-actions" },
-          h("button", { type: "button", class: "cq-btn", onclick: () => skillsInfo(g) }, t("hp_skills_btn")),
-          h("a", { class: "cq-btn primary cq-play", href: g.url, onclick: () => sfx.good() }, t("play_game") + " " + name))));
+    return h("div", { class: "gp" },
+      h("a", { class: "gp-pic", href: g.url, tabindex: "-1", "aria-hidden": "true" }, KIT.poster(g.id, p.careers.slice(g.id === "cr" ? 1 : 0).map((c) => c.id).slice(0, 5)), h("span", { class: "cq-tag" }, t(g.path))),
+      h("div", { class: "gp-body" },
+        h("div", { class: "gp-words" },
+          h("h2", {}, name),
+          h("p", { class: "cq-desc" }, t("g_" + g.id + "_desc"))),
+        h("div", { class: "gp-side" },
+          h("div", { class: "gp-stars" }, h("span", { class: "gp-star", "aria-hidden": "true" }, "★"), h("b", {}, t("progress", { n: p.stars, total: p.total }))),
+          h("div", { class: "gp-met" },
+            h("span", { class: "cq-faces", "aria-hidden": "true" }, p.careers.map((c) => h("span", { class: "cq-face" + (c.met ? " met" : " shadow") }, c.met ? KIT.cutout(c.id, g.id) : KIT.shadowOf(c.id, g.id)))),
+            h("span", {}, t("met_count", { n: metN, total: p.careers.length }))))),
+      h("div", { class: "cq-actions" },
+        h("button", { type: "button", class: "cq-btn", onclick: () => skillsInfo(g) }, t("hp_skills_btn")),
+        h("a", { class: "cq-btn primary cq-play", href: g.url, onclick: () => sfx.good() }, t("play_game") + " " + name)));
   }
 
   /* Skills, standards, and Portrait of a Learner for one game. One tap away so the page stays short. */
@@ -190,18 +184,38 @@
       h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("close")))));
   }
 
-  /* ---------- Badges ---------- */
+  /* ---------- Badges: sewn patches, one row of cloth for each game ----------
+     A patch not earned yet keeps its picture and color on pale cloth with an open stitch line, and shows how many
+     stars it still needs. An earned one is full color with a gold edge and says so in words. */
+  const SHAPE = {
+    job: (() => { let d = ""; const n = 12; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI, b = ((i + 1) / n) * 2 * Math.PI, P = (x) => (60 + 50 * Math.sin(x)).toFixed(1) + " " + (60 - 50 * Math.cos(x)).toFixed(1); d += (i ? "" : "M" + P(a)) + "A14 14 0 0 1 " + P(b); } return d + "Z"; })(),
+    crew: "M60 5C76 15 94 18 109 17C113 62 98 97 60 115C22 97 7 62 11 17C26 18 44 15 60 5Z",
+    mode: "M34 6H86L114 34V86L86 114H34L6 86V34Z"
+  };
+  const MODE_ICON = {
+    daily: () => s("g", {}, s("rect", { x: 36, y: 40, width: 48, height: 44, rx: 8, fill: "#FFFDF4", stroke: "#4A2F1B", "stroke-width": 4 }), s("path", { d: "M36 48a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v6H36z", fill: "#D9433F", stroke: "#4A2F1B", "stroke-width": 4 }), s("path", { d: "M48 34v10M72 34v10", stroke: "#4A2F1B", "stroke-width": 5, "stroke-linecap": "round" }), s("path", { d: "M50 69l7 7 13-14", fill: "none", stroke: "#2E9E5B", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" })),
+    shift: () => s("g", { fill: "none", stroke: "#4A2F1B", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, s("path", { d: "M60 60C52 47 34 45 34 60S52 73 60 60S86 47 86 60S68 73 60 60Z", stroke: "#4A2F1B", "stroke-width": 15 }), s("path", { d: "M60 60C52 47 34 45 34 60S52 73 60 60S86 47 86 60S68 73 60 60Z", stroke: "#FFC83D", "stroke-width": 7 }))
+  };
+  function patch(b, big) {
+    const kind = b.kind || "job", d = SHAPE[kind];
+    return h("span", { class: "patch p-" + kind + (b.full ? " full" : "") + (big ? " big" : ""), style: "--c:" + b.color, role: "img", "aria-label": b.name + ": " + (b.claimed ? t("hp_claimed") : t("hp_n_of", { n: b.n, total: b.total })) },
+      s("svg", { viewBox: "0 0 120 120", "aria-hidden": "true" }, s("path", { d, class: "cloth" }), s("path", { d, class: "stitch", transform: "translate(60 60) scale(.86) translate(-60 -60)" }), kind === "mode" ? MODE_ICON[b.id]() : null),
+      kind === "mode" ? null : h("span", { class: "patch-pic" }, b.pic()));
+  }
   function badgesPage(list) {
-    return h("div", { class: "cq-badges" },
+    const rows = GAMES.map((g) => ({ name: t("g_" + g.id), color: g.ring, items: list.filter((b) => b.id.startsWith(g.id + ".")).sort((a, b) => a.order - b.order) }));
+    rows.push({ name: t("hp_every"), color: "#2D7FC4", items: list.filter((b) => b.kind === "mode") });
+    /* A row with a badge to claim comes first */
+    rows.sort((a, b) => b.items.some((x) => x.ready) - a.items.some((x) => x.ready));
+    const count = (b) => b.total <= 3 ? h("span", { class: "pips", "aria-hidden": "true" }, Array.from({ length: b.total }, (_, i) => h("i", { class: i < b.n ? "on" : "" }, "★"))) : h("span", { class: "patch-n", "aria-hidden": "true" }, t("hp_n_of", { n: b.n, total: b.total }));
+    return h("div", { class: "bd" },
       h("div", { class: "cq-head" }, h("h2", {}, t("hp_badges")), h("p", {}, t("hp_badges_sub"))),
-      h("div", { class: "cq-badge-grid" }, list.map((b) =>
-        h("div", { class: "cq-badge" + (b.claimed ? " claimed" : "") },
-          ring(b.n, b.total, b.color),
-          h("div", { class: "cq-badge-name" }, b.name),
-          h("div", { class: "cq-badge-where" }, b.where),
-          b.ready ? h("button", { type: "button", class: "cq-btn primary small", onclick: () => claim(b) }, t("hp_claim"))
-            : b.claimed ? h("div", { class: "cq-stamp-ok" }, ICON.check(), t("hp_claimed"))
-              : h("div", { class: "cq-badge-sub" }, t("hp_more", { n: b.total - b.n }))))));
+      h("div", { class: "bd-rows" }, rows.map((r) => h("section", { class: "bd-row", style: "--c:" + r.color },
+        h("h3", {}, r.name),
+        h("div", { class: "bd-items" }, r.items.map((b) => h("div", { class: "bd-item" + (b.ready ? " ready" : "") },
+          patch(b), h("span", { class: "bd-name" }, b.name),
+          b.ready ? h("button", { type: "button", class: "cq-btn primary small", "aria-label": t("hp_claim") + ": " + b.name, onclick: () => claim(b) }, t("hp_claim"))
+            : b.claimed ? h("span", { class: "bd-got" }, ICON.check(), t("hp_claimed")) : count(b))))))));
   }
 
   /* The claim moment */
@@ -210,7 +224,7 @@
     const add = () => { hub.claimed[b.id] = true; saveHub(); m.close(); render(); KIT.announce(t("hp_claimed") + ": " + b.name); };
     sfx.win(); KIT.confetti();
     m = KIT.modal(h("div", { class: "cq-claim" },
-      ring(b.total, b.total, b.color, "star"),
+      patch(b, true),
       h("h2", {}, t("hp_earned")),
       h("p", { class: "cq-claim-name" }, t("hp_badge_named", { name: b.name })),
       h("p", { class: "cq-claim-why" }, b.why),
@@ -218,36 +232,32 @@
     if (store.s.settings.autoRead) KIT.speak(t("hp_earned") + " " + t("hp_badge_named", { name: b.name }) + ". " + b.why);
   }
 
-  /* ---------- Passport ---------- */
+  /* ---------- Passport: an open booklet. Left page: the student's totals. Right page: a stamp for every high school. ---------- */
+  const INK = ["#B5432E", "#1F6B8F", "#3F7A35", "#7A4A9E", "#A8600A", "#0B7484"];
   function passportPage(all, list) {
-    const stars = sum(all.map((p) => p.stars)), starMax = sum(all.map((p) => p.total));
     const careers = [].concat(...all.map((p) => p.careers)), met = careers.filter((c) => c.met);
-    /* A school gets its stamp when the student has met a career person who names it. The games write a few schools
-       with and without "High", so those count as one. */
-    const schools = [], seen = {};
-    met.forEach((c) => c.schools.forEach(([name]) => {
+    /* Every school a career person names. The games write a few with and without "High", so those count as one.
+       Meeting someone who names a school stamps it. */
+    const schools = [], at = {};
+    careers.forEach((c) => c.schools.forEach(([name]) => {
       const k = name.replace(/ High$/, "");
-      if (seen[k] === undefined) { seen[k] = schools.length; schools.push(name); } else if (name.length > schools[seen[k]].length) schools[seen[k]] = name;
+      if (at[k] === undefined) { at[k] = schools.length; schools.push({ name, on: false }); }
+      const x = schools[at[k]]; if (name.length > x.name.length) x.name = name; x.on = x.on || c.met;
     }));
-    const row = (label, n, total) => h("div", { class: "cq-pass-row" }, h("span", {}, label), h("b", {}, t("hp_n_of", { n, total })));
-    const empty = Math.min(2, careers.length - met.length);
-    return h("div", { class: "cq-pass" },
-      h("div", { class: "cq-pass-title" }, h("i", {}), h("h2", {}, t("hp_pass_title")), h("i", {})),
-      h("div", { class: "cq-pass-top" },
-        h("div", { class: "cq-pass-photo" },
-          s("svg", { viewBox: "0 0 150 170", "aria-hidden": "true" }, s("circle", { cx: 75, cy: 62, r: 40, fill: "#B9CFA0" }), s("path", { d: "M15 170c0-38 26-58 60-58s60 20 60 58z", fill: "#B9CFA0" })),
-          h("span", { class: "cq-pass-tag" }, t("hp_explorer"))),
-        h("div", { class: "cq-pass-rows" },
-          row(t("hp_stars"), stars, starMax),
-          row(t("hp_met"), met.length, careers.length),
-          row(t("hp_badges"), list.filter((b) => b.claimed).length, list.length),
-          h("div", { class: "cq-faces" },
-            met.slice(0, 7).map((c) => h("span", { class: "cq-face met", title: t("c_" + c.id) }, c.pic())),
-            Array.from({ length: empty }, () => h("span", { class: "cq-face empty", "aria-hidden": "true" })),
-            careers.length > met.length ? h("span", { class: "cq-more" }, t("hp_more_meet", { n: careers.length - met.length })) : null))),
-      h("h3", {}, t("hp_schools")),
-      schools.length ? h("div", { class: "cq-stamps" }, schools.map((n, i) => h("span", { class: "cq-stamp", style: `transform:rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }, n))) : null,
-      h("p", { class: "cq-pass-hint" }, t(schools.length ? "hp_schools_hint" : "hp_schools_none")));
+    const got = schools.filter((x) => x.on).length;
+    const row = (cls, label, n, total) => h("div", { class: "pp-row" }, h("span", { class: "pp-ico " + cls, "aria-hidden": "true" }), h("span", {}, label), h("b", {}, t("hp_n_of", { n, total })));
+    return h("div", { class: "pp" },
+      h("div", { class: "pp-page" },
+        h("h2", {}, t("hp_pass_title")),
+        h("div", { class: "pp-games" }, GAMES.map((g, i) => h("div", { class: "pp-game" }, h("span", { class: "pp-seal", style: `--c:${g.ring};--p:${all[i].total ? all[i].stars / all[i].total : 0}` }, GAME_ICON[g.id]()), h("span", {}, t("g_" + g.id))))),
+        row("s", t("hp_stars"), sum(all.map((p) => p.stars)), sum(all.map((p) => p.total))),
+        row("c", t("hp_met"), met.length, careers.length),
+        row("b", t("hp_badges"), list.filter((b) => b.claimed).length, list.length)),
+      h("div", { class: "pp-page" },
+        h("h3", {}, t("hp_schools")),
+        h("p", {}, t(got ? "hp_schools_hint" : "hp_schools_none")),
+        h("div", { class: "pp-stamps" }, schools.map((x, i) => h("span", { class: "pp-stamp s" + (i % 3) + (x.on ? " on" : ""), style: `--c:${INK[i % 6]};--r:${[-3, 2, -1, 3, -2, 1][i % 6]}deg` },
+          h("b", {}, x.name), x.on ? h("i", { "aria-hidden": "true" }, "★") : null, x.on ? h("span", { class: "sr-only" }, " " + t("hp_stamped")) : null)))));
   }
 
   function laterPage(app) {

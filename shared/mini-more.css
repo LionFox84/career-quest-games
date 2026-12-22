@@ -66,3 +66,4 @@
 
 /* A 3D character's picture (shared/pics-people.js), in a round frame */
 .person-pic { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--ink); box-sizing: border-box; background: #FFF3D6; }
+.crew-row .crew-pic, .crew-row .crew-pic svg { width: 68px; height: 68px; }

@@ -47,7 +47,7 @@
      with an awning, a porch, a light, and a house number. Windows have shutters, curtains, and a flower box, and a long
      wall gets two. Built around the middle of the house. It covers the low clay walls the student built on. */
   function tallParts(b, H, rise) {
-    const PL = "#F8EEDB", PL2 = "#F1E4CD", ROCK = ["#B9B2A6", "#A8A195", "#C7C0B3"], BLOOM = ["#F58CA8", "#FFD34D", "#FFFFFF"];
+    const PL = "#FFF6E6", PL2 = "#FBEFDB", ROCK = ["#B9B2A6", "#A8A195", "#C7C0B3"], BLOOM = ["#F58CA8", "#FFD34D", "#FFFFFF"];
     const C = V.bic.C, c = H.c, L = H.o.L, W = H.o.W, w = H.w, d = H.d, t = H.t, x0 = -w / 2, z0 = -d / 2;
     const total = H.hW + rise, base = 0.34, tk = t * 1.22, ph = total - base + 0.1, py = base - 0.05 + ph / 2;
     /* n things spaced evenly along a wall */
@@ -123,6 +123,7 @@
     g.fillStyle = "#FFFFFF"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(word, 128, 68);
     const tex = st.keep(new T.CanvasTexture(cv));
     if ("colorSpace" in tex) tex.colorSpace = T.SRGBColorSpace || tex.colorSpace;
+    if (st.skin) tex.encoding = T.sRGBEncoding;   // the clay light works the colors out in another way (../shared/clay-kit.js)
     const face = new T.Mesh(st.keep(new T.PlaneGeometry(0.86, 0.43)), st.keep(new T.MeshBasicMaterial({ map: tex, transparent: true })));
     face.position.set(0.12, 1.02, 0.04);
     G.add(face);
@@ -186,8 +187,8 @@
       m.position.set(ch[0] + p * 0.45 + Math.sin(p * 5 + i * 2) * 0.07, ch[1] + 0.08 + p * 1.05, ch[2]);
       m.scale.setScalar(Math.max(0.001, k));
     });
-    const puff = () => { const R = H.roof && H.roof.R; if (!R || puffs.length) return; for (let i = 0; i < 5; i++) { const m = new T.Mesh(puffGeo, st.mats.hard); R.add(m); puffs.push(m); } };
-    st.shadows(shade);
+    const puff = () => { const R = H.roof && H.roof.R; if (!R || puffs.length) return; for (let i = 0; i < 5; i++) { const m = new T.Mesh(puffGeo, st.mats.hard); m.userData.noCast = true; R.add(m); puffs.push(m); } };
+    if (!st.skin) st.shadows(shade);
 
     if (st.calm) { st.view({ pos: to.pos, look: to.look, fov: CAM.fov, sky: SKY }); st.tick(() => { if (st.bicCheer === state) { lift(1); puff(); smoke(0); } }); return; }
     const n = KIT.kkClip("cheer").n;

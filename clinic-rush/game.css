@@ -30,19 +30,19 @@ body.cr .crew-grid { grid-template-columns: repeat(3, 1fr); }
 .cr-role { display: inline-block; background: #2D6CDF; color: #fff; border-radius: 999px; padding: 1px 10px; font-size: 14px; font-weight: 900; margin-right: 2px; }
 
 @media (max-width: 1100px) { body.cr .crew-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-height: 680px) { .cr-map { max-height: 215px; } }
+@media (max-height: 680px) { .cr-map { max-height: 270px; } }
 
 /* The finish screen shows 5 new team members, so keep it compact enough for a Chromebook screen */
 body.cr .finish h2 { font-size: 32px; }
 body.cr .finish .star { font-size: 40px; }
 body.cr .finish-msg { font-size: 17px; margin: 6px 0; }
 body.cr .finish .mini-crew svg { width: 52px; height: 52px; }
-body.cr .finish .mini-crew { font-size: 13px; }
-body.cr .finish .tip { margin: 6px 0; font-size: 13px; }
+body.cr .finish .mini-crew { font-size: 16px; }
+body.cr .finish .tip { margin: 6px 0; font-size: 16px; }
 body.cr .finish-box { padding: 14px 22px; }
 body.cr .finish .unlock { padding: 6px 8px; margin: 6px 0; }
 body.cr .finish .unlock-row { gap: 12px; }
-body.cr .finish-std { font-size: 13px; padding: 5px 10px; margin: 6px 0; }
+body.cr .finish-std { font-size: 16px; padding: 5px 10px; margin: 6px 0; }
 
 /* Afternoon Shift: word root chart and the patient on the map */
 .cr-roots { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; }
@@ -55,6 +55,8 @@ body.cr .finish-std { font-size: 13px; padding: 5px 10px; margin: 6px 0; }
 .cr-guest:focus circle { stroke: #2D6CDF; stroke-width: .35; }
 body.cr .replay .stage-svg text { font-family: inherit; }
 body.cr .finish .mini-crew span { max-width: 120px; text-align: center; line-height: 1.15; }
+body.cr .finish .mini-crew .badge-ico { width: 20px; height: 24px; }
+body.cr .finish .mini-crew .met-tag { max-width: none; white-space: nowrap; }
 @media (max-width: 1100px) { body.cr .cards { grid-template-columns: repeat(2, minmax(0, 320px)); } }
 
 /* Speaker picture drawn from the 3D character */

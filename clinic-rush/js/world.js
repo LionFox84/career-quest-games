@@ -1,14 +1,17 @@
 /* The 3D clinic: draws the floor plan from gen.js with three.js, moves the player,
    and tells the mission when the player reaches a patient.
 
+   The light, the materials, and the garden come from clay-cr.js, and what is in the rooms comes from rooms-cr.js.
+
    Built for school Chromebooks:
-   - Every piece of furniture is drawn in 4 batches (boxes, cylinders, balls, cones), and the walls are one mesh.
-   - No shadows, no image files, simple lighting.
+   - The walls, the furniture, and everything else that never moves are joined into a few big meshes, cut into squares,
+     so only the part of the clinic that is in view is drawn.
+   - The building's shadow is worked out once. Nothing is loaded from an image file.
    - The picture gets a little less sharp by itself if the device is slow.
    If 3D is not available, the same game runs on a flat map (see map.js). */
 (function () {
   const { h } = KIT;
-  const T = window.THREE;
+  const T = window.THREE, V = KIT.vg3d;
 
   /* Room colors: floor tint and the strong "tag" color used on doors, signs, and the map */
   const ROOM = KIT.crRoom = {
@@ -43,65 +46,8 @@
   const PANTS = ["#6B5E57", "#4E6A8A", "#7A6248", "#58677A"];
   const HAIR = ["#1B1B1B", "#2B1B12", "#3E2723", "#6D4C41", "#8A8D91", "#1B1B1B", "#B5793C"];   // black, browns, gray, and light brown
 
-  /* Soft clay colors: bright plastic colors are swapped for warm, gentle ones */
-  const CLAY = { "#263238": "#4A3F3A", "#455A64": "#6B5E57", "#2D6CDF": "#4F86C6", "#90A4AE": "#B8AA9A", "#E3F2FD": "#F4EBDD", "#FFFFFF": "#FBF4E6",
-    "#9AD0FF": "#9DD3D0", "#ECEFF1": "#F1E7D6", "#E5484D": "#D9604F", "#FFC83D": "#EDB84A", "#2E9E5B": "#5FA052", "#43C59E": "#86BE6B", "#8D6E63": "#A9794F",
-    "#F28C28": "#E59550", "#E0761A": "#CF7C3C", "#7E57C2": "#8E6FC0", "#B0BEC5": "#CFC2B0", "#37474F": "#5B4E48", "#78909C": "#A39585", "#F6F3EA": "#F3E6D0" };
-
-  /* Furniture. Each piece is drawn facing +z with its back to the wall, then turned to fit. */
+  /* Which way a piece of furniture faces, by the wall it stands against */
   const TURN = { N: 0, S: Math.PI, W: Math.PI / 2, E: -Math.PI / 2 };
-  const BOTTLE = ["#E5484D", "#FFC83D", "#2D6CDF", "#2E9E5B", "#F28C28", "#7E57C2"];
-  let n = 0;
-  const JARS = ["jar_a", "jar_b", "jar_c", "jar_d"], HALF = Math.PI / 2;
-  /* p() adds a clay shape, m() adds a model. Sizes are in floor tiles. */
-  const DRAW = {
-    desk(p, m) { [-0.66, 0.66].forEach((x) => m("cabinet_m", 0.66, 0.8, 0.62, x, 0, -0.12)); p("box", 2.74, 0.09, 0.76, "#FFF8E7", 0, 0.83, -0.12); p("box", 0.5, 0.36, 0.08, "#263238", 0.5, 1.14, -0.2); p("box", 0.12, 0.16, 0.12, "#455A64", 0.5, 0.92, -0.2); m("books", 0.6, 0.6, 0.6, -0.55, 1.02, -0.15, 0.3); m("lamp", 0.4, 0.4, 0.4, -1.05, 0.87, -0.15); },
-    /* Chair backs go against the wall, so the seats face into the room */
-    chairs(p, m) { [-0.45, 0.45].forEach((x) => m("chair", 0.72, 0.68, 0.72, x, 0, -0.08)); },
-    plant(p, m) { m(n++ % 2 ? "cactus_a" : "cactus_b", 0.95, 1.1, 0.95, 0, 0, 0, n); },
-    bed(p, m) { m(n++ % 2 ? "bed" : "bed_b", 0.56, 0.62, 0.6, 0, 0, 0, HALF); },
-    cabinet(p, m) { m("cabinet_s", 0.84, 1.28, 0.62, 0, 0, -0.1); if (!(KIT.crAidData || {}).defib) { p("box", 0.3, 0.1, 0.04, "#E5484D", 0.2, 1.0, 0.22); p("box", 0.1, 0.3, 0.04, "#E5484D", 0.2, 1.0, 0.22); } },
-    scale(p) { p("box", 0.6, 0.1, 0.6, "#455A64", 0, 0.05, 0.05); p("box", 0.09, 1.25, 0.09, "#90A4AE", 0, 0.62, -0.22); p("box", 0.38, 0.18, 0.12, "#FFC83D", 0, 1.3, -0.2); },
-    sink(p, m) { m("sink", 0.44, 0.46, 0.4, 0, 0, -0.05); },
-    shelf(p, m) {
-      p("box", 1.9, 1.5, 0.14, "#8D6E63", 0, 0.75, -0.4); m("cabinet_m", 0.94, 0.42, 0.5, 0, 0, -0.2);
-      [0.62, 1.06].forEach((y) => { m("shelf", 0.94, 0.5, 0.9, 0, y, -0.36); [-0.66, -0.22, 0.22, 0.66].forEach((x) => m(JARS[n++ % 4], 0.5, 0.42, 0.5, x, y + 0.14, -0.12)); });
-      [-0.5, 0.1, 0.6].forEach((x) => m(JARS[n++ % 4], 0.5, 0.42, 0.5, x, 0.42, -0.2));
-    },
-    counter(p, m) { m("counter", 0.95, 0.9, 0.31, 0, 0, -0.1); m("jar_a", 0.5, 0.45, 0.5, -0.6, 0.9, -0.1); m("jar_d", 0.5, 0.45, 0.5, -0.28, 0.9, -0.12); m("towel", 0.5, 0.45, 0.5, 0.55, 0.9, -0.1); p("box", 0.3, 0.2, 0.3, "#FFC83D", 0.12, 1.0, -0.08); },
-    bench(p, m) { m("table", 0.92, 0.9, 0.34, 0, 0, -0.12); p("cyl", 0.3, 0.1, 0.3, "#455A64", -0.8, 0.95, -0.1); p("cyl", 0.12, 0.46, 0.12, "#455A64", -0.8, 1.17, -0.18); p("box", 0.14, 0.3, 0.14, "#263238", -0.8, 1.33, -0.08, 0);
-      [0.1, 0.42, 0.74, 1.06].forEach((x, i) => m(JARS[i], 0.4, 0.4, 0.4, x, 0.9, -0.1)); },
-    fridge(p, m) { m("fridge", 0.42, 0.6, 0.32, 0, 0, -0.08); },
-    bars(p) { [-1.2, 1.2].forEach((x) => [-0.22, 0.22].forEach((z) => p("cyl", 0.1, 0.95, 0.1, "#90A4AE", x, 0.47, z))); [-0.22, 0.22].forEach((z) => p("box", 2.6, 0.09, 0.09, "#FFC83D", 0, 0.95, z)); p("box", 2.6, 0.05, 0.7, "#2D6CDF", 0, 0.02, 0); },
-    weights(p) { p("box", 0.8, 0.5, 0.4, "#455A64", 0, 0.25, -0.15); [-0.22, 0.02, 0.26].forEach((x, i) => { p("cyl", 0.2, 0.14, 0.2, ["#E5484D", "#FFC83D", "#2D6CDF"][i], x, 0.6, -0.15); }); },
-    ball(p) { p("ball", 0.7, 0.7, 0.7, BOTTLE[n++ % BOTTLE.length], 0, 0.35, 0); },
-    bike(p) { p("box", 0.24, 0.5, 0.8, "#455A64", 0, 0.25, 0); p("cyl", 0.5, 0.12, 0.5, "#FFC83D", 0, 0.34, 0.2, 0); p("box", 0.3, 0.1, 0.26, "#263238", 0, 0.82, -0.2); p("box", 0.08, 0.4, 0.08, "#90A4AE", 0, 0.6, -0.2); p("box", 0.5, 0.08, 0.08, "#263238", 0, 1.0, 0.28); p("box", 0.08, 0.6, 0.08, "#90A4AE", 0, 0.7, 0.28); },
-    boxes(p, m) { m("crate", 0.36, 0.6, 0.32, 0, 0, 0); m("crate", 0.26, 0.5, 0.24, 0.06, 0.48, 0.02, 0.4); },
-    sofa(p, m) { m("couch", 0.6, 0.62, 0.56, 0, 0, -0.05); },
-    /* Waiting area: a water cooler, and a fish tank that is open at the top so the fish show from above */
-    cooler(p) { p("box", 0.5, 0.9, 0.44, "#FFFFFF", 0, 0.45, -0.12); p("cyl", 0.36, 0.5, 0.36, "#9AD0FF", 0, 1.13, -0.12); p("box", 0.14, 0.08, 0.1, "#2D6CDF", 0, 0.62, 0.13); },
-    fishtank(p) { p("box", 1.74, 0.6, 0.62, "#8D6E63", 0, 0.3, -0.1); p("box", 1.7, 0.62, 0.58, "#B7DCE8", 0, 0.9, -0.1); p("box", 1.56, 0.06, 0.44, "#5FB4CF", 0, 1.2, -0.1);
-      p("ball", 0.2, 0.1, 0.16, "#43C59E", -0.55, 1.22, -0.18); p("ball", 0.16, 0.1, 0.14, "#43C59E", 0.5, 1.22, -0.02); p("ball", 0.14, 0.08, 0.12, "#B0BEC5", 0.1, 1.22, -0.2); },
-    machine(p) { p("box", 0.7, 1.5, 0.5, "#B0BEC5", 0, 0.75, -0.18); p("box", 0.3, 0.2, 0.7, "#78909C", 0, 1.34, 0.2); p("box", 0.44, 0.3, 0.06, "#263238", 0, 0.9, 0.09); }
-  };
-  /* Pieces outside the rooms, made the same way: the garden fountain, the ambulance (its nose points to -z), and the
-     hand-cleaning station that hangs on a hallway wall (its front faces +z). The reference viewer shows them too. */
-  const OUTDOOR = {
-    fountain(p) { const STONE = "#DAD6CC", WATER = "#7EC4D6";
-      p("cyl", 2.5, 0.5, 2.5, STONE, 0, 0.27, 0); p("cyl", 2.1, 0.1, 2.1, WATER, 0, 0.5, 0);
-      p("cyl", 0.42, 1.0, 0.42, STONE, 0, 0.85, 0); p("cyl", 1.1, 0.22, 1.1, STONE, 0, 1.32, 0); p("cyl", 0.86, 0.08, 0.86, WATER, 0, 1.42, 0); p("ball", 0.3, 0.3, 0.3, "#BFE6EE", 0, 1.52, 0); },
-    ambulance(p) { const RED = "#D9483F", WH = "#FBF7EE", DARK = "#4A4F57";
-      p("box", 1.7, 1.45, 2.5, WH, 0, 1.0, 0.45); p("box", 1.62, 1.0, 1.1, WH, 0, 0.78, -1.3); p("box", 1.5, 0.5, 0.5, "#9AD0FF", 0, 1.08, -1.62);
-      p("box", 1.74, 0.2, 2.52, RED, 0, 0.72, 0.45); p("box", 1.66, 0.2, 1.12, RED, 0, 0.72, -1.3);
-      p("box", 0.5, 0.14, 0.3, RED, -0.4, 1.36, -1.25); p("box", 0.5, 0.14, 0.3, "#3F78BE", 0.4, 1.36, -1.25);
-      p("box", 0.22, 0.06, 0.7, RED, 0, 1.74, 0.45); p("box", 0.7, 0.06, 0.22, RED, 0, 1.74, 0.45);
-      [[-0.86, -1.25], [0.86, -1.25], [-0.86, 1.1], [0.86, 1.1]].forEach(([dx, dz]) => p("ball", 0.24, 0.6, 0.6, DARK, dx, 0.3, dz));
-      p("box", 1.6, 0.14, 0.2, DARK, 0, 0.3, -1.86); p("box", 1.6, 0.14, 0.2, DARK, 0, 0.3, 1.72); },
-    handClean(p) { p("box", 0.3, 0.4, 0.16, "#FFFFFF", 0, 0.98, 0); p("box", 0.2, 0.1, 0.14, LOOK.rail, 0, 0.74, 0.03); p("ball", 0.12, 0.12, 0.12, "#3F78BE", 0, 1.04, 0.08); }
-  };
-  /* Shared with Daily Job and Endless Shift (replay-cr.js) and the reference viewer, so every room is furnished by this same code.
-     reset() starts the furniture choices over. */
-  KIT.crRef = { DRAW, OUTDOOR, CLAY, TURN, reset() { n = 0; } };
   /* The colors walk-in patients are made from */
   KIT.crLooks = { SKIN, SHIRT, PANTS, HAIR };
 
@@ -272,19 +218,30 @@
     if (!gl) el.classList.add("flat");
 
     function make3D() {
+      const CL = KIT.crClay;
+      if (!CL || !CL.furnish || !KIT.crPersonRig) throw new Error("The clay files are not loaded");   // the game then uses the flat map
       const canvas = h("canvas", { class: "cr-canvas", "aria-label": opts.label || "" });
       const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
       let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(ratio);
       const scene = new T.Scene();
-      scene.background = new T.Color("#5E8A4E");
       const camera = new T.PerspectiveCamera(42, 1.5, 0.5, 120);
-      scene.add(new T.HemisphereLight(0xfff1dc, 0xb98f6a, 0.64));
-      const sun = new T.DirectionalLight(0xffe6c4, 0.42);
-      sun.position.set(-7, 12, 6);
+      scene.add(new T.HemisphereLight());
+      const sun = new T.DirectionalLight();   // CL.begin sets the colors and places of both lights
       scene.add(sun);
       const trash = [];
       const keep = (x) => { trash.push(x); return x; };
+      const clay = CL.begin({ renderer, scene, sun, keep, W, H, calm: KIT.reducedMotion() });
+      const matte = (o) => {
+        const m = CL.mat(Object.assign({ plain: !o.vertexColors, key: o.vertexColors ? "clinic" : "clinicplain" }, o.even ? { key: "clinicwall", frag: "diffuseColor.rgb *= .965;\n" } : {}));
+        if (o.color !== undefined) m.color.set(o.color);
+        if (o.transparent) { m.transparent = true; m.opacity = o.opacity; }
+        return m;
+      };
+      /* A thing that never moves: it makes a shadow and shows one */
+      const still3 = (m) => { m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+      /* The same for a big shape that covers the clinic: cut into squares, so only the part in view is drawn */
+      const spread = (geo, mat, size) => V.clay.cells(geo, size || 7).forEach((g) => still3(new T.Mesh(keep(g), mat)));
 
       /* Walls: every straight stretch of wall is one long, smooth piece, thinner than a floor square, so the clinic
          reads as a building and not as rows of blocks (Chris, 2026-12-16). runs holds each piece's footprint. */
@@ -308,8 +265,7 @@
         }
       }
 
-      /* Floor: one painted picture for the whole clinic, with soft shadows beside walls and
-         furniture so everything looks like it is sitting in soft clay. Outside is grass. */
+      /* Floor: one painted picture for the whole clinic, with a soft edge beside each wall. Outside is grass. */
       const PX = 48, fc = document.createElement("canvas");
       fc.width = W * PX; fc.height = H * PX;
       const fg = fc.getContext("2d");
@@ -320,7 +276,8 @@
       paint({ x0: clinic.start.x, x1: clinic.start.x, y0: clinic.start.y - 1, y1: clinic.start.y + 1 }, "#EDB84A");
       let rs = (clinic.seed >>> 0) || 7;
       const rnd = () => { rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; };
-      for (let i = 0; i < W * H * 5; i++) { fg.fillStyle = rnd() < 0.5 ? "rgba(255,255,255,.16)" : "rgba(70,90,100,.06)"; fg.beginPath(); fg.arc(rnd() * fc.width, rnd() * fc.height, 1.5 + rnd() * 3.3, 0, 7); fg.fill(); }
+      for (let i = 0; i < W * H * 20; i++) rnd();   // keeps each clinic number's garden the same as it has always been
+      fg.fillStyle = "rgba(255,255,255,.2)"; for (let y = 0; y < H; y++) for (let x = y % 2; x < W; x += 2) fg.fillRect(x * PX, y * PX, PX, PX);
       fg.strokeStyle = "rgba(70,90,100,.07)"; fg.lineWidth = 2;
       for (let x = 1; x < W; x++) { fg.beginPath(); fg.moveTo(x * PX, 0); fg.lineTo(x * PX, fc.height); fg.stroke(); }
       for (let y = 1; y < H; y++) { fg.beginPath(); fg.moveTo(0, y * PX); fg.lineTo(fc.width, y * PX); fg.stroke(); }
@@ -372,20 +329,16 @@
       { const lined = clinic.plan === "afternoon" ? [] : clinic.rooms.filter((r) => r.patient);
         lined.forEach((r, i) => guideLine(r, (i - (lined.length - 1) / 2) * 10, 6)); }
 
-      fg.shadowColor = "rgba(40,60,70,.5)"; fg.shadowBlur = 22; fg.shadowOffsetX = 4; fg.shadowOffsetY = 7; fg.fillStyle = LOOK.base;
       /* Under and beside each wall: a pale base, with a soft shadow falling from it */
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWall(x, y)) { fg.shadowColor = "transparent"; fg.fillStyle = LOOK.hall; fg.fillRect(x * PX, y * PX, PX, PX); }
-      fg.shadowColor = "rgba(40,60,70,.5)"; fg.fillStyle = LOOK.base;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWall(x, y)) { fg.fillStyle = LOOK.hall; fg.fillRect(x * PX, y * PX, PX, PX); }
+      fg.shadowColor = "rgba(40,60,70,.22)"; fg.shadowBlur = 22; fg.fillStyle = LOOK.base;
       runs.forEach((q) => fg.fillRect(q.x0 * PX, q.z0 * PX, (q.x1 - q.x0) * PX, (q.z1 - q.z0) * PX));
-      fg.shadowColor = "rgba(60,50,40,.42)"; fg.shadowBlur = 18; fg.shadowOffsetX = 3; fg.shadowOffsetY = 6;
-      clinic.rooms.forEach((r) => r.furniture.forEach((f) => { fg.fillStyle = roomStyle(r.type).floor; fg.fillRect(f.x0 * PX + 7, f.y0 * PX + 7, (f.x1 - f.x0 + 1) * PX - 14, (f.y1 - f.y0 + 1) * PX - 14); }));
-      fg.shadowColor = "transparent";
-      fg.fillStyle = "#7FA863";
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (clinic.tiles[y * W + x] === 0) fg.fillRect(x * PX, y * PX, PX, PX);
+      fg.shadowColor = "transparent"; fg.shadowBlur = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (clinic.tiles[y * W + x] === 0) fg.clearRect(x * PX, y * PX, PX, PX);
       const floorTex = keep(new T.CanvasTexture(fc));
-      const floorMesh = new T.Mesh(keep(new T.PlaneGeometry(W, H)), keep(new T.MeshLambertMaterial({ map: floorTex })));
+      const floorMesh = new T.Mesh(keep(new T.PlaneGeometry(W, H)), CL.floor(floorTex));
       floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(W / 2, 0, H / 2);
-      scene.add(floorMesh);
+      scene.add(floorMesh); floorMesh.renderOrder = 2;   // the ground is drawn last, so what stands on it is not painted twice
       /* The Afternoon Shift's hint: one wide line to the department with the star. The plain floor is kept so the line can be taken away again. */
       let plainFloor = null, hinted = null;
       const hintLine = (room) => {
@@ -396,28 +349,11 @@
         if (room) guideLine(room, 0, 9);
         floorTex.needsUpdate = true;
       };
-      const grass = new T.Mesh(keep(new T.PlaneGeometry(W + 120, H + 120)), keep(new T.MeshLambertMaterial({ color: "#7FA863" })));
-      grass.rotation.x = -Math.PI / 2; grass.position.set(W / 2, -0.03, H / 2);
-      scene.add(grass);
+      scene.add(CL.grass(W, H));
 
-      /* Everything that never moves is collected into 4 batches */
-      const batch = { box: [], cyl: [], ball: [], cone: [] };
-      const M = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
-      const adder = (base) => (shape, sx, sy, sz, color, x, y, z, ry) => {
-        const m = new T.Matrix4().compose(new T.Vector3(x, y, z), Q.clone().setFromAxisAngle(UP, ry || 0), new T.Vector3(sx, sy, sz));
-        batch[shape].push({ m: base ? new T.Matrix4().multiplyMatrices(base, m) : m, color: CLAY[color] || color });
-      };
-      const put = adder(null);
-      /* Furniture models from the KayKit asset packs (see models.js). Every copy is merged into one mesh. */
-      const MD = KIT.crModelData || {}, mparts = [], mcache = {};
-      const unpack = (b64, Type) => { const str = atob(b64), u = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) u[i] = str.charCodeAt(i); return new Type(u.buffer); };
-      const getModel = (name) => mcache[name] || (MD[name] ? (mcache[name] = { d: MD[name], p: unpack(MD[name].p, Uint16Array), n: unpack(MD[name].n, Int8Array), c: unpack(MD[name].c, Uint8Array), i: unpack(MD[name].i, Uint16Array) }) : null);
-      const madder = (base) => (name, sx, sy, sz, x, y, z, ry) => {
-        if (!getModel(name)) return;
-        const m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry || 0), new T.Vector3(sx, sy, sz));
-        mparts.push({ name, m: base ? new T.Matrix4().multiplyMatrices(base, m) : m });
-      };
-      const mput = madder(null);
+      /* Everything that never moves is put on one builder and becomes one mesh further down. put() adds a rounded shape. */
+      const UP = new T.Vector3(0, 1, 0), mold = V.Clay(), sprouts = [];
+      const put = (shape, sx, sy, sz, color, x, y, z, ry) => { const f = V.clay.fine(shape, sx, sy, sz); mold.put(f[0], color, x, y, z, ry || 0, 0, 0, f[1], f[2], f[3]); };
 
       /* The walls and door frames, joined into one mesh further down. Each piece: [width, height, depth, color, x, y, z, corner radius] */
       const solids = [];
@@ -433,11 +369,13 @@
       solids.push([1.5, 0.2, 3.5, LOOK.rail, EX + OUT * 0.45, 1.62, EZ, 0.08], [0.9, 0.75, 0.9, "#FBF7EE", EX + OUT * 0.5, 2.05, EZ, 0.12],
         [0.2, 0.52, 0.94, "#D9483F", EX + OUT * 0.5, 2.05, EZ, 0.04], [0.56, 0.2, 0.94, "#D9483F", EX + OUT * 0.5, 2.05, EZ, 0.04], [0.56, 0.52, 0.2, "#D9483F", EX + OUT * 0.5, 2.24, EZ, 0.04]);
 
-      n = 0;   // every clinic starts its furniture choices (bed A or B, which jar) from the same place
       const defibs = [], tanks = [];
-      clinic.rooms.forEach((r) => r.furniture.forEach((f) => {
-        const base = new T.Matrix4().compose(new T.Vector3((f.x0 + f.x1 + 1) / 2, 0, (f.y0 + f.y1 + 1) / 2), new T.Quaternion().setFromAxisAngle(UP, TURN[f.wall]), new T.Vector3(1, 1, 1));
-        DRAW[f.kind](adder(base), madder(base));
+      clinic.rooms.forEach((r, ri) => r.furniture.forEach((f, i) => {
+        const base = new T.Matrix4().makeRotationY(TURN[f.wall]).setPosition((f.x0 + f.x1 + 1) / 2, 0, (f.y0 + f.y1 + 1) / 2);
+        /* low: against the wall nearest the camera. out: which end of the piece is farther from the room's door, for a bed's curtain */
+        const doorX = (r.door.x0 + r.door.x1) / 2, inY = r.doorSide === "S" ? r.y1 : r.y0;
+        const out = f.wall === "N" || f.wall === "S" ? ((f.x0 + f.x1) / 2 < doorX ? -1 : 1) * (f.wall === "N" ? 1 : -1) : ((f.y0 + f.y1) / 2 < inY ? -1 : 1) * (f.wall === "E" ? 1 : -1);
+        mold.under(base, () => CL.furnish(mold, f.kind, r.type, { low: f.wall === "S", n: ri + i, out }));
         if (f.kind === "cabinet") defibs.push(base);
         if (f.kind === "fishtank") tanks.push(base);
       }));
@@ -453,13 +391,11 @@
         if (!outside(x, z) || (Math.abs(z - clinic.entrance.y - 0.5) < 2.2 && (x < 0 || x > W))) continue;
         planted.push([x, z]);
         const k = rnd();
-        if (k < 0.45) { const s = 0.9 + rnd() * 0.5; put("cyl", 0.4 * s, 0.9 * s, 0.4 * s, "#9A6B43", x, 0.45 * s, z); put("box", 1.5 * s, 1.1 * s, 1.5 * s, "#4F8F45", x, 1.25 * s, z, rnd()); put("box", 1.15 * s, 0.8 * s, 1.15 * s, "#6BA656", x, 1.95 * s, z, rnd()); }
-        else if (k < 0.7) { mput("bush", 5, 3.4, 5, x, 0, z, rnd() * 6); mput("bush", 3.6, 2.4, 3.6, x + 0.7, 0, z + 0.3, rnd() * 6); }
-        else { const c = ["#FBF4E6", "#F4B8C6", "#F6D365"][Math.floor(rnd() * 3)]; for (let a = 0; a < 5; a++) put("ball", 0.2, 0.1, 0.2, c, x + Math.cos(a * 1.257) * 0.17, 0.08, z + Math.sin(a * 1.257) * 0.17); put("ball", 0.16, 0.14, 0.16, "#EDB84A", x, 0.1, z); }
+        sprouts.push(k < 0.45 ? ["tree", x, z, 2.5 + k * 1.6, (k * 9) % 1] : k < 0.7 ? ["bush", x, z, 1.5 + k * 0.5, (k * 9) % 1] : ["flower", x, z, 1.15, (k * 9) % 1]);
       }
       /* More garden further out, so the grass is not bare when the camera is near an edge of the clinic or the screen
          is tall. It has its own random numbers, so the clinic and the garden above stay exactly as they were.
-         Mostly bushes, which cost few triangles. A clay tree costs about 400 and a flower about 280, so there are fewer of those. */
+         Mostly bushes, which cost the fewest triangles. */
       { let gs = ((clinic.seed >>> 0) || 7) ^ 0x5bd1e995;
         const gr = () => { gs = (gs * 1664525 + 1013904223) >>> 0; return gs / 4294967296; };
         for (let i = 0; i < 340; i++) {
@@ -468,59 +404,33 @@
           const rad = k < 0.3 ? 1.2 : k < 0.72 ? 0.9 : 0.5;
           if (planted.some((q) => Math.hypot(q[0] - x, q[1] - z) < rad + (q[2] || 0.8))) continue;
           planted.push([x, z, rad]);
-          if (k < 0.3) { put("cyl", 0.4 * s, 0.9 * s, 0.4 * s, "#9A6B43", x, 0.45 * s, z); put("box", 1.5 * s, 1.1 * s, 1.5 * s, k < 0.15 ? "#4F8F45" : "#5A9A4C", x, 1.25 * s, z, turn); put("box", 1.15 * s, 0.8 * s, 1.15 * s, "#6BA656", x, 1.95 * s, z, turn * 2); }
-          else if (k < 0.72) { mput("bush", 5 * s, 3.4 * s, 5 * s, x, 0, z, turn * 6); mput("bush", 3.6, 2.4, 3.6, x + 0.7, 0, z + 0.3, turn * 9); }
-          else { const c = ["#FBF4E6", "#F4B8C6", "#F6D365"][i % 3]; for (let f = 0; f < 3; f++) { const fx = x + Math.cos(f * 2.1 + turn) * 0.5 * f, fz = z + Math.sin(f * 2.1 + turn) * 0.5 * f; put("ball", 0.5, 0.1, 0.5, c, fx, 0.07, fz); put("ball", 0.17, 0.14, 0.17, "#EDB84A", fx, 0.11, fz); } }
+          sprouts.push([k < 0.3 ? "tree" : k < 0.72 ? "bush" : "flower", x, z, (k < 0.3 ? 2.6 : k < 0.72 ? 1.5 : 1.15) * s, turn]);
         }
       }
+      /* On the near side of the building a tree would stand in front of a room, its wall sign, or a person. Bushes go there. */
+      sprouts.forEach((p) => { if (p[0] !== "flower" && p[1] > -2 && p[1] < W + 2 && p[2] > H && p[2] < H + 4.5) { p[0] = "bush"; p[2] = Math.max(p[2], H + 1.8); p[3] = Math.min(p[3], 1.7); } });
+      CL.garden(sprouts, mold, spread);
       /* The walkway: paving from the door to the garden, then stepping stones leading on */
       { const PAVE = "#E6DAC3", EDGE = "#CFC3AC";
         put("box", 5.2, 0.08, 2.5, EDGE, EX + OUT * 3.1, -0.01, EZ); put("box", 5.2, 0.1, 2.2, PAVE, EX + OUT * 3.1, 0, EZ);
         put("cyl", PLAZA.r * 2 + 0.3, 0.08, PLAZA.r * 2 + 0.3, EDGE, PLAZA.x, -0.01, PLAZA.z); put("cyl", PLAZA.r * 2, 0.1, PLAZA.r * 2, PAVE, PLAZA.x, 0, PLAZA.z);
         for (let i = 1; i <= 4; i++) put("cyl", 1.1, 0.08, 0.9, "#E3D2B4", PLAZA.x + OUT * (PLAZA.r + i * 1.5 - 0.2), 0, EZ + (i % 2 ? 0.25 : -0.25), i);
-        OUTDOOR.fountain(adder(new T.Matrix4().makeTranslation(PLAZA.x, 0, PLAZA.z)));
+        mold.at(PLAZA.x, 0, PLAZA.z, 0, 1, () => CL.OUTDOOR.fountain(mold));
         /* Benches around it, facing the water, with a flower bed between each pair. The side toward the door stays open. */
         const away = OUT > 0 ? Math.PI / 2 : -Math.PI / 2;
-        [0, Math.PI, away].forEach((a) => mput("parkbench", 4.4, 4.4, 4.4, PLAZA.x + Math.sin(a) * 2.45, 0, PLAZA.z + Math.cos(a) * 2.45, a + Math.PI));
-        [0.25, 0.75, 1.25, 1.75].forEach((q, i) => {
-          const bx = PLAZA.x + Math.sin(q * Math.PI) * 2.55, bz = PLAZA.z + Math.cos(q * Math.PI) * 2.55;
-          put("cyl", 1.15, 0.26, 1.15, "#B9825A", bx, 0.14, bz); put("cyl", 0.98, 0.1, 0.98, "#6B4A36", bx, 0.25, bz);
-          for (let f = 0; f < 5; f++) { const fx = bx + Math.cos(f * 1.257 + i) * 0.27, fz = bz + Math.sin(f * 1.257 + i) * 0.27; put("ball", 0.3, 0.22, 0.3, ["#F4B8C6", "#F6D365", "#FBF4E6", "#E58FB0"][(f + i) % 4], fx, 0.38, fz); }
-          put("ball", 0.34, 0.3, 0.34, "#5FA052", bx, 0.36, bz);
-        });
+        [0, Math.PI, away].forEach((a) => mold.at(PLAZA.x + Math.sin(a) * 2.45, 0.05, PLAZA.z + Math.cos(a) * 2.45, a + Math.PI, 1, () => CL.OUTDOOR.parkbench(mold)));
+        [0.25, 0.75, 1.25, 1.75].forEach((q, i) => mold.at(PLAZA.x + Math.sin(q * Math.PI) * 2.55, 0.04, PLAZA.z + Math.cos(q * Math.PI) * 2.55, 0, 1, () => CL.OUTDOOR.flowerbed(mold, i)));
         /* The ambulance, on its own parking pad */
         put("box", 3.6, 0.08, 5.0, "#C4C8C6", AMB.x, -0.01, AMB.z);
         [-1.5, 1.5].forEach((dx) => put("box", 0.12, 0.09, 4.4, "#FBF7EE", AMB.x + dx, 0, AMB.z));
-        OUTDOOR.ambulance(adder(new T.Matrix4().makeTranslation(AMB.x, 0, AMB.z)));
+        mold.at(AMB.x, 0.03, AMB.z, 0, 1, () => CL.OUTDOOR.ambulance(mold));
       }
       /* A hand-cleaning station on the hallway wall beside each room that sees patients */
       clinic.rooms.filter((r) => r.patient || r.dept).forEach((r) => {
         const y = r.door.y0, x = isWall(r.door.x1 + 2, y) ? r.door.x1 + 1.75 : r.door.x0 - 0.75, face = r.doorSide === "S" ? 1 : -1, z = y + 0.5 + face * (TH / 2 + 0.07);
-        OUTDOOR.handClean(adder(new T.Matrix4().compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromAxisAngle(UP, face > 0 ? 0 : Math.PI), new T.Vector3(1, 1, 1))));
+        mold.at(x, 0, z, face > 0 ? 0 : Math.PI, 1, () => CL.OUTDOOR.handClean(mold));
       });
 
-      /* Clay shapes: every box and cylinder has soft, rounded edges */
-      const softBox = () => {
-        const R = 0.14, IN = 0.5 - R, geo = new T.BoxGeometry(1, 1, 1, 3, 3, 3), P = geo.attributes.position, N = geo.attributes.normal, v = new T.Vector3(), c = new T.Vector3();
-        const snap = (a) => Math.abs(Math.abs(a) - 1 / 6) < 0.01 ? Math.sign(a) * IN : a;
-        const cl = (a) => Math.max(-IN, Math.min(IN, a));
-        for (let i = 0; i < P.count; i++) {
-          v.set(snap(P.getX(i)), snap(P.getY(i)), snap(P.getZ(i)));
-          c.set(cl(v.x), cl(v.y), cl(v.z));
-          v.sub(c).normalize();
-          N.setXYZ(i, v.x, v.y, v.z);
-          P.setXYZ(i, c.x + v.x * R, c.y + v.y * R, c.z + v.z * R);
-        }
-        return geo;
-      };
-      const softCyl = () => {
-        const pts = [new T.Vector2(0, -0.5)], R = 0.12;
-        for (let a = 0; a <= 3; a++) { const t = (a / 3) * Math.PI / 2; pts.push(new T.Vector2(0.5 - R + Math.sin(t) * R, -0.5 + R - Math.cos(t) * R)); }
-        for (let a = 0; a <= 3; a++) { const t = (a / 3) * Math.PI / 2; pts.push(new T.Vector2(0.5 - R + Math.cos(t) * R, 0.5 - R + Math.sin(t) * R)); }
-        pts.push(new T.Vector2(0, 0.5));
-        return new T.LatheGeometry(pts, 12);
-      };
-      const GEO = { box: softBox(), cyl: softCyl(), ball: new T.SphereGeometry(0.5, 14, 10), cone: new T.ConeGeometry(0.5, 1, 8) };
       /* The walls and door frames: boxes with gently rounded edges, joined into one mesh */
       { const rbox = (w, hgt, d, r) => {
           const geo = new T.BoxGeometry(w, hgt, d, 3, 3, 3), P = geo.attributes.position, N = geo.attributes.normal, half = [w / 2, hgt / 2, d / 2], a = [0, 0, 0], c = [0, 0, 0];
@@ -544,53 +454,14 @@
         const wg = keep(new T.BufferGeometry());
         wg.setAttribute("position", new T.BufferAttribute(P, 3)); wg.setAttribute("normal", new T.BufferAttribute(N, 3)); wg.setAttribute("color", new T.BufferAttribute(C, 3));
         wg.setIndex(new T.BufferAttribute(new Uint32Array(I), 1));
-        /* A little light of their own keeps the walls a clean white under the warm lamps */
-        scene.add(new T.Mesh(wg, keep(new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x2c3438 }))));
+        spread(wg, matte({ vertexColors: true, even: true }));
       }
-      const white = keep(new T.MeshLambertMaterial({ color: 0xffffff }));
-      const col = new T.Color();
-      Object.keys(batch).forEach((k) => {
-        keep(GEO[k]);
-        if (!batch[k].length) return;
-        const im = new T.InstancedMesh(GEO[k], white, batch[k].length);
-        batch[k].forEach((b, i) => { im.setMatrixAt(i, b.m); im.setColorAt(i, col.set(b.color)); });
-        im.instanceMatrix.needsUpdate = true;
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        scene.add(im);
-      });
-
-      if (mparts.length) {
-        let nv = 0, ni = 0;
-        mparts.forEach((q) => { const g = getModel(q.name); nv += g.p.length / 3; ni += g.i.length; });
-        const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni);
-        const v = new T.Vector3(), nm = new T.Matrix3();
-        let vo = 0, io = 0;
-        mparts.forEach((q) => {
-          const g = getModel(q.name), d = g.d, k = d.span / 65535, cnt = g.p.length / 3;
-          nm.getNormalMatrix(q.m);
-          for (let j = 0; j < cnt; j++) {
-            const o = (vo + j) * 3;
-            v.set(g.p[j * 3] * k + d.min[0], g.p[j * 3 + 1] * k + d.min[1], g.p[j * 3 + 2] * k + d.min[2]).applyMatrix4(q.m);
-            P[o] = v.x; P[o + 1] = v.y; P[o + 2] = v.z;
-            v.set(g.n[j * 3], g.n[j * 3 + 1], g.n[j * 3 + 2]).applyMatrix3(nm).normalize();
-            N[o] = v.x; N[o + 1] = v.y; N[o + 2] = v.z;
-            C[o] = g.c[j * 3] / 255; C[o + 1] = g.c[j * 3 + 1] / 255; C[o + 2] = g.c[j * 3 + 2] / 255;
-          }
-          for (let j = 0; j < g.i.length; j++) I[io++] = g.i[j] + vo;
-          vo += cnt;
-        });
-        const mg = keep(new T.BufferGeometry());
-        mg.setAttribute("position", new T.BufferAttribute(P, 3)); mg.setAttribute("normal", new T.BufferAttribute(N, 3)); mg.setAttribute("color", new T.BufferAttribute(C, 3));
-        mg.setIndex(new T.BufferAttribute(I, 1));
-        scene.add(new T.Mesh(mg, keep(new T.MeshLambertMaterial({ vertexColors: true }))));
-      }
-
       /* Signs and markers are small pictures that always face the camera */
       function sprite(draw, w, hgt, sx, sy) {
         const c = document.createElement("canvas");
         c.width = w; c.height = hgt;
         draw(c.getContext("2d"));
-        const tex = keep(new T.CanvasTexture(c));
+        const tex = CL.picture(keep(new T.CanvasTexture(c)));
         const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: tex, depthTest: false })));
         keep(sp.geometry);        // every sprite in three.js shares one shape, which holds on to this scene until it is disposed of
         sp.scale.set(sx, sy, 1);
@@ -618,104 +489,27 @@
         g.font = "900 54px Nunito, Roboto, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = ink; g.fillText(mark, 48, 47);
       }, 96, 104, 0.9, 0.98);
 
-      /* People, in a chunky toy style: a big rounded-block head, a short body, mitten hands, and
-         sturdy shoes. Each person is only 5 meshes (body, 2 arms, 2 legs) so they are cheap to draw. */
-      const blockGeo = (() => {
-        /* A sphere pushed out toward a cube: the "rounded block" used for heads and hair */
-        const geo = new T.SphereGeometry(0.5, 16, 12), P = geo.attributes.position, N = geo.attributes.normal, v = new T.Vector3();
-        for (let i = 0; i < P.count; i++) {
-          v.fromBufferAttribute(P, i).normalize();
-          const k = 0.5 / Math.pow(Math.pow(Math.abs(v.x), 4) + Math.pow(Math.abs(v.y), 4) + Math.pow(Math.abs(v.z), 4), 0.25);
-          P.setXYZ(i, v.x * k, v.y * k, v.z * k);
-          v.set(Math.pow(v.x, 3), Math.pow(v.y, 3), Math.pow(v.z, 3)).normalize();
-          N.setXYZ(i, v.x, v.y, v.z);
-        }
-        return keep(geo);
-      })();
-      const clayMat = keep(new T.MeshLambertMaterial({ vertexColors: true }));
+      const clayMat = matte({ vertexColors: true });
       /* A red defibrillator kit sits on top of each cabinet */
       defibs.forEach((base) => {
         const m = KIT.crAid ? KIT.crAid(T, "defib", clayMat, keep) : null;
         if (!m) return;
         const holder = new T.Group();
-        holder.applyMatrix4(base); m.position.set(0, 1.28, -0.08); m.scale.setScalar(0.85); holder.add(m); scene.add(holder);
+        holder.applyMatrix4(base); m.position.set(0, 1.28, -0.12); m.scale.setScalar(0.85); m.castShadow = m.receiveShadow = true; holder.add(m); scene.add(holder);
       });
-      /* Join colored shapes into one mesh. Each part: [shape, color, sx, sy, sz, x, y, z, tilt] */
-      const SHAPES = { box: GEO.box, cyl: GEO.cyl, ball: GEO.ball, block: blockGeo };
-      function join(parts) {
-        let nv = 0, ni = 0;
-        parts.forEach((q) => { const g = SHAPES[q[0]]; nv += g.attributes.position.count; ni += g.index.count; });
-        const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint16Array(ni);
-        const v = new T.Vector3(), m = new T.Matrix4(), nm = new T.Matrix3(), c = new T.Color(), e = new T.Euler(), qq = new T.Quaternion();
-        let vo = 0, io = 0;
-        parts.forEach(([shape, color, sx, sy, sz, x, y, z, tilt]) => {
-          const g = SHAPES[shape], gp = g.attributes.position, gn = g.attributes.normal, gi = g.index;
-          m.compose(v.set(x, y, z).clone(), qq.setFromEuler(e.set(tilt || 0, 0, 0)), new T.Vector3(sx, sy, sz));
-          nm.getNormalMatrix(m); c.set(color);
-          for (let j = 0; j < gp.count; j++) {
-            const o = (vo + j) * 3;
-            v.fromBufferAttribute(gp, j).applyMatrix4(m); P[o] = v.x; P[o + 1] = v.y; P[o + 2] = v.z;
-            v.fromBufferAttribute(gn, j).applyMatrix3(nm).normalize(); N[o] = v.x; N[o + 1] = v.y; N[o + 2] = v.z;
-            C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b;
-          }
-          for (let j = 0; j < gi.count; j++) I[io++] = gi.getX(j) + vo;
-          vo += gp.count;
-        });
-        const geo = keep(new T.BufferGeometry());
-        geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("color", new T.BufferAttribute(C, 3));
-        geo.setIndex(new T.BufferAttribute(I, 1));
-        return new T.Mesh(geo, clayMat);
-      }
-      const shadowGeo = keep(new T.CircleGeometry(0.44, 16)), shadowMat = keep(new T.MeshBasicMaterial({ color: 0x5a3214, transparent: true, opacity: 0.26 }));
-      const EYE = "#2E211B", SHOE = "#4A3F3A";
-      /* Hair styles: short, bob, bun, two puffs, long */
-      const hairParts = (style, c) => {
-        const cap = ["block", c, 0.8, 0.44, 0.72, 0, 1.36, -0.05], bob = ["block", c, 0.82, 0.62, 0.72, 0, 1.27, -0.07];
-        if (style === 1) return [bob];
-        if (style === 2) return [cap, ["ball", c, 0.34, 0.32, 0.34, 0, 1.6, -0.14]];
-        if (style === 3) return [cap, ["ball", c, 0.34, 0.34, 0.34, -0.4, 1.42, -0.08], ["ball", c, 0.34, 0.34, 0.34, 0.4, 1.42, -0.08]];
-        if (style === 4) return [bob, ["block", c, 0.78, 0.6, 0.3, 0, 0.98, -0.24]];
-        return [cap];
-      };
-      const ME = { shirt: "#3F78BE", pants: "#2B5A99", skin: "#C68642", hair: "#2B1B12", style: 0, shoes: "#FFC83D", badge: true, model: CAST.length ? CAST[0] : null };
-      const finish = (rig, o) => {
-        const g = new T.Group(), sh = new T.Mesh(shadowGeo, shadowMat);
-        sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02;
-        g.add(rig.body, sh);
-        if (rig.chair) g.add(rig.chair);
-        g.scale.setScalar(o.size || 1);
-        scene.add(g);
-        return { g, body: rig.body, legs: rig.legs, arms: rig.arms, seated: !!rig.seated, calm: !!rig.calm, baseY: rig.baseY || 0, tick: rig.tick || null };
-      };
+      const ME = { badge: true, model: CAST[0] };
+      let shaded = false;
+      const inView = new T.Frustum(), eye = new T.Matrix4(), near = new T.Sphere(new T.Vector3(), 1.9);
+      const leans = [];   // people's shadows keep pointing away from the sun however the person turns
+      /* A person built from the shared KayKit characters (kk-people.js), with a soft shadow */
       function person(o) {
-        /* The shared KayKit characters (kk-people.js) when they are loaded, or the simple clay person if not */
-        if (o.model && KIT.crPersonRig) { const rig = KIT.crPersonRig(T, o.model, o, clayMat, keep); if (o.aid) KIT.crAddAid(T, rig, o.aid, clayMat, keep); return finish(rig, o); }
-        const g = new T.Group(), body = new T.Group();
-        const shoe = o.shoes || SHOE;
-        const main = [
-          ["box", o.shirt, 0.58, 0.52, 0.42, 0, 0.6, 0],
-          ["ball", o.skin, 0.2, 0.12, 0.08, 0, 0.82, 0.17],
-          ["block", o.skin, 0.74, 0.66, 0.66, 0, 1.17, 0],
-          ["ball", EYE, 0.11, 0.17, 0.05, -0.16, 1.12, 0.325], ["ball", EYE, 0.11, 0.17, 0.05, 0.16, 1.12, 0.325]
-        ].concat(hairParts(o.style || 0, o.hair));
-        if (o.badge) main.push(["box", "#FFC83D", 0.15, 0.18, 0.06, 0.14, 0.66, 0.2], ["box", o.pants, 0.6, 0.12, 0.44, 0, 0.38, 0]);
-        body.add(join(main));
-        const legs = [-0.14, 0.14].map((x) => {
-          const pivot = new T.Group(); pivot.position.set(x, 0.37, 0);
-          pivot.add(join([["box", o.pants, 0.23, 0.3, 0.25, 0, -0.13, 0], ["box", shoe, 0.25, 0.16, 0.36, 0, -0.29, 0.05]]));
-          body.add(pivot); return pivot;
-        });
-        const arms = [-1, 1].map((sd) => {
-          const pivot = new T.Group(); pivot.position.set(sd * 0.36, 0.82, 0);
-          pivot.add(join([["box", o.shirt, 0.2, 0.24, 0.22, sd * 0.01, -0.08, 0], ["cyl", o.skin, 0.15, 0.2, 0.15, sd * 0.03, -0.24, 0], ["ball", o.skin, 0.22, 0.22, 0.22, sd * 0.04, -0.38, 0]]));
-          body.add(pivot); return pivot;
-        });
-        const sh = new T.Mesh(shadowGeo, shadowMat);
-        sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02;
-        g.add(body, sh);
+        const rig = KIT.crPersonRig(T, o.model, o, clayMat, keep); if (o.aid) KIT.crAddAid(T, rig, o.aid, clayMat, keep);
+        const g = new T.Group(), sh = CL.under(keep);
+        rig.body.traverse((x) => { x.receiveShadow = !!x.isMesh; }); leans.push([sh, g]);
+        g.add(rig.body, sh);
         g.scale.setScalar(o.size || 1);
         scene.add(g);
-        return { g, body, legs, arms };
+        return { g, body: rig.body, legs: rig.legs, arms: rig.arms, seated: !!rig.seated, calm: !!rig.calm, baseY: rig.baseY || 0, tick: rig.tick };
       }
       const me = person(ME);
 
@@ -748,10 +542,10 @@
         for (const c of cands.slice(0, 6)) {
           clinic.solid[c.y * W + c.x] = 1;
           if (!stillReachable()) { clinic.solid[c.y * W + c.x] = 0; continue; }
-          const k = KIT.kkBuild(T, entry, clayMat, "idle", { fast: true }), g = new T.Group(), sh = new T.Mesh(shadowGeo, shadowMat);
+          const k = KIT.kkBuild(T, entry, clayMat, "idle", { fast: true }), g = new T.Group(), sh = CL.under(keep);
+          k.traverse((x) => { x.receiveShadow = !!x.isMesh; }); leans.push([sh, g]);
           k.scale.setScalar((KIT.crPersonScale || 0.66) * 0.9);
           k.traverse((o) => { o.frustumCulled = false; if (o.geometry) keep(o.geometry); if (o.material && o.material !== clayMat) keep(o.material); });
-          sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02;
           g.add(k, sh); g.position.set(c.x + 0.5, 0, c.y + 0.5);
           const tx = r.spot ? r.spot.x : (r.x0 + r.x1) / 2, ty = r.spot ? r.spot.y : (r.y0 + r.y1) / 2;
           g.rotation.y = Math.atan2(tx - c.x, ty - c.y);
@@ -760,24 +554,29 @@
           break;
         }
       });
+      /* Each room's extra pieces. Then everything built so far becomes one mesh. */
+      const extra = new Map();
+      { const take = (x, y) => { if (clinic.solid[y * W + x]) return false; clinic.solid[y * W + x] = 1; if (stillReachable()) return true; clinic.solid[y * W + x] = 0; return false; };
+        clinic.rooms.forEach((r) => extra.set(r, CL.extras(mold, r, { solid: solidAt, take })));
+        spread(mold.geo(), matte({ vertexColors: true })); }
       /* The entrance: two glass doors that slide apart when someone is near */
-      const glassMat = keep(new T.MeshLambertMaterial({ color: 0x9dd3d0, transparent: true, opacity: 0.62 })), glassGeo = keep(new T.BoxGeometry(0.12, 1.5, 1.5));
+      const glassMat = matte({ color: 0x9dd3d0, transparent: true, opacity: 0.62 }), glassGeo = keep(new T.BoxGeometry(0.12, 1.5, 1.5));
       const doors = [-1, 1].map((sd) => { const m = new T.Mesh(glassGeo, glassMat); m.position.set(EX, 0.75, EZ + sd * 0.75); scene.add(m); return m; });
       let openBy = 0;
       /* A wall clock in the Front Desk that shows the real time, and a heartbeat screen in the Exam Room or Cardiology.
          Both stand on top of the room's wall away from the hallway, tipped back to face the camera. */
-      const onWall = (r, wantX) => {
-        /* The wall away from the hallway, so nothing stands beside the door sign */
-        const y = r.doorSide === "N" ? r.y1 + 1 : r.y0 - 1, ok = () => true;
-        let bestX = null;
-        for (let x = r.x0; x <= r.x1; x++) if (ok(x) && (bestX === null || Math.abs(x - wantX) < Math.abs(bestX - wantX))) bestX = x;
-        if (bestX === null) return null;
-        const g = new T.Group(); g.position.set(bestX + 0.5, WALL + 0.34, y + 0.5); g.rotation.x = -0.85; scene.add(g); return g;
+      const stands = V.Clay();
+      const onWall = (r, wantX, what) => {
+        /* The wall away from the hallway, so nothing stands beside the door sign. Everything is on a stand that rests on the
+           wall, so nothing looks like it floats (Chris, 2026-12-22). */
+        const y = r.doorSide === "N" ? r.y1 + 1 : r.y0 - 1, x = Math.max(r.x0, Math.min(r.x1, Math.round(wantX)));
+        return CL.stand(stands, what, x + 0.5, WALL, y + 0.5);
       };
-      const board = (w, hgt, cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; const tex = keep(new T.CanvasTexture(c)); const m = new T.Mesh(keep(new T.PlaneGeometry(w, hgt)), keep(new T.MeshBasicMaterial({ map: tex, transparent: true }))); return { c, g: c.getContext("2d"), tex, m }; };
+      const hang = (m, at) => { m.applyMatrix4(at); scene.add(m); return m; };
+      const board = (w, hgt, cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; const tex = CL.picture(keep(new T.CanvasTexture(c))); const m = new T.Mesh(keep(new T.PlaneGeometry(w, hgt)), keep(new T.MeshBasicMaterial({ map: tex, transparent: true }))); return { c, g: c.getContext("2d"), tex, m }; };
       let clockFace = null, clockAt = -1;
-      { const r = clinic.rooms.find((q) => q.type === "checkin"), at = r ? onWall(r, (r.x0 + r.x1) / 2) : null;
-        if (at) { clockFace = board(0.95, 0.95, 128, 128); at.add(clockFace.m); } }
+      { const r = clinic.rooms.find((q) => q.type === "checkin"), at = r ? onWall(r, (r.x0 + r.x1) / 2, "clock") : null;
+        if (at) { clockFace = board(0.95, 0.95, 128, 128); hang(clockFace.m, at); } }
       const drawClock = () => {
         const d = new Date(), sec = still ? 0 : d.getSeconds(), stamp = d.getMinutes() * 60 + sec;
         if (!clockFace || stamp === clockAt) return;
@@ -794,18 +593,41 @@
       };
       drawClock();
       let beat = null;
-      { const r = clinic.rooms.find((q) => q.type === (clinic.plan === "afternoon" ? "cardio" : "exam")), bed = r && r.furniture.find((f) => f.kind === "bed"), at = r ? onWall(r, bed ? (bed.x0 + bed.x1) / 2 : (r.x0 + r.x1) / 2) : null;
+      { const r = clinic.rooms.find((q) => q.type === (clinic.plan === "afternoon" ? "cardio" : "exam")), bed = r && r.furniture.find((f) => f.kind === "bed"), at = r ? onWall(r, bed ? (bed.x0 + bed.x1) / 2 : (r.x0 + r.x1) / 2, "screen") : null;
         if (at) {
-          const frame = new T.Mesh(keep(new T.PlaneGeometry(1.5, 0.66)), keep(new T.MeshBasicMaterial({ color: 0x33454b })));
           beat = board(1.34, 0.5, 256, 96); beat.tex.wrapS = T.RepeatWrapping;
           const g = beat.g; g.fillStyle = "#12313A"; g.fillRect(0, 0, 256, 96);
           g.strokeStyle = "#6BE38F"; g.lineWidth = 5; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath();
           [[0, 56], [70, 56], [84, 44], [96, 56], [112, 56], [124, 14], [138, 84], [150, 56], [172, 56], [188, 40], [206, 56], [256, 56]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
           g.stroke(); beat.tex.needsUpdate = true;
-          beat.m.position.z = 0.01; at.add(frame, beat.m);
+          beat.m.position.z = 0.01; hang(beat.m, at);
         } }
+      /* Posters, on the same wall. All of them are drawn on one canvas and shown by one mesh. A department's poster shows
+         the part of the body it cares for only after its patient is there, so it never gives the door away. */
+      const PW = 384, PH = 256, hung = clinic.rooms.filter((r) => CL.hasPoster(r.type)), posters = {};
+      { const cols = Math.min(3, hung.length || 1), rows = Math.ceil(hung.length / cols) || 1, c = document.createElement("canvas"), P = [], N = [], UV = [], I = [], v = new T.Vector3();
+        c.width = cols * PW; c.height = rows * PH;
+        const g = c.getContext("2d"), tex = CL.picture(keep(new T.CanvasTexture(c)));
+        hung.forEach((r, i) => {
+          /* Beside the heartbeat screen if the room has one, or over the end of the wall with the least standing in front of it */
+          const wall = r.doorSide === "N" ? "S" : "N", bed = r.furniture.find((f) => f.kind === "bed"), screen = r.type === "cardio" ? (bed ? (bed.x0 + bed.x1) / 2 : (r.x0 + r.x1) / 2) : null;
+          const tall = (x) => r.furniture.concat(extra.get(r).map(([ex, ey]) => ({ wall: ey === (wall === "N" ? r.y0 : r.y1) ? wall : "", x0: ex, x1: ex }))).filter((f) => f.wall === wall && x >= f.x0 - 0.6 && x <= f.x1 + 0.6).length;
+          const x = Array.from({ length: Math.max(1, r.x1 - r.x0 - 1) }, (_, k) => r.x0 + 1 + k).sort((a, b) => (screen === null ? tall(a) - tall(b) : Math.abs(b - screen) - Math.abs(a - screen)) || a - b)[0];
+          const at = onWall(r, x, "poster"), cx = i % cols, cy = Math.floor(i / cols), k = P.length / 3;
+          [[-0.6, 0.4, 0, 0], [0.6, 0.4, 1, 0], [-0.6, -0.4, 0, 1], [0.6, -0.4, 1, 1]].forEach(([px, py, u, w]) => { v.set(px, py, 0).applyMatrix4(at); P.push(v.x, v.y, v.z); N.push(0, 1, 0); UV.push((cx + u) / cols, 1 - (cy + w) / rows); });
+          I.push(k, k + 2, k + 1, k + 2, k + 3, k + 1);
+          posters[r.type] = (told) => { g.save(); g.translate(cx * PW, cy * PH); g.clearRect(0, 0, PW, PH); CL.poster(r.type, g, PW, PH, told); g.restore(); tex.needsUpdate = true; };
+          posters[r.type](false);
+        });
+        if (hung.length) {
+          const geo = keep(new T.BufferGeometry());
+          geo.setAttribute("position", new T.Float32BufferAttribute(P, 3)); geo.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); geo.setAttribute("uv", new T.Float32BufferAttribute(UV, 2)); geo.setIndex(I);
+          scene.add(new T.Mesh(geo, keep(new T.MeshBasicMaterial({ map: tex, transparent: true }))));
+        } }
+      still3(new T.Mesh(keep(stands.geo()), matte({ vertexColors: true })));
       /* Fish in the waiting area's tank, and water falling in the garden fountain. Each is one batch. */
-      const spots = (count, color) => { const im = new T.InstancedMesh(GEO.ball, keep(new T.MeshLambertMaterial({ color })), Math.max(1, count)); im.count = count; im.frustumCulled = false; scene.add(im); return im; };
+      const ballGeo = keep(new T.SphereGeometry(0.5, 14, 10)), col = new T.Color();
+      const spots = (count, color) => { const im = new T.InstancedMesh(ballGeo, matte({ color }), Math.max(1, count)); im.count = count; im.frustumCulled = false; scene.add(im); return im; };
       const fish = spots(tanks.length * 3, 0xffffff), drops = spots(10, 0xcfeef5), LM = new T.Matrix4(), LP = new T.Vector3(), LQ = new T.Quaternion(), LS = new T.Vector3();
       tanks.forEach((b, i) => [0, 1, 2].forEach((j) => fish.setColorAt(i * 3 + j, col.set(["#F28C28", "#FFC83D", "#E5484D"][j]))));
       let lifeT = 0;
@@ -890,6 +712,7 @@
         const w = el.clientWidth || 800, hh = el.clientHeight || 560;
         renderer.setSize(w, hh, false);
         camera.aspect = w / hh; camera.updateProjectionMatrix();
+        if (!first) renderer.render(scene, camera);   // a new size empties the canvas, so draw again right away or it would blink
       };
       const ro = "ResizeObserver" in window ? new ResizeObserver(size) : null;
       if (ro) ro.observe(el);
@@ -897,13 +720,13 @@
 
       const camAt = new T.Vector3(player.x, 0, player.z), camOff = new T.Vector3(0, 14.5, 9.6), want = new T.Vector3(), wantOff = new T.Vector3();
       const calm = KIT.reducedMotion();
-      let slow = 0, frames = 0, first = true;
+      let slow = 0, frames = -120, first = true;   // getting everything ready takes a moment, so the first two seconds do not count
       el.append(canvas);
 
       /* A small picture of a character's head, drawn from the same 3D model, for the speech bubble */
       const pScene = new T.Scene(), pCam = new T.PerspectiveCamera(23, 1, 0.5, 20), pTarget = keep(new T.WebGLRenderTarget(160, 160));
-      pScene.add(new T.HemisphereLight(0xfff1dc, 0xb98f6a, 0.7));
-      { const l = new T.DirectionalLight(0xffe6c4, 0.45); l.position.set(-3, 5, 6); pScene.add(l); }
+      pTarget.texture.encoding = T.sRGBEncoding;
+      { const hemi = scene.children.find((c) => c.isHemisphereLight), l = new T.DirectionalLight(sun.color, sun.intensity); l.position.set(-3, 5, 6); pScene.add(hemi.clone(), l); }   // the same light as the clinic
       pCam.position.set(0.55, 1.45, 2.9); pCam.lookAt(0, 1.08, 0);
       const pCache = {};
       function portrait(o, id) {
@@ -960,8 +783,8 @@
           });
           /* Play each person's animation (kk-people.js) */
           if (me.tick) me.tick(dt);
-          patients.forEach((r) => { if (r.view.p.tick) r.view.p.tick(dt); });
-          guests.forEach((g) => { if (g.view.p.tick) g.view.p.tick(dt); });
+          patients.forEach((r) => { if (r.view.p.tick && r.view.p.g.visible) r.view.p.tick(dt); });
+          guests.forEach((g) => { if (g.view.p.tick && g.view.p.g.visible) g.view.p.tick(dt); });
           moveLife(dt);
           hintLine(clinic.plan === "afternoon" ? beaconRoom : null);
           star.visible = !!beaconRoom && mode !== "task";
@@ -970,18 +793,27 @@
           /* Camera follows the player and moves in close during a patient's task */
           if (mode === "task" && focus) { want.set((player.x + focus.x) / 2, 0.6, (player.z + focus.z) / 2); wantOff.set(0, 8.2, 6.6); }
           else { want.set(player.x, 0, player.z - 0.8); wantOff.set(0, 14.5, 9.6); }
+          if (KIT.crCam) { want.set(KIT.crCam.at[0], KIT.crCam.at[2] || 0, KIT.crCam.at[1]); wantOff.set(KIT.crCam.off[2] || 0, KIT.crCam.off[0], KIT.crCam.off[1]); }
           signs.forEach((sp) => { sp.visible = mode !== "task"; });
           const k = first || calm ? 1 : 1 - Math.exp(-dt * 4.5);
           first = false;
           camAt.lerp(want, k); camOff.lerp(wantOff, k);
           camera.position.copy(camAt).add(camOff);
           camera.lookAt(camAt);
+          clay.wind.value += dt;
+          /* People out of view are not drawn or moved */
+          camera.updateMatrixWorld();
+          inView.setFromProjectionMatrix(eye.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+          leans.forEach(([sh, g]) => { near.center.copy(g.position).y += 0.8; g.visible = inView.intersectsSphere(near); sh.rotation.y = -sh.lean - g.rotation.y; });
+          if (!shaded) { shaded = true; renderer.compile(scene, camera); renderer.render(scene, camera); CL.shade(W, H); }   // get every material and the ground's shadows ready now, so nothing stops the picture later
           renderer.render(scene, camera);
           /* Slow device? Draw a softer picture so the game stays smooth. */
-          slow += dt; frames++;
-          if (frames === 90) { if (slow / frames > 0.045 && ratio > 0.6) { ratio = Math.max(0.6, ratio * 0.75); renderer.setPixelRatio(ratio); size(); } slow = 0; frames = 0; }
+          if (++frames > 0) slow += dt;
+          if (frames === 90) { if (slow / frames > 0.0205 && ratio > 0.6) { ratio = Math.max(0.6, ratio * 0.88); renderer.setPixelRatio(ratio); size(); } slow = 0; frames = 0; }
         },
         size, addGuest,
+        /* A department's own poster goes up once its patient is there */
+        tell(room) { if (posters[room.type]) posters[room.type](true); },
         destroy() {
           if (ro) ro.disconnect();
           window.removeEventListener("resize", size);
@@ -989,7 +821,14 @@
           renderer.dispose();
           if (renderer.forceContextLoss) renderer.forceContextLoss();
         },
-        info: () => renderer.info.render
+        info: () => Object.assign({ ratio }, renderer.info.render),
+        /* How long one picture takes to draw, in thousandths of a second, waiting until it is truly finished. For speed tests. sharp is how sharp to draw it. */
+        work(sharp) {
+          slow = frames = 0;   // this extra work must not make the picture softer
+          const gl = renderer.getContext(), px = new Uint8Array(4), go = () => { const t = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+          if (!sharp) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return go(); }
+          renderer.setPixelRatio(sharp); size(); go(); const n = go(); renderer.setPixelRatio(ratio); size(); return n;
+        }
       };
     }
 
@@ -1038,7 +877,7 @@
         clearKeys(); mode = "enter"; enterDone = done || null; stuck = 0;
         path = goals.length ? findPath(goals) : null;
       },
-      seat(room) { room.done = true; beaconRoom = null; if (guest) { guest.state = "seated"; guest.moving = false; guest.hop = 1.4; guest = null; } },
+      seat(room) { room.done = true; beaconRoom = null; if (gl) gl.tell(room); if (guest) { guest.state = "seated"; guest.moving = false; guest.hop = 1.4; guest = null; } },
       beacon(room) { beaconRoom = room; },
       goInto(room) {
         if (mode !== "walk") return false;
@@ -1052,6 +891,7 @@
         return !!path;
       },
       info: () => (gl ? gl.info() : null),
+      work: (sharp) => (gl ? gl.work(sharp) : 0),
       destroy() {
         dead = true; cancelAnimationFrame(raf);
         document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey); window.removeEventListener("blur", clearKeys);

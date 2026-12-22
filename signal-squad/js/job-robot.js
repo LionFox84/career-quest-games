@@ -65,22 +65,27 @@
     return { steps, end: "short", at: prog.length - 1 };
   }
 
-  function drawMaze(svg, m, box) {
-    const f = art.fit(m.W, m.H, box || { x: 70, y: 70, w: 660, h: 440 });
-    const g = s("g", {});
-    g.append(s("rect", { x: f.X(0) - 10, y: f.Y(0) - 10, width: m.W * f.u + 20, height: m.H * f.u + 20, rx: 16, fill: "#0F1730", stroke: "#5C6BC0", "stroke-width": 4 }));
+  /* The test floor, seen from above. strip: height of a dark window above it for words. */
+  function drawMaze(svg, m, strip) {
+    const top = strip || 0, minW = strip ? 600 : 0, W = Math.max(m.W * 100, minW), f = art.fit(m.W, m.H, { x: 0, y: top, w: W, h: m.H * 100 });
+    const g = s("g", {}), b = { x: -12, y: -12, w: W + 24, h: top + m.H * 100 + 24 };
+    g.append(KIT.ssBoard.screen(b, "#18204A"));
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) {
-      const wall = m.walls[key(x, y)];
-      g.append(s("rect", { x: f.X(x) + 3, y: f.Y(y) + 3, width: f.u - 6, height: f.u - 6, rx: 10, fill: wall ? "#8E9BC4" : "#2A376B" }));
-      if (wall) g.append(s("path", { d: `M${f.X(x) + f.u * 0.25} ${f.Y(y) + f.u * 0.35} H${f.X(x) + f.u * 0.75} M${f.X(x) + f.u * 0.25} ${f.Y(y) + f.u * 0.5} H${f.X(x) + f.u * 0.75} M${f.X(x) + f.u * 0.25} ${f.Y(y) + f.u * 0.65} H${f.X(x) + f.u * 0.75}`, stroke: "#5C6890", "stroke-width": 4, "stroke-linecap": "round" }));
+      const wall = m.walls[key(x, y)], X = f.X(x), Y = f.Y(y), u = f.u;
+      if (!wall) g.append(s("path", { d: `M${X + 3} ${Y + 3}h${u - 6}v${u - 6}h${6 - u}Z`, fill: (x + y) % 2 ? "#35437F" : "#3B4A8A" }), s("path", { d: `M${X + 3} ${Y + 3}h${u - 6}v5h${6 - u}ZM${X + 12} ${Y + 16}h6v6h-6ZM${X + u - 18} ${Y + 16}h6v6h-6ZM${X + 12} ${Y + u - 20}h6v6h-6ZM${X + u - 18} ${Y + u - 20}h6v6h-6Z`, fill: "#4C5CA2" }));
+      /* a gray block: a light top, a darker front, and two bands */
+      else g.append(s("path", { d: `M${X + 2} ${Y + 2}h${u - 4}v${u - 4}h${4 - u}Z`, fill: "#10163A" }), s("path", { d: `M${X + 5} ${Y + 5}h${u - 10}v${u * 0.62}h${10 - u}Z`, fill: "#C3CADB" }), s("path", { d: `M${X + 5} ${Y + 5 + u * 0.62}h${u - 10}v${u * 0.38 - 10}h${10 - u}Z`, fill: "#7F8AA8" }),
+        s("path", { d: `M${X + 5} ${Y + 5}h${u - 10}v5h${10 - u}ZM${X + 5} ${Y + 5}h5v${u * 0.62}h-5Z`, fill: "#EEF1F8" }), s("path", { d: `M${X + 18} ${Y + 20}h${u - 36}v${u * 0.62 - 30}h${36 - u}Z`, fill: "#A5AEC6" }), s("path", { d: `M${X + 18} ${Y + 20}h${u - 36}v5h${36 - u}Z`, fill: "#8792B0" }), s("path", { d: `M${X + 14} ${Y + u * 0.76}h10v8h-10ZM${X + u - 24} ${Y + u * 0.76}h10v8h-10Z`, fill: "#5B6684" }));
     }
+    g.setAttribute("shape-rendering", "crispEdges");
     const center = (p) => [f.X(p[0]) + f.u / 2, f.Y(p[1]) + f.u / 2];
-    const goal = s("g", { transform: `translate(${center(m.goal).join(" ")})` }, art.chip(f.u * 0.8));
+    const goal = s("g", { transform: `translate(${center(m.goal).join(" ")})` }, art.chip(f.u * 0.9));
     const trail = s("polyline", { class: "bot-trail", fill: "none", points: "" });
-    const inner = s("g", { class: "bot-in" }, art.bot(f.u * 0.8));
+    const inner = s("g", { class: "bot-in" }, KIT.ssPixBot(f.u * 0.92));
     const bot = s("g", { class: "bot-move" }, inner);
     g.append(trail, goal, bot);
     svg.append(g);
+    KIT.ssRoom(svg, "lab", b);
     const api = {
       f, center,
       place(p, instant) { bot.classList.toggle("instant", !!instant); bot.setAttribute("transform", `translate(${center(p).join(" ")})`); },
@@ -106,10 +111,9 @@
     return { m, n, e, B, round, moves, cost, answer: B - cost, tell: lv <= 1 };
   }
   function drawBattery(svg, p) {
-    svg.append(art.techBg());
-    const view = drawMaze(svg, p.m, { x: 70, y: 110, w: 660, h: 400 });
+    const view = drawMaze(svg, p.m, 74), mid = Math.max(p.m.W * 100, 600) / 2;
     view.route(p.m.path, "plan");
-    svg.append(art.label(250, 58, t("rb_battery", { b: p.B }), { size: 22, fill: "#C8F7C5" }), art.label(560, 58, t("rb_each", { e: p.e }), { size: 22, fill: "#FFF3C4" }));
+    svg.append(art.label(mid - 150, 30, t("rb_battery", { b: p.B }), { size: 28, fill: "#C8F7C5" }), art.label(mid + 130, 30, t("rb_each", { e: p.e }), { size: 28, fill: "#FFF3C4" }));
     return view;
   }
   const batteryVars = (p) => ({ n: p.n, e: p.e, b: p.B, moves: p.moves, cost: p.cost, left: p.answer });
@@ -140,7 +144,6 @@
       AD.round(sh, "robot", debug ? 1 : 0); sh.clearStage(); sh.setStandards(["ETS1_3"]);
       const m = KIT.ssBot.makeMaze(R, AD.level("robot"));
       const cap = m.path.length + (debug ? 2 : 3);
-      sh.svg.append(art.techBg());
       const view = drawMaze(sh.svg, m);
       let prog = [], sel = -1, busy = false, over = false, fails = 0, changed = !debug, bugAt = -1;
 

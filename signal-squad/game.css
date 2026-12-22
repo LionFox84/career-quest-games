@@ -10,25 +10,37 @@ body.ss .stage { background: #1B2440; }
 .btn:disabled { opacity: .55; cursor: default; }
 .stage-svg text { font-family: inherit; }
 
+/* The room behind each mission, and the frame that fits the board to the scene, are in js/rooms-ss.js. It leaves room for the
+   coach's bubble itself, so the padding for it (../shared/warm.css) is off. */
+body.ss.warm:not(.mini) .job .stage-svg { padding-top: 0; }
+.room { image-rendering: pixelated; pointer-events: none; }
+
 /* Lights */
 .bulb.tappable { cursor: pointer; }
-.bulb.tappable:hover .bulb-glass, .bulb.tappable:focus .bulb-glass { stroke: #fff; stroke-width: 6; }
+.bulb.tappable .bulb-bay { stroke: #6F7DC4; }
+.bulb.tappable:hover .bulb-bay, .bulb.tappable:focus .bulb-bay { stroke: #F2A51E; fill: #34407A; }
+.bulb.on .bulb-bay { fill: #5B4169; }
 .bulb:focus { outline: none; }
 .bulb.on .bulb-glow { animation: glow 1.6s ease-in-out infinite; }
 @keyframes glow { 50% { opacity: .5; } }
 
 /* Pixels */
-.px { fill: #26325A; stroke: #3A4668; stroke-width: 1.5; }
+.px { fill: #2B356C; stroke: #6270B8; stroke-width: 1.5; }
 .px[data-paint] { cursor: pointer; }
-.px[data-paint]:hover, .px[data-paint]:focus { stroke: #FFD23F; stroke-width: 3; outline: none; }
-.px.on { stroke: rgba(255, 255, 255, .5); }
-.px.fixed:not(.on) { fill: #1A2242; }
-.px.wrong { stroke: #FF6B6B; stroke-width: 4; stroke-dasharray: 6 4; }
-.row-code rect { fill: #26325A; stroke: #5C6BC0; stroke-width: 2.5; }
-.row-code text { fill: #E8EEFF; }
-.row-code.ok rect { fill: #1E5E4B; stroke: #43C59E; }
-.row-code.bad rect { fill: #5A2A3A; stroke: #FF6B6B; }
-.sym-line { stroke: #FFB347; stroke-width: 5; stroke-dasharray: 12 9; stroke-linecap: round; }
+.px[data-paint]:hover, .px[data-paint]:focus { stroke: #FFD23F; stroke-width: 4; outline: none; }
+.px.on { stroke: rgba(255, 255, 255, .4); }
+.px.fixed:not(.on) { fill: #1C2450; }
+.px.wrong { stroke: #FF6B6B; stroke-width: 5; stroke-dasharray: 8 5; }
+.px-edge { display: none; pointer-events: none; }
+.px-edge.on { display: inline; }
+.row-code rect { fill: #262F5E; stroke: #141A38; stroke-width: 4; }
+.row-code text { fill: #9DABE2; }
+.row-code text.bit1 { fill: #FFD84A; }
+.row-code.ok rect { fill: #1C6A50; stroke: #0F4433; }
+.row-code.ok text { fill: #D6F7E8; }
+.row-code.bad rect { fill: #7A2F42; stroke: #4C1826; }
+.row-code.bad text { fill: #FFE1E4; }
+.sym-line { stroke: #FFB347; stroke-width: 6; stroke-dasharray: 13 9; stroke-linecap: butt; }
 
 /* Robot */
 .bot-move { transition: transform .3s ease-in-out; }
@@ -36,7 +48,7 @@ body.ss .stage { background: #1B2440; }
 .bot-in.bonk { animation: bonk .45s ease-out; }
 @keyframes bonk { 25% { transform: translate(var(--bx), var(--by)); } 50% { transform: translate(0, 0); } 70% { transform: translate(calc(var(--bx) / 2), calc(var(--by) / 2)); } }
 .bot-trail { stroke: #7CF3D0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
-.bot-trail.plan { stroke: #FFD23F; stroke-dasharray: 4 12; opacity: .9; }
+.bot-trail.plan { stroke: #FFD23F; stroke-width: 9; stroke-dasharray: 10 13; stroke-linecap: butt; opacity: 1; }
 .goal-chip { animation: chipPulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes chipPulse { 50% { transform: scale(1.08); } }
 .goal-chip.got { animation: none; opacity: .25; }
@@ -70,7 +82,8 @@ body.ss .stage { background: #1B2440; }
 /* ---------- Lines of symmetry: the fold demo and the "try a fold line" buttons (js/job-sprite.js) ---------- */
 .try-line { stroke: #FFFFFF; stroke-width: 5; stroke-dasharray: 4 10; stroke-linecap: round; opacity: .95; pointer-events: none; }
 .fold-btn { cursor: pointer; }
-.fold-btn > rect:first-child { fill: #26325A; stroke: #5C6BC0; stroke-width: 4; }
+.fold-btn > rect:first-child { fill: #343D78; stroke: #7C88D6; stroke-width: 4; }
+.fold-tools.off .fold-btn { opacity: .45; pointer-events: none; }
 .fold-btn:hover > rect:first-child, .fold-btn:focus > rect:first-child { stroke: #FFD23F; }
 .fold-btn:focus { outline: none; }
 .fold-btn[aria-pressed="true"] > rect:first-child { fill: #3A2F6B; stroke: #FFD23F; }
