@@ -32,7 +32,24 @@
     const vals = [[4, 1], [4, 2], [2, 1], [4, 2, 1], [8, 2], [8, 1]][ri(0, 5)], n = vals.reduce((a, b) => a + b, 0);
     return KIT.example(t("ex_cd1_q", { list: vals.join(", ") }), "cd1_reveal", { sum: vals.join(" + ") }, "n", n);
   }
-  KIT.ssCode = { onValues, example: codeExample };
+  /* The front of the radio: the row of lights under a window with words in it. number: the number to send, beside the words.
+     sum: leave room for a second window under the lights. Returns the words and the second window's words, to change later. */
+  function board(svg, row, words, number, sum) {
+    const B = KIT.ssBoard, r = row.box, w = Math.max(r.w + 36, 600), b = { x: 400 - w / 2, y: r.y - 98, w, h: r.h + 120 + (sum ? 66 : 0) };
+    const title = B.say(number === undefined ? 400 : 440, b.y + 60, words, { "font-size": 34, "text-anchor": number === undefined ? "middle" : "end" });
+    const g = s("g", {}, B.plate(b, 66), title);
+    const big = number === undefined ? null : B.say(464, b.y + 69, number, { "font-size": 58, fill: "#FFD84A", "text-anchor": "start" });
+    if (big) g.append(big);
+    else [-1, 1].forEach((k) => [0, 1, 2].forEach((i) => g.append(s("path", { d: `M${400 + k * (215 + i * 20)} ${b.y + 51 - 8 - i * 7}v${16 + i * 14}`, stroke: "#7CF3D0", "stroke-width": 6, opacity: 1 - i * 0.28 }))));
+    const low = B.say(400, b.y + b.h - 30, "", { "font-size": 30, fill: "#FFD84A" });
+    if (sum) g.append(B.strip(b.x + 22, b.y + b.h - 68, b.w - 44, 52), low);
+    svg.append(g, row.g);
+    /* The words and the number sit side by side in the middle */
+    if (big && title.getComputedTextLength) { const a = title.getComputedTextLength(), x = 400 + (a + 24 + big.getComputedTextLength()) / 2 - big.getComputedTextLength(); if (a) { title.setAttribute("x", x - 24); big.setAttribute("x", x); } }
+    KIT.ssRoom(svg, "radio", b);
+    return { title, low };
+  }
+  KIT.ssCode = { onValues, example: codeExample, board };
 
   KIT.jobs.code = function (mount) {
     const STD = ["PS4_3"];
@@ -47,7 +64,7 @@
       const bits = BITS[AD.level("code")], n = codeNumber(bits), vals = onValues(n, bits);
       const row = art.lightRow(bits);
       row.set(n);
-      sh.svg.append(art.techBg(), art.stageText(400, 70, t("cd_incoming"), { "font-size": 28 }), row.g);
+      KIT.ssCode.board(sh.svg, row, t("cd_incoming"));
       sh.setPrompt(t("cd1_prompt"));
       const v = { list: vals.join(", "), sum: vals.join(" + "), n };
       AD.ask(sh, "code", {
@@ -62,16 +79,15 @@
       const lv = AD.level("code"), bits = BITS[lv], n = codeNumber(bits);
       const row = art.lightRow(bits, { cy: 270 });
       let cur = 0, over = false;
-      const total = art.stageText(400, 500, "", { "font-size": 26, fill: "#FFD23F" });
-      const showTotal = () => { total.textContent = lv === 0 || over ? t("cd2_total", { s: cur }) : ""; };
+      /* The total always shows at Starter. At the other levels it shows when the round is over. */
+      const words = KIT.ssCode.board(sh.svg, row, t("cd2_send"), n, true);
+      const showTotal = () => { words.low.textContent = lv === 0 || over ? t("cd2_total", { s: cur }) : ""; };
       row.bulbs.forEach((b) => {
         const flip = () => { if (over) return; cur ^= b.value; b.set(cur & b.value); cur & b.value ? sfx.pop() : sfx.tap(); showTotal(); };
         b.g.classList.add("tappable");
         b.g.addEventListener("click", flip);
         KIT.keyActivate(b.g, t("cd_light", { v: b.value }), flip);
       });
-      sh.svg.append(art.techBg(), art.stageText(400, 78, t("cd2_send"), { "font-size": 24 }),
-        art.label(400, 128, String(n), { size: 40, fill: "#FFD23F" }), row.g, total);
       showTotal();
       sh.setPrompt(t("cd2_prompt", { n }));
       const v = { n, sum: onValues(n, bits).join(" + "), k: onValues(n, bits).length };
@@ -90,17 +106,19 @@
       const lv = AD.level("code");
       const [name, rows] = pick(PICS[lv]);
       const W = rows[0].length, H = rows.length;
-      const grid = art.pixelGrid(W, H, { x: 330, y: 70, w: 420, h: 420 }, { color: "#FFD23F" });
-      const f = grid.f;
-      sh.svg.append(art.techBg(), art.stageText(170, f.Y(0) - 22, t("cd3_codes"), { "font-size": 20 }), grid.g);
+      const u = Math.min(100, 480 / H), cw = W * 25 + 44, gx = 60 + cw + 56, B = KIT.ssBoard;
+      const grid = art.pixelGrid(W, H, { x: gx, y: 70, w: W * u, h: H * u }, { color: "#FFD23F" });
+      const f = grid.f, b = { x: 24, y: 0, w: gx + W * u + 26 - 24, h: H * u + 98 };
+      sh.svg.append(B.plate(b), B.say(60, 48, t("cd3_codes"), { "text-anchor": "start", "font-size": 35, fill: "#4A2F1B" }), grid.g);
       const codeEls = rows.map((code, r) => {
-        const el = s("g", { class: "row-code" },
-          s("rect", { x: 170 - W * 13 - 14, y: f.Y(r) + f.u / 2 - 20, width: W * 26 + 28, height: 40, rx: 10 }),
-          s("text", { x: 170, y: f.Y(r) + f.u / 2 + 10, "text-anchor": "middle", "font-size": 28, "font-weight": 800, "font-family": "ui-monospace, Menlo, Consolas, monospace", "letter-spacing": 6 }, code),
-          s("path", { d: `M${170 + W * 13 + 22} ${f.Y(r) + f.u / 2} H${f.X(0) - 16}`, stroke: "#5C6BC0", "stroke-width": 3, "stroke-dasharray": "5 5" }));
+        const y = f.Y(r) + f.u / 2, el = s("g", { class: "row-code" },
+          s("path", { d: `M${60 + cw} ${y}H${gx - 14}`, stroke: "#B08A5A", "stroke-width": 5, "stroke-dasharray": "8 6" }),
+          s("rect", { x: 60, y: y - 24, width: cw, height: 48, rx: 4 }),
+          [...code].map((ch, c) => s("text", { x: 60 + 22 + 12.5 + c * 25, y: y + 12, "text-anchor": "middle", "font-size": 34, "font-weight": 900, class: "bit" + ch }, ch)));
         sh.svg.append(el);
         return el;
       });
+      KIT.ssRoom(sh.svg, "radio", b);
       const paint = KIT.ssPaint(sh, grid, () => true, (r, c) => t("px_label", { r: r + 1, c: c + 1 }));
       const rowOk = (r) => [...rows[r]].every((ch, c) => grid.get(r, c) === (ch === "1"));
       const mark = () => { let bad = 0; codeEls.forEach((el, r) => { const ok = rowOk(r); el.classList.toggle("bad", !ok); el.classList.toggle("ok", ok); if (!ok) bad++; }); return bad; };

@@ -25,9 +25,14 @@
       /* The room's shape on its door, the same one as on its floor line and sign */
       if (KIT.crMark(r.type)) g.append(s("path", { d: KIT.crMark(r.type), fill: "#FFFFFF", transform: `translate(${(r.door.x0 + r.door.x1 + 1) / 2} ${r.door.y0 + 0.5}) scale(0.36)` }));
       if (active) {
-        const fs = Math.min(1.25, (w - 0.3) / (name.length * 0.6));
-        const low = r.patient ? r.spot.y - r.y0 < hgt / 2 : false;
-        g.append(s("text", { x: r.x0 + w / 2, y: r.y0 + (low ? hgt - 0.5 : 1.25), "text-anchor": "middle", "font-size": fs.toFixed(2), "font-weight": 900, fill: "#1F2A44" }, name));
+        /* The name goes above or below the dot, as big as fits, on one line or two. It may reach a little over the walls. */
+        const dotY = r.patient ? r.spot.y + 0.5 : r.y0 + hgt / 2 + 0.6, low = dotY - r.y0 < hgt / 2, room = (low ? r.y1 + 1 - dotY : dotY - r.y0) - 0.85;
+        const words = name.split(" "), ways = [[name]];
+        for (let i = 1; i < words.length; i++) ways.push([words.slice(0, i).join(" "), words.slice(i).join(" ")]);
+        const size = (lines) => Math.min(1.7, (w + 0.45) / (Math.max(...lines.map((l) => l.length)) * 0.58), (room + 0.1) / (lines.length * 0.95));
+        const best = ways.reduce((a, b) => size(b) > size(a) * 1.08 ? b : a), fs = size(best);
+        const top = low ? r.y1 + 1 - 0.3 - (best.length - 1) * fs * 0.95 : r.y0 + fs * 0.88;
+        best.forEach((l, i) => g.append(s("text", { x: r.x0 + w / 2, y: (top + i * fs * 0.95).toFixed(2), "text-anchor": "middle", "font-size": fs.toFixed(2), "font-weight": 900, fill: "#1F2A44", stroke: st(r.type).floor, "stroke-width": 0.3, "stroke-linejoin": "round", "paint-order": "stroke" }, l)));
         const dot = r.patient ? mark(r.spot.x + 0.5, r.spot.y + 0.5, "#FFC83D", "!", "#1F2A44") : mark(r.x0 + w / 2, r.y0 + hgt / 2 + 0.6, "#2E9E5B", "✓", "#fff");
         if (r.dept) dot.setAttribute("visibility", "hidden");
         g.append(dot);

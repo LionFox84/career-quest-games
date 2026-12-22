@@ -1,4 +1,4 @@
-/* Valley Grower in 3D: the small engine behind the clay-style farm scenes.
+/* The 3D stage: the small engine behind the clay-style scenes. It began in Valley Grower, and every 3D game shares it.
 
    How it fits together:
    - The missions (job-spring.js, job-summer.js, job-fall.js) are not changed. They still ask
@@ -13,8 +13,10 @@
    Clinic Rush uses it for the room in Daily Job and Endless Shift (clinic-rush/js/replay-cr.js).
    A game lists the screens that get a 3D stage in GAME.jobs3d.
 
-   Built for school laptops, like Clinic Rush: no shadows, no image files, a few draw calls,
-   and the picture gets a little less sharp by itself if the device is slow. */
+   Built for school laptops, like Clinic Rush: no image files, a few draw calls, and the picture gets a
+   little less sharp by itself if the device is slow. Every Valley Grower scene turns
+   on one real shadow through the clay kit (clay-kit.js and clay-farm.js). The other games do not load
+   the kit, and use dark circles in place of shadows. */
 (function () {
   const { h } = KIT;
   const T = window.THREE;
@@ -115,6 +117,11 @@
     return true;
   };
 
+  /* A richer look can stand in for the plain one while a scene is on screen (Valley Grower's clay-farm.js does this).
+     It sets V.fine, which hands back a rounder shape and its size, and st.skin, which makes the material for a painted
+     picture. Both are empty for every other game. */
+  V.fine = null;
+
   /* A Builder collects clay shapes and models, then joins them into one mesh (one draw call).
      p(shape, color, sx, sy, sz, x, y, z, ry, rx, rz) adds a shape.
      m(name, height, x, y, z, ry, wide) adds a model scaled to that height (wide stretches x and z).
@@ -126,7 +133,7 @@
     const mat = (sx, sy, sz, x, y, z, ry, rx, rz) => new T.Matrix4().compose(new T.Vector3(x, y, z), q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0, "YXZ")).clone(), new T.Vector3(sx, sy, sz));
     const B = {
       count: () => parts.length,
-      p(shape, color, sx, sy, sz, x, y, z, ry, rx, rz) { parts.push({ g: GEO[shape], color, m: mat(sx, sy, sz, x, y, z, ry, rx, rz) }); return B; },
+      p(shape, color, sx, sy, sz, x, y, z, ry, rx, rz) { const f = V.fine && V.fine(shape, sx, sy, sz); if (f) { parts.push({ g: f[0], color, m: mat(f[1], f[2], f[3], x, y, z, ry, rx, rz) }); return B; } parts.push({ g: GEO[shape], color, m: mat(sx, sy, sz, x, y, z, ry, rx, rz) }); return B; },
       /* A shape made for one thing (the ship's hull), placed the same way. geo needs position, normal, and index.
          With no color, the shape's own colors are used. */
       g(geo, color, sx, sy, sz, x, y, z, ry, rx, rz) { parts.push({ g: geo, color, own: !color, m: mat(sx, sy, sz, x, y, z, ry, rx, rz) }); return B; },
@@ -218,6 +225,7 @@
 
     /* Leaves and branches sway in a gentle wind. The higher off the ground, the more they move. */
     function swayMat(amp, extra) {
+      if (st && st.skin) return V.clay.mat(st, { sway: amp, key: "sway", rim: "0.6", wrap: "0.3" });
       const m = new T.MeshLambertMaterial(Object.assign({ vertexColors: true }, extra || {}));
       const uAmp = { value: calm ? 0 : amp };
       m.onBeforeCompile = (sd) => {
@@ -232,12 +240,13 @@
       amps.push(uAmp);
       return m;
     }
+    let st = null;
     const mats = { hard: new T.MeshLambertMaterial({ vertexColors: true }), soft: swayMat(0.028), crop: swayMat(0.07) };
 
     const keep = (x) => { trash.push(x); return x; };
     const v3 = new T.Vector3(), ray = new T.Ray();
-    const st = {
-      T, scene, mats, sh, calm, keep, swayMat,
+    st = {
+      T, scene, mats, sh, calm, keep, swayMat, renderer, sun, camera, wind,
       get root() { return content; },
       get time() { return clock; },
       /* Point the camera. Scenes call this first, then use ground() and project(). */
@@ -270,7 +279,7 @@
         draw(g, c.width, c.height, ppu);
         const tex = keep(new T.CanvasTexture(c));
         if ("colorSpace" in tex) tex.colorSpace = T.SRGBColorSpace || tex.colorSpace;
-        const m = new T.Mesh(keep(new T.PlaneGeometry(x1 - x0, z1 - z0)), keep(new T.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false })));
+        const m = new T.Mesh(keep(new T.PlaneGeometry(x1 - x0, z1 - z0)), st.skin ? st.skin(tex) : keep(new T.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false })));
         m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y || 0.01, (z0 + z1) / 2);
         m.renderOrder = -1;
         content.add(m);
@@ -293,7 +302,7 @@
       },
       /* Soft round shadows under things, all drawn together */
       shadows(list) {
-        if (!list.length) return;
+        if (!list.length || st.skin) return;   // a scene with a real shadow needs no dark circles
         const im = new T.InstancedMesh(GEO.disc, keep(new T.MeshBasicMaterial({ color: 0x4a3214, transparent: true, opacity: 0.2, depthWrite: false })), list.length);
         const m = new T.Matrix4(), q = new T.Quaternion();
         list.forEach(([x, z, r, r2], i) => im.setMatrixAt(i, m.compose(new T.Vector3(x, 0.03, z), q, new T.Vector3(r * 2, 1, (r2 || r) * 2))));
@@ -312,6 +321,7 @@
       },
       /* Sky above the horizon and a soft haze over far-off things, so the ground has no hard edge */
       air(sky, near, far) {
+        if (st.skin) { scene.fog.near = near; scene.fog.far = far; return; }   // the look sets its own sky
         scene.background.set(sky);
         scene.fog = new T.Fog(sky, near, far);
       },
@@ -341,7 +351,7 @@
         const im = new T.InstancedMesh(keep(o.piece(V.Builder()).geo()), mats[o.kind || "hard"] || o.kind, list.length);
         const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), at = new T.Vector3(), sc = new T.Vector3();
         list.forEach(([x, z, k, turn], i) => im.setMatrixAt(i, m.compose(at.set(x, o.y || 0, z), q.setFromAxisAngle(up, o.still ? 0 : turn), sc.set(k, k, k))));
-        im.frustumCulled = false;
+        im.frustumCulled = false; im.userData.noCast = !!o.noCast;
         content.add(im);
         if (shade.length && !o.y) st.shadows(shade);
         return list.length;
@@ -363,8 +373,10 @@
          o: { w, h, pos, look, fov, bg } */
       picture(obj, o) {
         const sc = new T.Scene(), cam = new T.PerspectiveCamera(o.fov || 24, o.w / o.h, 0.1, 60), l = new T.DirectionalLight(0xffe6c4, 0.42);
+        const fill = new T.HemisphereLight(0xfff1dc, 0xb98f6a, 0.64);
         sc.background = new T.Color(o.bg || "#E8F5E9");
-        sc.add(new T.HemisphereLight(0xfff1dc, 0xb98f6a, 0.64));
+        if (st.skin) { const hemi = scene.children.find((c) => c.isHemisphereLight); fill.copy(hemi); l.color.copy(sun.color); l.intensity = sun.intensity; }
+        sc.add(fill);
         l.position.set(-7, 12, 6); sc.add(l); sc.add(obj);
         cam.position.set(o.pos[0], o.pos[1], o.pos[2]); cam.lookAt(o.look[0], o.look[1], o.look[2]);
         renderer.setSize(o.w, o.h, false);
@@ -383,10 +395,13 @@
       watch(el, fn) { const mo = new MutationObserver(() => fn(el)); mo.observe(el, { attributes: true, attributeFilter: ["class"] }); watchers.push(mo); },
       reset() {
         scene.remove(content);
-        trash.forEach((x) => x.dispose && x.dispose());
+        /* After a clay scene, wait a moment before clearing up, so the next round can use the same shaders again and starts sooner */
+        const old = trash, clear = () => old.forEach((x) => x.dispose && x.dispose());
+        if (st.skin && !dead) setTimeout(clear, 1500); else clear();
         content.traverse((o) => { if (o.isInstancedMesh && o.dispose) o.dispose(); });
         watchers.forEach((w) => w.disconnect());
         trash = []; ticks = []; watchers = [];
+        if (st.undo) { st.undo(); st.undo = null; }
         scene.fog = null; st.taken = null;
         content = new T.Group();
         scene.add(content);
@@ -414,7 +429,8 @@
       camera.position.copy(ref.position); camera.quaternion.copy(ref.quaternion);
       camera.updateProjectionMatrix();
     }
-    const ro = new ResizeObserver(fit);
+    /* A new size empties the canvas, so draw again right away or it would blink */
+    const ro = new ResizeObserver(() => { const w = width, hh = height; fit(); if (last && (w !== width || hh !== height)) renderer.render(scene, camera); });
     ro.observe(sh.stage);
 
     function frame(now) {
@@ -429,7 +445,7 @@
       /* Slow device? Draw fewer dots. */
       frames++;
       if (dt > 0.04) slow++;
-      if (frames >= 90) { if (slow > 50 && ratio > 0.75) { ratio = Math.max(0.75, ratio - 0.25); renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); } frames = slow = 0; }
+      if (frames >= 90) { if (slow > 50 && ratio > 0.75) { ratio = Math.max(0.75, ratio - 0.25); renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); renderer.render(scene, camera); } frames = slow = 0; }
     }
 
     sh.stage.classList.add("vg3d");

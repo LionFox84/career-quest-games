@@ -117,8 +117,8 @@
         if (!revealed) sh.svg.append(art.hidden(f, 1));
         sh.svg.append(
           revealed ? lbl(f, len / 2, 0, 0, -40, L + " " + t("u_ft"), { fill: "#C8F7C5" }) : lbl(f, len / 2, 0, 0, -40, "? " + t("u_ft"), { fill: "#FFF3C4" }),
-          lbl(f, 0, w / 2, -58, 0, w + " " + t("u_ft")),
-          sign(t("tiles_needed", { a: A })));
+          lbl(f, 0, w / 2, -58, 0, w + " " + t("u_ft")));
+        sh.sign(t("tiles_needed", { a: A }), tileIcon());
         return { f, tiles };
       }
     }
@@ -132,13 +132,9 @@
       }
     }
 
-    function sign(text) {
-      const g = s("g", { class: "top-sign", transform: "translate(400 50)" });
-      g.append(
-        s("rect", { x: -140, y: -24, width: 280, height: 48, rx: 12, fill: "#E3F2FD", stroke: "#1E5AA8", "stroke-width": 3 }),
-        s("rect", { x: -124, y: -12, width: 24, height: 24, rx: 4, fill: "#4FA3E0" }),
-        s("text", { x: 14, y: 8, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: "#1F2A44" }, text));
-      return g;
+    /* A tile, for the sign that says how many tiles are needed */
+    function tileIcon() {
+      return s("svg", { viewBox: "0 0 32 32", "aria-hidden": "true" }, s("rect", { x: 3, y: 3, width: 26, height: 26, rx: 5, fill: "#4FA3E0", stroke: "#1E5AA8", "stroke-width": 3 }));
     }
   };
 })();

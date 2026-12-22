@@ -16,33 +16,43 @@
   /* Light text straight on the dark stage */
   A.stageText = (x, y, text, o) => s("text", Object.assign({ x, y, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: "#E8EEFF" }, o || {}), text);
 
-  /* ---------- Signal lights ---------- */
-  /* One light with its value under it. Returns { g, set(on) } */
-  A.bulb = function (cx, cy, r, value) {
-    const glow = s("circle", { cx, cy, r: r * 1.35, fill: "#FFE066", opacity: 0, class: "bulb-glow" });
-    const glass = s("circle", { cx, cy, r, fill: "#3A4668", stroke: "#8E9BC4", "stroke-width": 4, class: "bulb-glass" });
-    const shine = s("ellipse", { cx: cx - r * 0.3, cy: cy - r * 0.35, rx: r * 0.28, ry: r * 0.18, fill: "rgba(255,255,255,.35)" });
-    const base = s("rect", { x: cx - r * 0.42, y: cy + r * 0.9, width: r * 0.84, height: r * 0.42, rx: 4, fill: "#8E9BC4" });
-    const tag = s("g", {},
-      s("rect", { x: cx - r * 0.72, y: cy + r * 1.5, width: r * 1.44, height: r * 0.86, rx: 10, fill: "#fff", stroke: INK, "stroke-width": 2.5 }),
-      s("text", { x: cx, y: cy + r * 2.13, "text-anchor": "middle", "font-size": r * 0.6, "font-weight": 900, fill: INK }, value));
-    const g = s("g", { class: "bulb" }, glow, base, glass, shine, tag);
-    return { g, set(on) { g.classList.toggle("on", !!on); glass.setAttribute("fill", on ? "#FFD23F" : "#3A4668"); glass.setAttribute("stroke", on ? "#FFF3B0" : "#8E9BC4"); glow.setAttribute("opacity", on ? 0.28 : 0); } };
+  /* ---------- Pixel pictures ----------
+     rows of letters become one shape per color. pal names each letter's color. The middle is at 0, 0, and size is the width. */
+  KIT.ssSprite = function (rows, pal, size) {
+    const n = rows[0].length, u = size / n, x0 = -size / 2, y0 = -rows.length * u / 2, d = {};
+    rows.forEach((row, r) => { for (let c = 0; c < n;) { const k = row[c]; let e = c + 1; while (e < n && row[e] === k) e++; if (pal[k]) d[k] = (d[k] || "") + `M${(x0 + c * u).toFixed(2)} ${(y0 + r * u).toFixed(2)}h${((e - c) * u + 0.3).toFixed(2)}v${(u + 0.3).toFixed(2)}h${(-(e - c) * u - 0.3).toFixed(2)}Z`; c = e; } });
+    return s("g", { "shape-rendering": "crispEdges" }, Object.keys(d).map((k) => s("path", { d: d[k], fill: pal[k] })));
   };
-  /* A row of lights, biggest value on the left: 8 4 2 1 */
+
+  /* ---------- Signal lights ---------- */
+  const BULB = ["....kkkkkk....", "..kkggggggkk..", ".kggggggggggk.", ".kgwwgggggggk.", "kgwwggggggggdk", "kgwgggggggggdk", "kggggfggfgggdk", "kgggfgffgfggdk", "kgggfgggggfgdk", ".kggfggggfgdk.", ".kgggfggfgddk.", "..kgggffgddk..", "...kkgffgkk...", "....kssssk....", "....kbbbbk....", "....kssssk....", ".....kbbk....."];
+  /* One light with its value under it. Returns { g, set(on) }. A light that is on is bright and has rays, so color is not the only sign. */
+  A.bulb = function (cx, cy, r, value) {
+    const at = (el) => { el.setAttribute("transform", `translate(${cx} ${cy + r * 0.2})`); return el; }, size = r * 2;
+    const off = at(KIT.ssSprite(BULB, { k: "#141A38", g: "#4B578A", w: "#8C98C6", d: "#3A4470", f: "#6C78A8", s: "#A3ACC9", b: "#7C86A6" }, size));
+    const lit = at(KIT.ssSprite(BULB, { k: "#7A4A08", g: "#FFD84A", w: "#FFFFFF", d: "#F6AE2D", f: "#FFFBE0", s: "#C9D0E6", b: "#98A2C2" }, size));
+    const glow = s("circle", { cx, cy, r: r * 1.24, fill: "#FFB84A", opacity: 0, class: "bulb-glow" }), rays = s("g", { fill: "#FFE58A", "shape-rendering": "crispEdges" }), q = r / 7;
+    for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.42, x = cx + Math.sin(a) * r * 1.17, y = cy - r * 0.06 - Math.cos(a) * r * 1.22; [0, 1].forEach((k) => rays.append(s("rect", { x: x + Math.sin(a) * q * k - q / 2, y: y - Math.cos(a) * q * k - q / 2, width: q * 1.15, height: q * 1.15 }))); }
+    const fs = Math.min(r * 0.86, r * 2.3 / String(value).length), tw = r * 1.5, ty = cy + r * 1.62;
+    const tag = s("g", {}, s("rect", { x: cx - tw / 2, y: ty, width: tw, height: r * 1.0, rx: 4, fill: "#FFFDF4", stroke: INK, "stroke-width": 3 }),
+      s("text", { x: cx, y: ty + r * 0.5 + fs * 0.35, "text-anchor": "middle", "font-size": fs, "font-weight": 900, fill: INK }, value));
+    const g = s("g", { class: "bulb" }, glow, off, lit, rays, tag);
+    const api = { g, set(on) { g.classList.toggle("on", !!on); off.style.display = on ? "none" : ""; lit.style.display = rays.style.display = on ? "" : "none"; glow.setAttribute("opacity", on ? 0.34 : 0); } };
+    api.set(false);
+    return api;
+  };
+  /* A row of lights, biggest value on the left: 8 4 2 1. Each light has its own dark bay. box is the space it takes. */
   A.lightRow = function (bits, o) {
     o = o || {};
-    const r = bits >= 6 ? 38 : bits >= 5 ? 44 : 52, gap = bits >= 6 ? 118 : bits >= 5 ? 140 : 160, cy = o.cy || 250;
-    const g = s("g", {});
-    const x0 = 400 - ((bits - 1) * gap) / 2;
-    g.append(s("rect", { x: x0 - r - 34, y: cy - r - 40, width: (bits - 1) * gap + 2 * r + 68, height: r * 3.4 + 62, rx: 28, fill: "#26325A", stroke: "#5C6BC0", "stroke-width": 4 }));
-    const bulbs = [];
+    const r = [0, 0, 0, 68, 60, 53, 46][bits] || 46, gap = r * 2 + r * 0.92, cy = o.cy || 250;
+    const g = s("g", {}), x0 = 400 - ((bits - 1) * gap) / 2, bw = gap - 14, y = cy - r * 1.62, bh = r * 4.5, bulbs = [];
     for (let i = 0; i < bits; i++) {
       const b = A.bulb(x0 + i * gap, cy, r, 1 << (bits - 1 - i));
       b.value = 1 << (bits - 1 - i);
+      b.g.prepend(s("rect", { x: x0 + i * gap - bw / 2, y, width: bw, height: bh, rx: 6, fill: "#262F5E", stroke: "#141A38", "stroke-width": 5, class: "bulb-bay" }));
       bulbs.push(b); g.append(b.g);
     }
-    return { g, bulbs, set(n) { bulbs.forEach((b) => b.set(n & b.value)); } };
+    return { g, bulbs, box: { x: x0 - gap / 2, y, w: bits * gap, h: bh }, set(n) { bulbs.forEach((b) => b.set(n & b.value)); } };
   };
 
   /* ---------- Pixel grid (used for pictures and sprites) ----------
@@ -51,13 +61,16 @@
     o = o || {};
     const f = A.fit(W, H, box);
     const g = s("g", { class: "pix" });
-    g.append(s("rect", { x: f.X(0) - 8, y: f.Y(0) - 8, width: W * f.u + 16, height: H * f.u + 16, rx: 12, fill: "#0F1730", stroke: "#5C6BC0", "stroke-width": 4 }));
-    const on = [], els = [];
+    g.append(s("rect", { x: f.X(0) - 7, y: f.Y(0) - 7, width: W * f.u + 14, height: H * f.u + 14, rx: 4, fill: "#0F1430", stroke: "#8794DA", "stroke-width": 4 }));
+    const on = [], els = [], shine = [];
     for (let r = 0; r < H; r++) {
-      on.push([]); els.push([]);
+      on.push([]); els.push([]); shine.push([]);
       for (let c = 0; c < W; c++) {
-        const el = s("rect", { x: f.X(c) + 2, y: f.Y(r) + 2, width: f.u - 4, height: f.u - 4, rx: Math.max(3, f.u * 0.12), class: "px" });
-        on[r].push(false); els[r].push(el); g.append(el);
+        const x = f.X(c) + 1.5, y = f.Y(r) + 1.5, w = f.u - 3, b = Math.max(3, f.u * 0.1);
+        const el = s("rect", { x, y, width: w, height: w, class: "px" });
+        /* a lit pixel has a bright top edge and a dark bottom one */
+        const hi = s("g", { class: "px-edge" }, s("path", { d: `M${x} ${y}h${w}l${-b} ${b}H${x + b}V${y + w - b}L${x} ${y + w}Z`, fill: "#fff", opacity: 0.34 }), s("path", { d: `M${x + w} ${y}v${w}H${x}l${b} ${-b}H${x + w - b}V${y + b}Z`, fill: "#141030", opacity: 0.2 }));
+        on[r].push(false); els[r].push(el); shine[r].push(hi); g.append(el, hi);
       }
     }
     const color = o.color || "#43C59E";
@@ -65,7 +78,7 @@
       g, f, W, H,
       get: (r, c) => on[r][c],
       cell: (r, c) => els[r][c],
-      set(r, c, v) { on[r][c] = !!v; els[r][c].classList.toggle("on", !!v); els[r][c].style.fill = v ? color : ""; },
+      set(r, c, v) { on[r][c] = !!v; els[r][c].classList.toggle("on", !!v); els[r][c].style.fill = v ? color : ""; shine[r][c].classList.toggle("on", !!v); },
       each(fn) { for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) fn(r, c, els[r][c]); },
       load(rows) { api.each((r, c) => api.set(r, c, rows[r][c] === "1" || rows[r][c] === 1 || rows[r][c] === true)); }
     };
@@ -82,19 +95,21 @@
       s("circle", { cx: -10, cy: -1, r: 5, fill: "#7CF3D0" }), s("circle", { cx: 10, cy: -1, r: 5, fill: "#7CF3D0" }),
       s("path", { d: "M0 -22 V-36", stroke: INK, "stroke-width": 4 }), s("circle", { cx: 0, cy: -39, r: 6, fill: "#FFD23F", stroke: INK, "stroke-width": 3 })));
   };
+  /* The same robot in pixels, for Robot Run's floor */
+  const PIXBOT = ["......yy......", "......yy......", "......kk......", "..kkkkkkkkkk..", ".kllllllllllk.", "klccccccccccck", "kcnnnnnnnnnnck", "kcnmmnnnnmmnck", "kcnmmnnnnmmnck", "kcnnnnnnnnnnck", "kcccccccccccck", "kccccyyyycccck", "kddddddddddddk", ".kkkkkkkkkkkk.", "..kttk..kttk..", "..kttk..kttk..", "..kkkk..kkkk.."];
+  KIT.ssPixBot = (u) => s("g", { class: "bot" }, KIT.ssSprite(PIXBOT, { k: "#141A38", c: "#4FD6AC", l: "#A9F2DA", d: "#2FA583", y: "#FFD23F", n: "#141A38", m: "#A8FFE9", t: "#8A96B8" }, u * 0.84));
   A.chip = function (u) {
-    const k = u / 100;
-    return s("g", { class: "goal-chip" }, s("g", { transform: `scale(${k})` },
-      s("path", { d: "M-34 -6 H-24 M-34 10 H-24 M24 -6 H34 M24 10 H34 M-8 -34 V-24 M8 -34 V-24 M-8 24 V34 M8 24 V34", stroke: "#FFD23F", "stroke-width": 5, "stroke-linecap": "round" }),
-      s("rect", { x: -24, y: -24, width: 48, height: 48, rx: 9, fill: "#FFD23F", stroke: "#B7791F", "stroke-width": 4 }),
-      s("path", { d: "M0 -14 L4 -4 L15 -4 L6 3 L9 14 L0 7 L-9 14 L-6 3 L-15 -4 L-4 -4 Z", fill: "#fff" })));
+    const rows = ["...y..y..y...", "...y..y..y...", "..kkkkkkkkk..", "yykGGGwGGgkyy", "..kGggwgggk..", "..kwwwwwwwk..", "yykGwwwwwdkyy", "..kGgwwwgdk..", "..kGwwgwwdk..", "yykgwdddwdkyy", "..kkkkkkkkk..", "...y..y..y...", "...y..y..y..."];
+    return s("g", { class: "goal-chip" }, KIT.ssSprite(rows, { k: "#7A4A08", y: "#FFE58A", G: "#FFE27A", g: "#FFC42E", d: "#E89A1C", w: "#FFFFFF" }, u * 0.86));
   };
 
   /* A little pixel creature for film strips and the title */
   const CRITTER = ["0100010", "0011100", "0111110", "1101011", "1111111", "0100010", "1000001"];
-  A.critter = function (x, y, size, color) {
+  /* step: the other pose, with its feet and feelers the other way, for every second frame of a film strip */
+  const CRITTER2 = ["1000001", "0111110", "0111110", "1101011", "1111111", "0010100", "0110110"];
+  A.critter = function (x, y, size, color, step) {
     const u = size / 7, g = s("g", { transform: `translate(${x - size / 2} ${y - size / 2})` });
-    CRITTER.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "1") g.append(s("rect", { x: c * u, y: r * u, width: u + 0.4, height: u + 0.4, fill: color || "#43C59E" })); }));
+    (step ? CRITTER2 : CRITTER).forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "1") g.append(s("rect", { x: c * u, y: r * u, width: u + 0.4, height: u + 0.4, fill: color || "#43C59E" })); }));
     return g;
   };
 

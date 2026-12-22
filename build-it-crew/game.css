@@ -68,3 +68,19 @@
 /* The celebration moves the camera, so the labels laid over the old view fade out (js/cheer-bic.js) */
 .stage.vg3d .stage-svg { transition: opacity .5s; }
 .stage.vg3d.bic-cheer .stage-svg { opacity: 0; pointer-events: none; }
+
+/* On a small laptop window (about 1024 by 600) the two size steppers sit side by side, so Build it! is always in view */
+@media (max-width: 1180px) and (max-height: 680px) {
+  .warm .design { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .warm .design .stepper { grid-template-columns: 44px 1fr 44px; gap: 0; padding: 1px 4px 4px; border-width: 2px; }
+  .warm .design .step-label { grid-column: 1 / -1; text-align: center; font-size: 16px; line-height: 20px; }
+  .warm .design .step-btn { height: 44px; font-size: 26px; }
+  .warm .design .step-val { font-size: 20px; }
+  .warm .design > .btn { grid-column: 1 / -1; margin: 0; min-height: 46px; padding-block: 6px; }
+  /* In the brace round the total and the budget come first, on one line, so both are in view without scrolling */
+  .warm .brace-work { gap: 6px; }
+  .warm .brace-work .btn { font-size: 17px; padding: 8px 6px; white-space: nowrap; min-height: 46px; }
+  .warm .receipt { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; font-size: 16px; padding: 3px 10px; }
+  .warm .r-row { grid-column: 1 / -1; padding: 0; line-height: 21px; }
+  .warm .r-row.total, .warm .r-row.budget { grid-column: auto; order: -1; border: 0; margin: 0; padding: 0; font-size: 17px; font-weight: 800; }
+}

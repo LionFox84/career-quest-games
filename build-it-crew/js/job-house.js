@@ -91,7 +91,7 @@
       tagsG.replaceChildren();
       overlayG.replaceChildren();
       const hx = Math.floor((LOT_W - L) / 2), hy = Math.floor((LOT_H - W) / 2);
-      const mid = { top: [hx + L / 2, hy, 0, -66], bottom: [hx + L / 2, hy + W, 0, 38], left: [hx, hy + W / 2, -62, 34], right: [hx + L, hy + W / 2, 62, 0] };
+      const mid = { top: [hx + L / 2, hy, 0, -69], bottom: [hx + L / 2, hy + W, 0, 40], left: [hx, hy + W / 2, -1, 36], right: [hx + L, hy + W / 2, 1, 0] };
       walls().forEach((w) => {
         const have = haveOn(w), more = shortBy(w);
         let text, o;
@@ -99,9 +99,10 @@
         else if (tested) { text = t("tag_ok"); o = { cls: "wall-tag strong", fill: "#DDF5E5", stroke: "#2E9E5B", color: "#145C34" }; }
         else if (!have) { text = t("tag_none"); o = { cls: "wall-tag none", fill: "#FFF3C4", stroke: "#F28C28", color: "#6B4B00" }; }
         else { text = t(have === 1 ? "tag_n1" : "tag_n", { n: have }); o = { cls: "wall-tag" }; }
-        o.size = 15;
-        const m = mid[w.id], [x, y] = f.P(m[0], m[1], true);
-        const tag = art.label(x + m[2], y + m[3], text, o);
+        o.size = 18;
+        /* A tag at the side stands clear of its wall by half its own width (see the width in art.label), and stays on the picture */
+        const m = mid[w.id], [x, y] = f.P(m[0], m[1], true), half = text.length * o.size * 0.28 + 11;
+        const tag = art.label(Math.max(half + 6, Math.min(794 - half, x + m[2] * (half + 12))), y + m[3], text, o);
         tag.setAttribute("aria-hidden", "true");
         tagsG.append(tag);
         if (tested && more) drawCrack(w, fresh);   // the red line shows right after a test, the crack stays until the wall has enough braces

@@ -22,13 +22,13 @@
 (function () {
   const V = KIT.vg3d, T = window.THREE;
   if (!V || !V.bic || !T) return;
-  const C = V.bic.C;
+  const C = V.bic.C, K = V.clay;
   const smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
   /* A few copies of one small clay piece that each move by themselves. One draw call.
      set(i, x, y, z, ry, rx, size, rz) places a copy, and size 0 hides it. Tinted copies get a material of their own. */
   function flock(st, piece, n, tints) {
-    const im = new T.InstancedMesh(st.keep(piece(V.Builder()).geo()), tints ? st.keep(new T.MeshLambertMaterial({ vertexColors: true })) : st.mats.hard, n);
+    const im = new T.InstancedMesh(st.keep(piece(V.Builder()).geo()), tints ? st.skin ? K.mat(st, { key: "flock" }) : st.keep(new T.MeshLambertMaterial({ vertexColors: true })) : st.mats.hard, n);
     const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
     im.frustumCulled = false;
     if (tints) for (let i = 0; i < n; i++) im.setColorAt(i, c.set(tints[i % tints.length]));
@@ -43,13 +43,16 @@
     /* A rabbit, about a third of a unit tall at the back. The copies in the scene are tinted, so the white parts take each rabbit's color. */
     rabbit(b, c) {
       c = c || "#FFFFFF";
-      b.p("puff", c, 0.3, 0.28, 0.42, 0, 0.17, -0.04).p("bit", c, 0.26, 0.25, 0.26, 0, 0.19, -0.19).p("bit", c, 0.21, 0.2, 0.23, 0, 0.32, 0.17);
+      const ball = K.sphere(16, 10), small = K.sphere(9, 6);
+      /* one smooth body, round at the back, then the head and cheeks */
+      b.g(K.blob([[0, 0, -0.05, 0.165], [0, -0.01, -0.15, 0.15], [0, 0.03, 0.09, 0.12]], "#FFFFFF", "#FFFFFF", 18, 12, -0.15), c, 1, 1, 1, 0, 0.17, 0, 0, 0, 0);
+      b.g(ball, c, 0.235, 0.215, 0.25, 0, 0.335, 0.17, 0, 0, 0);
       [1, -1].forEach((sd) => {
-        b.p("bit", c, 0.075, 0.27, 0.1, sd * 0.06, 0.51, 0.11, 0, -0.28, sd * -0.12).p("dot", "#F2B6C0", 0.04, 0.18, 0.04, sd * 0.06, 0.51, 0.145, 0, -0.28, sd * -0.12);
-        b.p("dot", "#2A2320", 0.04, 0.05, 0.04, sd * 0.088, 0.35, 0.235).p("dot", c, 0.09, 0.07, 0.15, sd * 0.09, 0.035, 0.11).p("dot", c, 0.1, 0.08, 0.2, sd * 0.12, 0.04, -0.16);
+        b.g(small, c, 0.085, 0.31, 0.06, sd * 0.062, 0.535, 0.1, 0, -0.3, sd * -0.14).g(small, "#F2B6C0", 0.045, 0.22, 0.03, sd * 0.062, 0.53, 0.13, 0, -0.3, sd * -0.14);
+        b.g(small, "#2A2320", 0.045, 0.055, 0.04, sd * 0.094, 0.362, 0.235, 0, 0, 0).g(small, c, 0.09, 0.075, 0.16, sd * 0.085, 0.037, 0.12, 0, 0, 0).g(small, c, 0.12, 0.13, 0.22, sd * 0.115, 0.075, -0.12, 0, 0, 0);
+        b.g(small, "#FFFFFF", 0.09, 0.08, 0.08, sd * 0.035, 0.295, 0.27, 0, 0, 0);
       });
-      b.p("dot", "#FFFFFF", 0.14, 0.14, 0.14, 0, 0.21, -0.33).p("dot", "#E58FA0", 0.05, 0.04, 0.04, 0, 0.3, 0.285).p("dot", "#FFFFFF", 0.13, 0.1, 0.08, 0, 0.26, 0.25);
-      return b;
+      return b.g(small, "#FFFFFF", 0.15, 0.15, 0.14, 0, 0.21, -0.29, 0, 0, 0).g(small, "#E58FA0", 0.05, 0.035, 0.035, 0, 0.33, 0.3, 0, 0, 0);
     },
     /* A small songbird */
     bird(b, c) {
@@ -88,7 +91,7 @@
     k.traverse((q) => { q.frustumCulled = false; if (q.geometry) st.keep(q.geometry); if (q.material && q.material !== st.mats.hard) st.keep(q.material); });
     k.rotation.x = -LEAN;
     body.add(k);
-    const shade = new T.Mesh(st.keep(new T.CircleGeometry(0.68 * SIZE, 14)), st.keep(new T.MeshBasicMaterial({ color: 0x4a3214, transparent: true, opacity: 0.2, depthWrite: false })));
+    const shade = new T.Mesh(st.keep(new T.CircleGeometry(0.68 * SIZE, 14)), st.keep(new T.MeshBasicMaterial({ color: 0x4a3214, transparent: true, opacity: st.skin ? 0.13 : 0.2, depthWrite: false })));
     shade.rotation.x = -Math.PI / 2; shade.position.y = 0.03; body.add(shade);
     body.position.set(x, 0, z); body.rotation.y = turn || 0; st.add(body);
     k.play("idle", 0);
@@ -224,6 +227,7 @@
     if (!S.light) return;
     /* Dust drifting in the sunlight that comes through the window frame on the left */
     const N = 12, fl = flock(st, (b) => b.p("dot", "#FFF8DE", 1, 1, 1, 0, 0, 0), N), r = V.rnd(31);
+    fl.im.userData.plain = true;
     const motes = Array.from({ length: N }, () => ({ u: r(), v: r() - 0.5, sp: 0.012 + r() * 0.014, ph: r() * 6.3 }));
     const draw = (now) => {
       motes.forEach((q, i) => {
@@ -262,10 +266,11 @@
     /* The cones, as their own batch so they can wobble */
     const cones = Object.keys(S).filter((k) => /^cone\d/.test(k)).map((k) => S[k]);
     const cf = cones.length ? flock(st, Y.cone, cones.length) : null;
-    if (cf) { cones.forEach(([x, z], i) => cf.set(i, x, 0, z, 0, 0, 1)); cf.done(); st.shadows(cones.map(([x, z]) => [x, z + 0.06, 0.27])); }
+    if (cf) { cones.forEach(([x, z], i) => cf.set(i, x, 0, z, 0, 0, 1)); cf.done(); if (!st.skin) st.shadows(cones.map(([x, z]) => [x, z + 0.06, 0.27])); }
 
     /* Sparks at the end of the steel beams, in short bursts, while the Welder stands beside them */
     const N = 7, sparks = welder && S.beams && !st.calm ? flock(st, (b) => b.p("dot", "#FFFFFF", 1, 1, 1, 0, 0, 0), N + 1, ["#FFE27A", "#FFC83D", "#FFF3C4"]) : null;
+    if (sparks) sparks.im.userData.plain = true;
     const end = S.beams ? at(S.beams, -0.98, 0.1) : null;
 
     /* Two birds sit on the boards and on the pickup's rack. They fly off in the shake test and come back afterwards. */
@@ -276,6 +281,7 @@
     const away = perches.map(() => 0);   // 0 on the perch, 1 gone
     /* Dust that puffs up around the foot of the house while it shakes */
     const DN = 10, dust = st.calm ? null : flock(st, (b) => b.p("puff", "#EFE6D2", 1, 0.8, 1, 0, 0, 0), DN);
+    if (dust) dust.im.userData.noCast = true;
     let quakeAt = -99, calmAt = -99, was = false;
 
     const draw = (dt, now) => {

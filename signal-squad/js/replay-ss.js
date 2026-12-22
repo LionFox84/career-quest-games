@@ -1,7 +1,7 @@
 /* Signal Squad jobs for Daily Job and Endless Shift. Same skills as the three main jobs,
    with new numbers every time. R is a seeded random source; level is 0 (easy) to 2 (hard). */
 (function () {
-  const { s, t, art } = KIT;
+  const { t, art } = KIT;
   const LV = [0, 1, 3];                       // replay level 0-2 mapped onto the jobs' four levels
   const lvOf = (L) => LV[Math.max(0, Math.min(2, L))];
 
@@ -13,7 +13,7 @@
       const vals = KIT.ssCode.onValues(n, bits), v = { list: vals.join(", "), sum: vals.join(" + "), n };
       return { std: ["PS4_3"], secs: 40, answer: n,
         prompt: t("cd1_prompt"), hints: [t("cd1_h1"), t("cd1_h2", v)], reveal: t("cd1_reveal", v), good: t("cd1_good", v), example: KIT.ssCode.example,
-        draw(svg) { const row = art.lightRow(bits); row.set(n); svg.append(art.techBg(), art.stageText(400, 70, t("cd_incoming"), { "font-size": 28 }), row.g); } };
+        draw(svg) { const row = art.lightRow(bits); row.set(n); KIT.ssCode.board(svg, row, t("cd_incoming")); } };
     } },
 
     /* Next number in an animation pattern */
@@ -33,7 +33,7 @@
       return { std: ["4GA3"], secs: 40, unit: t("u_lines"), answer: n,
         prompt: t("sp2_prompt"), hints: [t("sp2_h1"), t("sp2_h2")], reveal: t(n ? "sp2_reveal" : "sp2_reveal0", { n }), good: t(n ? "sp2_good" : "sp2_good0", { n }),
         example: KIT.ssSym.example,
-        draw(svg) { svg.append(art.techBg()); grid = KIT.ssSym.drawShape(svg, rows); tools = KIT.ssSym.foldTools(svg, grid); },
+        draw(svg) { ({ grid, tools } = KIT.ssSym.screen(svg, rows)); },
         after(svg) { tools.clear(); KIT.ssSym.drawLines(svg, grid, rows); } };
     } },
 
@@ -50,11 +50,9 @@
         prompt: t("rv_mirror_prompt"), hints: [t("rv_mirror_h1"), t("rv_mirror_h2", v)], reveal: t("rv_mirror_reveal", v), good: t("rv_mirror_good", v),
         example: () => { const k2 = KIT.ri(3, 9); return KIT.example(t("ex_mirror_q", { k: k2 }), "rv_mirror_reveal", { k: k2 }, "n", k2 * 2, { unit: t("u_pixels") }); },
         draw(svg) {
-          grid = art.pixelGrid(W, H, { x: 150, y: 80, w: 500, h: 400 });
+          grid = art.pixelGrid(W, H, KIT.ssMirror.at);
           half.forEach((row, r) => row.forEach((on, c) => grid.set(r, c, on)));
-          const f = grid.f;
-          svg.append(art.techBg(), grid.g, s("line", { x1: f.X(W / 2), y1: f.Y(0) - 30, x2: f.X(W / 2), y2: f.Y(H) + 30, class: "sym-line" }),
-            art.stageText(400, 44, t("sp_mirror_line"), { "font-size": 20, fill: "#FFB347" }));
+          KIT.ssMirror.draw(svg, grid);
         },
         after() { half.forEach((row, r) => row.forEach((on, c) => grid.set(r, W - 1 - c, on))); } };
     } },

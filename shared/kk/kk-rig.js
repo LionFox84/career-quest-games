@@ -16,6 +16,31 @@
     }
     return cache[name];
   };
+  /* A rounder copy of a part, for the clay look in pictures and close-ups: every triangle becomes four, and the new points
+     are pushed out to follow the curve. */
+  const rounder = (name) => {
+    const id = "round/" + name; if (cache[id]) return cache[id];
+    const q = part(name), key = (v) => [0, 1, 2].map((a) => Math.round(q.P[v * 3 + a] * 2000)).join(), sum = {}, wn = new Float32Array(q.cnt * 3);
+    for (let v = 0; v < q.cnt; v++) { const s = sum[key(v)] || (sum[key(v)] = [0, 0, 0]); for (let a = 0; a < 3; a++) s[a] += q.N[v * 3 + a]; }
+    for (let v = 0; v < q.cnt; v++) { const s = sum[key(v)], l = Math.hypot(s[0], s[1], s[2]) || 1; for (let a = 0; a < 3; a++) wn[v * 3 + a] = s[a] / l; }
+    const L = { P: Array.from(q.P), N: Array.from(q.N), c: Array.from(q.c), s: Array.from(q.s), sh: Array.from(q.sh), j: Array.from(q.j), w: Array.from(q.w), f: q.f ? Array.from(q.f) : null }, I = [], mids = {};
+    let cnt = q.cnt;
+    const mid = (a, b) => {
+      const k = a < b ? a + "," + b : b + "," + a; if (mids[k] !== undefined) return mids[k];
+      const m = [0, 1, 2].map((i) => (q.P[a * 3 + i] + q.P[b * 3 + i]) / 2), out = [0, 0, 0], n = [0, 0, 0];
+      [a, b].forEach((v) => { let d = 0; for (let i = 0; i < 3; i++) d += (m[i] - q.P[v * 3 + i]) * wn[v * 3 + i]; for (let i = 0; i < 3; i++) out[i] -= d * wn[v * 3 + i] / 2; });
+      for (let i = 0; i < 3; i++) { L.P.push(m[i] + out[i] * 0.8); n[i] = q.N[a * 3 + i] + q.N[b * 3 + i]; }
+      const l = Math.hypot(n[0], n[1], n[2]) || 1; n.forEach((x) => L.N.push(x / l));
+      for (let i = 0; i < 3; i++) L.c.push((q.c[a * 3 + i] + q.c[b * 3 + i]) / 2);
+      L.s.push(q.s[a]); L.sh.push((q.sh[a] + q.sh[b]) / 2); if (L.f) L.f.push(q.f[a] === q.f[b] ? q.f[a] : 0);
+      const by = {}; [a, b].forEach((v) => { for (let i = 0; i < 4; i++) if (q.w[v * 4 + i]) by[q.j[v * 4 + i]] = (by[q.j[v * 4 + i]] || 0) + q.w[v * 4 + i] / 2; });
+      const top = Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 4), tot = top.reduce((x, y) => x + y[1], 0);
+      for (let i = 0; i < 4; i++) { L.j.push(top[i] ? +top[i][0] : 0); L.w.push(top[i] ? top[i][1] * 255 / tot : 0); }
+      return (mids[k] = cnt++);
+    };
+    for (let i = 0; i < q.i.length; i += 3) { const a = q.i[i], b = q.i[i + 1], c = q.i[i + 2], x = mid(a, b), y = mid(b, c), z = mid(c, a); I.push(a, x, z, x, b, y, z, y, c, x, y, z); }
+    return (cache[id] = { d: q.d, cnt, P: new Float32Array(L.P), N: new Float32Array(L.N), c: L.c, s: L.s, sh: L.sh, j: L.j, w: L.w, f: L.f, i: new Uint16Array(I) });
+  };
   const clip = (name) => { const id = "clip/" + name; if (!cache[id]) { const c = KIT.kkData.clips[name]; cache[id] = { n: c.n, fps: c.fps, loop: c.loop, m: unpack(c.m, Float32Array) }; } return cache[id]; };
   KIT.kkClips = () => Object.keys(KIT.kkData.clips);
   KIT.kkClip = clip;
@@ -119,14 +144,21 @@
     }
     (o.parts || []).forEach((name) => {
       if (o.torso && /_Body$/.test(name)) return;
-      const q = part(name), roles = Object.assign({}, rolesFor(name), (o.roles || {})[name] || {});
+      const q = o.round ? rounder(name) : part(name), roles = Object.assign({}, rolesFor(name), (o.roles || {})[name] || {});
       const C = new Float32Array(q.cnt * 3), isArm = /_Arm/.test(name), isBody = /_Body$/.test(name), isKnightArm = /Knight_Arm/.test(name);
       /* Under a hat, the top of the head and hair is drawn in a little so nothing pokes through */
-      let P = q.P;
+      let P = q.P, faceN = null;
       const own = () => { if (P === q.P) P = new Float32Array(q.P); };
       /* A friendlier face. The pack's eyebrows slant down toward the nose, which reads as stern.
          Each brow is turned so its inner end sits higher, lifted a little, and made a bit slimmer. */
-      if (q.f && o.face !== false) {
+      /* The clay face (kk-gear.js) brings its own eyes and eyebrows, so the pack's are folded away inside the head */
+      if (o.clayFace && /_Head$/.test(name)) {
+        own();
+        for (let v = 0; v < q.cnt; v++) { const a = v * 3, x = Math.abs(P[a]), y = P[a + 1]; if ((q.f && q.f[v]) || (!roles[q.d.cells[q.s[v]]] && x > 0.09 && x < 0.31 && y > 1.5 && y < 1.73 && P[a + 2] > 0.3)) { P[a] = Math.sign(P[a]) * 0.15; P[a + 1] = 1.65; P[a + 2] = 0.1; } }
+        /* The pack's heads have a crease where the mouth is. Smooth it over, since the mouth is made separately. A beard or mustache is left alone. */
+        const HN = faceN = new Float32Array(q.N);
+        for (let v = 0; v < q.cnt; v++) { const a = v * 3, x = P[a], y = P[a + 1]; if (!/^(Ranger|Barbarian)/.test(name) && Math.abs(x) < 0.16 && y > 1.37 && y < 1.452 && P[a + 2] > 0.38) { P[a + 2] = 0.445 - x * x * 1.6 - (1.45 - y) * 0.06; const l = Math.hypot(x * 1.9, -0.3, 1); HN[a] = x * 1.9 / l; HN[a + 1] = -0.3 / l; HN[a + 2] = 1 / l; } }
+      } else if (q.f && o.face !== false) {
         own();
         [1, 2].forEach((tag) => {
           let n = 0, cx = 0, cy = 0, sxx = 0, sxy = 0;
@@ -145,7 +177,7 @@
         });
       }
       /* Plain arms. o.arms is "short" (short sleeve, bare forearm) or "long" (sleeve to the wrist with a soft cuff). */
-      let N = q.N;
+      let N = faceN || q.N;
       if (o.arms && isArm) {
         own(); N = new Float32Array(q.N);
         const AY = 1.107, end = o.sleeveEnd || 0.5;
@@ -204,7 +236,7 @@
           if (role === "top" && colors.sleeve) role = "sleeve";
         }
         const tint = role && colors[role];
-        if (tint) { col.set(tint); let s = q.sh[v] / 128; if (isArm && o.arms === "short" && role === "skin") { const ax = Math.abs(q.P[a]); if (ax > (o.sleeveEnd || 0.5) && ax < 0.81) s = 1; } C[a] = Math.min(1, col.r * s); C[a + 1] = Math.min(1, col.g * s); C[a + 2] = Math.min(1, col.b * s); }
+        if (tint) { col.set(tint); let s = q.sh[v] / 128; if (o.clayFace) { if (isArm) s = Math.min(1, s); else if (role === "hair") s = Math.min(1.14, Math.max(0.84, s)); } if (isArm && o.arms === "short" && role === "skin") { const ax = Math.abs(q.P[a]); if (ax > (o.sleeveEnd || 0.5) && ax < 0.81) s = 1; } C[a] = Math.min(1, col.r * s); C[a + 1] = Math.min(1, col.g * s); C[a + 2] = Math.min(1, col.b * s); }
         else { C[a] = q.c[a] / 255; C[a + 1] = q.c[a + 1] / 255; C[a + 2] = q.c[a + 2] / 255; }
       }
       const geo = new T.BufferGeometry();

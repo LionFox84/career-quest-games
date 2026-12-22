@@ -80,15 +80,13 @@
     if (!KIT.gens) return null;
     const d = dailyToday();
     const best = store.s.replay.best || 0;
-    const btn = (mode, status, isNew) => h("button", { type: "button", class: "mode-btn " + mode, onclick: () => { sfx.tap(); KIT.go("mode", mode); } },
+    const btn = (mode, status, isNew) => h("button", { type: "button", class: "jb-tile mode " + mode, onclick: () => { sfx.tap(); KIT.go("mode", mode); } },
       h("span", { class: "mode-ico" }, icons[mode]()),
-      h("span", { class: "mode-txt" }, h("span", { class: "mode-name" }, t(mode + "_title")), h("span", { class: "mode-status" }, status)),
+      h("span", { class: "jb-txt" }, h("b", {}, t(mode + "_title")), h("span", {}, status)),
       isNew ? h("span", { class: "badge" }, t("daily_new")) : null);
-    return h("div", { class: "modes" },
-      h("h2", { class: "modes-title" }, t("more_ways")),
-      h("div", { class: "mode-row" },
-        btn("daily", d ? t("daily_status", { n: d.score, total: DAILY_LEVELS.length }) : t("daily_short"), !d),
-        btn("shift", best ? t("shift_best", { n: best }) : t("shift_short"), false)));
+    return [
+      btn("daily", d ? t("daily_status", { n: d.score, total: DAILY_LEVELS.length }) : t("daily_short"), !d),
+      btn("shift", best ? t("shift_best", { n: best }) : t("shift_short"), false)];
   };
 
   /* ---------- Mode intro: rules, Rush order switch, Start ---------- */

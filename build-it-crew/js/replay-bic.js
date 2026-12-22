@@ -3,7 +3,7 @@
    The pictures are the same 3D clay scenes as the jobs (js/scenes-bic.js), or the flat ones with ?flat=1.
    Everything is placed by grid point, f.P(i, j), so it lands on either kind. */
 (function () {
-  const { s, t, art } = KIT;
+  const { s, h, t, art } = KIT;
   const ft = (n) => n + " " + t("u_ft");
   const BOX = { x: 120, y: 100, w: 560, h: 360 };
 
@@ -21,12 +21,9 @@
     if (o.left) g.append(lbl(f, 0, f.H / 2, -out, 0, right));
     return g;
   }
-  function sign(text) {
-    const w = Math.max(240, text.length * 13 + 60);
-    return s("g", { class: "top-sign", transform: "translate(400 44)" },
-      s("rect", { x: -w / 2, y: -24, width: w, height: 48, rx: 12, fill: "#FFF8E1", stroke: "#7A4A21", "stroke-width": 3 }),
-      s("text", { x: 0, y: 8, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: "#1F2A44" }, text));
-  }
+  /* A fact about the scene, pinned to the bottom corner of the stage like sh.sign in ../shared/ui.js, where no label or
+     grid is. draw() only gets the SVG, so the sign goes on the stage around it. The stage takes it away with the picture. */
+  function sign(svg, text) { svg.parentNode.append(h("div", { class: "stage-sign", style: "padding-left:18px" }, h("span", {}, text))); }
   /* One row and one column of tiles, like round 2 of the tile job */
   function edge(f) {
     const g = s("g");
@@ -84,7 +81,7 @@
         draw(svg) {
           f = art.fit(l, wd, { x: 120, y: 120, w: 560, h: 340 });
           q = lbl(f, l, wd / 2, 56, 0, "? " + t("u_ft"), { fill: "#FFF3C4" });
-          svg.append(art.grass(), plot(f), lbl(f, l / 2, 0, 0, -32, ft(l)), lbl(f, l / 2, wd, 0, 34, ft(l)), q, sign(t("fence_bought", { p })));
+          svg.append(art.grass(), plot(f), lbl(f, l / 2, 0, 0, -32, ft(l)), lbl(f, l / 2, wd, 0, 34, ft(l)), q); sign(svg, t("fence_bought", { p }));
         },
         after(svg) { q.replaceWith(lbl(f, l, wd / 2, 56, 0, ft(wd), { fill: "#C8F7C5" })); svg.append(art.fenceAround(f)); } };
     } },
@@ -105,7 +102,7 @@
         if (!revealed) svg.append(art.hidden(f, 1));
         svg.append(
           revealed ? lbl(f, len / 2, 0, 0, -40, ft(l), { fill: "#C8F7C5" }) : lbl(f, len / 2, 0, 0, -40, "? " + t("u_ft"), { fill: "#FFF3C4" }),
-          lbl(f, 0, w / 2, -58, 0, ft(w)), sign(t("tiles_needed", { a })));
+          lbl(f, 0, w / 2, -58, 0, ft(w))); sign(svg, t("tiles_needed", { a }));
         return f;
       }
       return { std: ["4MDA3"], secs: 60, unit: t("u_ft"), answer: l,
@@ -122,7 +119,7 @@
       let f;
       return { std: ["4MDA3", "4MDA2", "4OAA3"], secs: 75, unit: t("u_dollars"), answer: p * c,
         prompt: t("rb_cost_prompt", v), hints: [t("rb_cost_h1", v), t("rb_cost_h2", v)], reveal: t("rb_cost_reveal", v), good: t("rb_cost_good", v), example: () => KIT.bicEx.fenceCost(),
-        draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.grass(), plot(f), sides(f, ft(w), ft(hh)), sign(t("rb_per_ft", { c }))); },
+        draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.grass(), plot(f), sides(f, ft(w), ft(hh))); sign(svg, t("rb_per_ft", { c })); },
         after(svg) { svg.append(art.fenceAround(f)); } };
     } },
 
@@ -134,7 +131,7 @@
       let f;
       return { std: ["4MDA3", "4MDA2", "4OAA3"], secs: 75, unit: t("u_dollars"), answer: a * c,
         prompt: t("rb_floor_prompt", v), hints: [t("rb_floor_h1", v), t("rb_floor_h2", v)], reveal: t("rb_floor_reveal", v), good: t("rb_floor_good", v), example: () => KIT.bicEx.floorCost(),
-        draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.floorBg(), art.room(f), sides(f, ft(w), ft(hh), { far: true }), sign(t("rb_per_sqft", { c }))); },
+        draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.floorBg(), art.room(f), sides(f, ft(w), ft(hh), { far: true })); sign(svg, t("rb_per_sqft", { c })); },
         after(svg) { fillTiles(svg, f); } };
     } }
   ];
