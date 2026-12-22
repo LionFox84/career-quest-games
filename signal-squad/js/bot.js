@@ -170,6 +170,7 @@
     MK.onLook = () => { show(); };
     MK.onMeet = (id) => { show(); hello(id); };
     MK.onReward = () => { show(); };
+    catchUp();
     show();
     if (MK.S().look === undefined) MK.closet(welcome); else welcome();
   }
@@ -419,11 +420,25 @@
   }
 
   /* ---------- 3. Deliver and get paid ---------- */
+  /* Put a paid order away: the next one is made by show() */
+  function putAway() {
+    const g = B(), o = g.order;
+    if (o.own) { g.order = g.saved; g.saved = null; }
+    else { g.n++; g.done++; g.order = null; }
+  }
+  /* The page was closed or refreshed after the pay but before Next. The order is done, so it cannot be delivered again.
+     If it was the last one, the day is over, and the new day starts without the ledger. */
+  function catchUp() {
+    const g = B();
+    if (g.order && g.order.paid) putAway();
+    if (!g.order && g.n >= DAY) { g.day++; g.n = 0; g.open = false; }
+  }
   function delivered(res) {
     const g = B(), o = g.order, blocks = o.prog.length, lines = [];
     sfx.win();
     if (view && view.win) view.win();
     let m;
+    o.paid = true;       // saved together with the pay
     if (o.own) {
       const pay = g.ownDay !== g.day;
       if (pay) { MK.earn(OWN_PAY, "own"); g.ownDay = g.day; }
@@ -459,9 +474,9 @@
   function next() {
     const g = B(), o = g.order, was = level();
     sel = -1;
-    if (o.own) { g.order = g.saved; g.saved = null; MK.save(); return show(); }
-    g.n++; g.done++; g.order = null;
+    putAway();
     MK.save();
+    if (o.own) return show();
     const up = () => { if (level() > was) MK.say(t("level_up")); else if (level() === 1 && g.done >= 6 && !g.up.battery && !g.up.wheels && MK.once("range")) MK.say(t("tut_range")); };
     if (g.n < DAY) { show(); return up(); }
     MK.ledger({ title: t("led_title", { n: g.day }), bonus: GUESS, next: t("next_day"), onClose: () => { g.day++; g.n = 0; g.open = false; MK.save(); show(); up(); } });

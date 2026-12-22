@@ -592,6 +592,7 @@
         draw(c.getContext("2d"));
         const tex = keep(new T.CanvasTexture(c));
         const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: tex, depthTest: false })));
+        keep(sp.geometry);        // every sprite in three.js shares one shape, which holds on to this scene until it is disposed of
         sp.scale.set(sx, sy, 1);
         sp.renderOrder = 5;
         return sp;

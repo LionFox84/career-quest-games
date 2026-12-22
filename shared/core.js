@@ -36,7 +36,8 @@
     return { stars, careers: {}, met: {}, mini: {}, adapt: {}, replay: { best: 0, daily: null, days: 0 }, settings: { sound: true, autoRead: false, rush: false, lang: "en" } };
   }
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  /* Returns false when the browser would not save (saving is blocked, or its storage is full) */
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const raw = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const state = defaults();
   Object.assign(state.settings, read(SETTINGS_KEY));
@@ -77,9 +78,10 @@
     get s() { return state; },
     save() {
       if (stale) return;
-      write(SETTINGS_KEY, state.settings);
-      if (KEY) write(KEY, { stars: state.stars, careers: state.careers, met: state.met, mini: state.mini, replay: state.replay, adapt: state.adapt });
+      const kept = write(SETTINGS_KEY, state.settings);
+      const game = !KEY || write(KEY, { stars: state.stars, careers: state.careers, met: state.met, mini: state.mini, replay: state.replay, adapt: state.adapt });
       markSeen();
+      if (!kept || !game) KIT.warnSave();
     },
     reset() { const fresh = defaults(); fresh.settings = state.settings; patch(state, fresh); this.save(); },
     totalStars() { return JOBS.reduce((n, j) => n + state.stars[j].reduce((a, b) => a + b, 0), 0); },
@@ -305,6 +307,32 @@
     window.addEventListener("resize", check);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
     KIT.checkScreen = check;
+  })();
+
+  /* ---------- Progress cannot be saved ----------
+     Says so once on each page, at the bottom of the screen, as soon as it is known. The student can keep playing. */
+  (function () {
+    let told = false;
+    KIT.warnSave = () => {
+      if (told) return;
+      if (!document.body) { document.addEventListener("DOMContentLoaded", KIT.warnSave, { once: true }); return; }
+      told = true;
+      const words = KIT.t("save_blocked");
+      const text = document.createElement("p"); text.textContent = words;
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn"; ok.textContent = KIT.t("guide_ok");
+      const box = document.createElement("div"); box.id = "save-note"; box.setAttribute("role", "alert");
+      ok.addEventListener("click", () => box.remove());
+      box.append(text);
+      if (KIT.canSpeak && KIT.speakerIcon) {
+        const say = document.createElement("button"); say.type = "button"; say.className = "speak"; say.setAttribute("aria-label", KIT.t("read_aloud"));
+        say.append(KIT.speakerIcon()); say.addEventListener("click", () => KIT.speak(words));
+        box.append(say);
+      }
+      box.append(ok);
+      document.body.append(box);
+    };
+    const probe = () => { const k = "cteGames.check"; if (write(k, 1)) { try { localStorage.removeItem(k); } catch (e) {} } else KIT.warnSave(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", probe); else probe();
   })();
 
   /* ---------- Screen cleanup ---------- */

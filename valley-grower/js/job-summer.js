@@ -29,7 +29,8 @@
             labels.append(art.label(x, y, t("p_" + name), { size: 20, fill: "#C8F7C5" }));
             sh.setFeedback(t("su1_good", { part: t("p_" + name) }), "good");
             step++;
-            if (step < order.length) setTimeout(ask, 700);
+            /* A student who taps the next part before the words change may already be past the last one */
+            if (step < order.length) setTimeout(() => { if (step < order.length) ask(); }, 700);
             else finishRound();
           } else {
             mistakes++; sfx.bad();

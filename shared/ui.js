@@ -237,7 +237,8 @@
         prompt.classList.remove("pop"); void prompt.offsetWidth; prompt.classList.add("pop");
         if (store.s.settings.autoRead) KIT.speak(KIT.plain(html));
       },
-      /* o.quiet keeps the words in the side panel only (askNumber shows its own help over the scene) */
+      /* o.quiet keeps the words in the side panel only (askNumber shows its own help over the scene).
+         o.again adds words about an answer that was already cheered, so it is not counted a second time. */
       setFeedback(html, kind, o) {
         fb.className = "feedback" + (kind ? " " + kind : "");
         fb.innerHTML = html || "";
@@ -247,7 +248,7 @@
         if (kind === "hint" || kind === "reveal") {
           KIT.streak.miss();
           if (!(o && o.quiet)) guide(html, { kind, title: kind === "reveal" ? t("guide_reveal_title") : null });
-        } else if (kind === "good") { if (o && o.quiet) KIT.streak.right(); else cheer(); }
+        } else if (kind === "good" && !(o && o.again)) { if (o && o.quiet) KIT.streak.right(); else cheer(); }
       },
       guide, closeGuide, cheer,
       setWork(...els) { work.replaceChildren(...els); },
@@ -356,7 +357,17 @@
     const box = h("div", { class: "modal-box " + (opts.cls || ""), role: "dialog", "aria-modal": "true" }, content);
     const back = h("div", { class: "modal" }, box);
     const close = () => { back.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
-    const onKey = (e) => { if (e.key === "Escape" && !opts.noEscape) close(); };
+    /* Keys belong to the window on top. Tab goes around inside it and never reaches the page behind. */
+    const onKey = (e) => {
+      const all = document.querySelectorAll(".modal");
+      if (all[all.length - 1] !== back) return;
+      if (e.key === "Escape" && !opts.noEscape) { close(); return; }
+      if (e.key !== "Tab") return;
+      const stops = [...box.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")].filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length);
+      const at = stops.indexOf(document.activeElement), inside = box.contains(document.activeElement);
+      if (!stops.length) e.preventDefault();
+      else if (e.shiftKey ? at === 0 || !inside : at === stops.length - 1 || !inside) { e.preventDefault(); stops[e.shiftKey ? stops.length - 1 : 0].focus(); }
+    };
     document.addEventListener("keydown", onKey);
     document.body.append(back);
     KIT.onLeave(close);

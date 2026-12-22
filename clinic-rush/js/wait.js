@@ -73,7 +73,7 @@
     const names = []; for (let i = 0; i < NAMES; i++) names.push(i);
     names.sort(() => Math.random() - 0.5);
     g.coming = picks.map((cond, i) => ({ id: g.next++, cond, urg: CONDS[cond].urg, nm: names[i % NAMES], lab: CONDS[cond].lab && MK.has("labsci") ? 1 : 0 }));
-    g.pts = []; g.turn = 0; g.helped = 0; g.tally = [0, 0, 0, 0]; g.right = 0; g.asked = 0; g.must = null; g.rx = 0; g.live = true;
+    g.pts = []; g.turn = 0; g.helped = 0; g.tally = [0, 0, 0, 0]; g.right = 0; g.asked = 0; g.must = null; g.rx = 0; g.live = true; g.over = false;
     MK.newLedger();
     arrive(3);
     MK.save();
@@ -140,7 +140,7 @@
     MK.onLook = () => { show(); };
     MK.onMeet = (id) => { show(); hello(id); };
     MK.onReward = () => { show(); };
-    if (!C().live) newShift();
+    if (!C().live) { if (C().over) C().shift++; newShift(); }   // over: the page was closed on the shift report
     show(true);
     if (MK.S().look === undefined) MK.closet(welcome); else welcome();
   }
@@ -362,7 +362,7 @@
   function report() {
     const g = C();
     sfx.win(); if (view) view.cheer();
-    g.live = false; MK.save();
+    g.live = false; g.over = true; MK.save();
     const words = t("rep_say");
     let m;
     m = KIT.modal(h("div", { class: "lesson walk" },

@@ -84,6 +84,8 @@
     if (K.brace) n.brace = 2 * (Math.ceil(j.W / 4) + Math.ceil(j.H / 4));
     return n;
   }
+  /* Pieces to buy: what the job needs, less what is already on the rack */
+  const toBuy = (j, m) => Math.max(0, need(j)[m] - (B().stock[m] || 0));
   const matCost = (count) => Object.keys(count).reduce((a, m) => a + count[m] * MAT[m], 0);
   function makeJob(kind, who) {
     const K = KINDS[kind], [w0, w1, h0, h1] = SIZE[level()];
@@ -310,8 +312,8 @@
     draw();
     const check = () => {
       sfx.tap();
-      const bad = mats.find((m) => j.order[m] + (g.stock[m] || 0) !== nd[m]);
-      msg.textContent = !bad ? t("tape_ok") : t(j.order[bad] + (g.stock[bad] || 0) < nd[bad] ? "tape_few" : "tape_many", { mat: t("mat_" + bad) }) + " " + t(bad === "brace" ? "tape_tip_brace" : "tape_tip_" + KINDS[j.kind].shape);
+      const bad = mats.find((m) => j.order[m] !== toBuy(j, m));
+      msg.textContent = !bad ? t("tape_ok") : t(j.order[bad] < toBuy(j, bad) ? "tape_few" : "tape_many", { mat: t("mat_" + bad) }) + " " + t(bad === "brace" ? "tape_tip_brace" : "tape_tip_" + KINDS[j.kind].shape);
       KIT.announce(msg.textContent); MK.speakIf(msg.textContent);
     };
     ui.acts.replaceChildren(...[
@@ -349,6 +351,7 @@
     go.addEventListener("click", () => {
       const pay = matCost(j.order);
       if (!MK.spend(pay, "mats")) return broke(pay);
+      j.exact = Object.keys(j.order).every((m) => j.order[m] === toBuy(j, m));   // before the order joins the rack
       Object.keys(j.order).forEach((m) => { g.stock[m] = (g.stock[m] || 0) + j.order[m]; });
       j.phase = "build"; j.mood = mood(); MK.save(); sfx.good(); show();
       if (MK.once("build")) MK.say(t("tut_build"));
@@ -408,7 +411,8 @@
   /* ---------- 5. The walk-through, the pay, and the ledger ---------- */
   function walkThrough() {
     const g = B(), j = g.job, K = KINDS[j.kind], extra = Object.keys(g.stock).reduce((a, m) => a + (g.stock[m] || 0), 0);
-    const exact = !extra && !j.trips, pass = K.brace && !j.trips;
+    /* Leftovers from an earlier job do not count against this order. A job saved before 2026-12-22 has no j.exact. */
+    const exact = (j.exact === undefined ? !extra : j.exact) && !j.trips, pass = K.brace && !j.trips;
     MK.hush(true); sfx.win();
     if (view) view.cheer();
     const lines = [h("li", {}, t("walk_paid"), " ", MK.price(j.price))];

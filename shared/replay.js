@@ -180,8 +180,8 @@
             if (ok && wrongNow === 0) { streak++; if (streak >= SHIFT_STREAK && lv < 2) { lv++; streak = 0; note = ` <span class="lvl-msg up">${t("lvl_up_shift")}</span>`; } }
             else { streak = 0; if (!ok && lv > 0) lv--; }
           }
-          if (ok && fast) { speed++; sh.setFeedback(p.good + ` <span class="zap-bonus">⚡ ${t("speed_star")}</span>` + note, "good"); }
-          else if (note) sh.setFeedback(p.good + note, "good");
+          if (ok && fast) { speed++; sh.setFeedback(p.good + ` <span class="zap-bonus">⚡ ${t("speed_star")}</span>` + note, "good", { again: true }); }
+          else if (note) sh.setFeedback(p.good + note, "good", { again: true });
           if (p.after) p.after(sh.svg, ok, sh);
           n++;
           const over = daily ? n >= total : lives <= 0;
@@ -219,8 +219,8 @@
     function finish() {
       const rp = store.s.replay;
       let isBest = false;
+      const prev = daily ? dailyToday() : null;
       if (daily) {
-        const prev = dailyToday();
         if (!prev) rp.days = (rp.days || 0) + 1;
         rp.daily = { date: today(), score: Math.max(right, prev ? prev.score : 0), speed: Math.max(speed, prev ? prev.speed || 0 : 0) };
       } else {
@@ -228,8 +228,8 @@
         if (isBest) rp.best = right;
       }
       store.save();
-      /* A finished Daily Job or Endless Shift drops a supply crate into the career mini game */
-      const gotCrate = store.crate();
+      /* A finished Endless Shift, or the first Daily Job of the day, drops a supply crate into the career mini game */
+      const gotCrate = prev ? false : store.crate();
       sfx.win(); KIT.confetti();
       let m;
       const codes = [...practiced];
