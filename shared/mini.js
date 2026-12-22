@@ -329,6 +329,7 @@
     document.title = t("mini_title") + " · " + t("app_title");
     KIT.buildTopbar = topbar;
     KIT.updateTopbar = () => {};
+    KIT.onSaveChanged = refresh;   // another tab saved (shared/core.js): show the new coins and crates
     KIT.screens = Object.assign(KIT.screens || {}, { locked: lockedScreen });
     S();
     topbar();

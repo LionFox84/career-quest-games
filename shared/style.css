@@ -34,6 +34,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
 #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #screen { flex: 1; min-height: 0; overflow: auto; }
+/* Zoomed in, or a short window: the game keeps 600 of height, so the number pad fits, and the whole page scrolls (KIT.MIN_SCREEN in core.js) */
+@media (max-height: 599px) {
+  body:not(.too-small) { overflow-y: auto; }
+  #app { height: 600px; }
+}
 
 /* ---------- Top bar ---------- */
 #topbar {

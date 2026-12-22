@@ -16,6 +16,7 @@
     const el = screenEl();
     el.replaceChildren();
     el.scrollTop = 0;
+    window.scrollTo(0, 0);   // the page itself scrolls when a student zooms in
     document.body.dataset.screen = name;
     const mount = (node) => el.append(node);
     if (name === "title") titleScreen(mount);
@@ -28,6 +29,11 @@
     if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
   };
   KIT.rerender = () => KIT.go(current.name, current.arg);
+  /* Another tab saved (shared/core.js): show the new stars. A round or an open box is left alone. */
+  KIT.onSaveChanged = () => {
+    if (["title", "board", "crew"].includes(current.name) && !document.querySelector(".modal")) { KIT.buildTopbar(); KIT.rerender(); }
+    else KIT.updateTopbar();
+  };
 
   /* ---------- Top bar ---------- */
   KIT.buildTopbar = function () {

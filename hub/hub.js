@@ -279,7 +279,7 @@
   }
 
   /* ---------- The whole screen ---------- */
-  function render(keepFocus) {
+  function render(keepFocus, quiet) {
     KIT.runLeave();
     document.documentElement.lang = store.s.settings.lang;
     document.title = t("app_title");
@@ -324,8 +324,12 @@
         h("div", { class: "cq-panel", role: "region", "aria-label": app.name() },
           app.game ? gamePage(app.game, all[GAMES.indexOf(app.game)]) : sel === "badges" ? badgesPage(list) : sel === "passport" ? passportPage(all, list) : laterPage(app)))));
     if (typeof keepFocus === "string") { const b = el.querySelector(`[data-app="${keepFocus}"]`); if (b) b.focus({ preventScroll: true }); }
-    if (store.s.settings.autoRead) KIT.speak(app.name() + ". " + line);
+    if (store.s.settings.autoRead && !quiet) KIT.speak(app.name() + ". " + line);
   }
+  /* Another tab saved (see shared/core.js): show the new stars and badges, without reading the page aloud again */
+  const caughtUp = () => { Object.assign(hub, load(HUB_KEY)); if (!document.querySelector(".modal")) { KIT.buildTopbar(); render(null, true); } };
+  KIT.onSaveChanged = caughtUp;
+  window.addEventListener("storage", (e) => { if (e.key === null || e.key === demoKey(HUB_KEY) || GAMES.some((g) => demoKey(g.key) === e.key)) caughtUp(); });
 
   /* The backdrop is a stand-in until there is a town: Clinic Rush's title picture under a cream wash */
   if (KIT.crPics && KIT.crPics.title) document.body.style.setProperty("--cq-bg", `url("${KIT.crPics.title}")`);

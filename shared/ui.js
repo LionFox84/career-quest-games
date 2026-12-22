@@ -13,7 +13,8 @@
     const render = () => { out.textContent = val || "?"; display.classList.toggle("empty", !val); };
     const press = (k) => {
       if (disabled) return;
-      if (locked) { if (o.onLocked) o.onLocked(); return; }   // the coach is talking: the first tap sends the coach away
+      /* The coach is talking: the first tap sends the coach away. A number still counts, so typing 24 gives 24. */
+      if (locked) { if (o.onLocked) o.onLocked(); if (locked || k === "del" || k === "ok") return; }
       if (k === "del") val = val.slice(0, -1);
       else if (k === "ok") { if (val) o.onSubmit(parseInt(val, 10)); return; }
       else if (val.length < 4) val = (val === "0" ? "" : val) + k;
@@ -23,9 +24,13 @@
       const label = k === "del" ? "⌫" : k === "ok" ? t("np_check") : k;
       pad.append(h("button", { type: "button", class: "np-key" + (k === "ok" ? " ok" : k === "del" ? " del" : ""), "aria-label": k === "del" ? t("np_erase") : null, onclick: () => press(k) }, label));
     });
+    /* Enter means Check after a number is clicked or typed. A button that was clicked keeps the keyboard's attention and would
+       take the Enter for itself, so let go of it. A student who moves with Tab can still press the button they are on. */
+    const letGo = () => { const a = document.activeElement; if (a && a.tagName === "BUTTON") a.blur(); };
+    pad.addEventListener("mousedown", (e) => { e.preventDefault(); letGo(); });
     const onKey = (e) => {
       if (disabled || e.target.closest && e.target.closest("input,textarea")) return;
-      if (/^[0-9]$/.test(e.key)) press(e.key);
+      if (/^[0-9]$/.test(e.key)) { letGo(); press(e.key); }
       else if (e.key === "Backspace") { e.preventDefault(); press("del"); }
       else if (e.key === "Enter" && !(e.target.tagName === "BUTTON")) press("ok");
     };
@@ -164,6 +169,9 @@
          strip below it, so it hangs from the whole job and not from the scene alone (shared/warm.css) */
       if (document.body.classList.contains("warm")) { root.append(guideEl); root.classList.add("has-guide"); } else stage.append(guideEl);
       if (!o.sticky) { stage.addEventListener("pointerdown", outside, true); setTimeout(() => { const b = more || ok; if (b.isConnected) b.focus({ preventScroll: true }); }, 60); }
+      /* Zoomed in, the page scrolls and the help can start below the bottom edge, so bring it into view */
+      const under = guideEl.getBoundingClientRect().bottom + 8 - innerHeight;
+      if (under > 0) window.scrollBy(0, under);
       /* Read aloud only when the player turned Auto read on. The speaker button reads it any time. */
       if (store.s.settings.autoRead) say();
       return guideEl;

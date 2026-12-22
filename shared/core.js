@@ -37,30 +37,51 @@
   }
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let state = defaults();
+  const raw = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const state = defaults();
   Object.assign(state.settings, read(SETTINGS_KEY));
   /* Demo mode (the Demo button in the top corner, see shared/demo.js) plays from a separate save,
      so turning it on or off never changes a student's real stars, crew, or levels. */
   KIT.demo = !!state.settings.demo;
   const saveKey = (k) => (k && KIT.demo ? k + ".demo" : k);
   const KEY = saveKey(GAME.storageKey);
-  if (KEY) {
+  /* Put what is saved for this game into st */
+  function fill(st) {
+    if (!KEY) return st;
     const saved = read(KEY);
-    if (saved.stars) JOBS.forEach((j) => { if (Array.isArray(saved.stars[j])) state.stars[j] = saved.stars[j]; });
-    if (saved.careers) state.careers = saved.careers;
-    if (saved.met) state.met = saved.met;
-    if (saved.mini) state.mini = saved.mini;
-    if (saved.replay) Object.assign(state.replay, saved.replay);
-    if (saved.adapt) state.adapt = saved.adapt;
+    if (saved.stars) JOBS.forEach((j) => { if (Array.isArray(saved.stars[j])) st.stars[j] = saved.stars[j]; });
+    if (saved.careers) st.careers = saved.careers;
+    if (saved.met) st.met = saved.met;
+    if (saved.mini) st.mini = saved.mini;
+    if (saved.replay) Object.assign(st.replay, saved.replay);
+    if (saved.adapt) st.adapt = saved.adapt;
+    return st;
+  }
+  fill(state);
+  /* The saved text this page last read or wrote, so it can tell when another page has saved since */
+  let seen = {}, stale = false;   // stale: a newer save exists and this page is about to start again, so it must not save
+  const markSeen = () => { seen = { set: raw(SETTINGS_KEY), game: KEY ? raw(KEY) : null }; };
+  markSeen();
+  /* Make a match b without replacing the objects inside a, because a mini game holds on to parts of the save while it runs */
+  function patch(a, b) {
+    Object.keys(a).forEach((k) => { if (!(k in b)) delete a[k]; });
+    if (Array.isArray(a)) a.length = b.length;
+    Object.keys(b).forEach((k) => {
+      const x = a[k], y = b[k];
+      if (x && y && typeof x === "object" && typeof y === "object" && Array.isArray(x) === Array.isArray(y)) patch(x, y);
+      else a[k] = y;
+    });
   }
 
   KIT.store = {
     get s() { return state; },
     save() {
+      if (stale) return;
       write(SETTINGS_KEY, state.settings);
       if (KEY) write(KEY, { stars: state.stars, careers: state.careers, met: state.met, mini: state.mini, replay: state.replay, adapt: state.adapt });
+      markSeen();
     },
-    reset() { const keep = state.settings; state = defaults(); state.settings = keep; this.save(); },
+    reset() { const fresh = defaults(); fresh.settings = state.settings; patch(state, fresh); this.save(); },
     totalStars() { return JOBS.reduce((n, j) => n + state.stars[j].reduce((a, b) => a + b, 0), 0); },
     maxStars() { return JOBS.length * 3; },
     jobStars(j) { return state.stars[j].reduce((a, b) => a + b, 0); },
@@ -90,6 +111,34 @@
   };
   KIT.JOBS = JOBS;
   KIT.GAME = GAME;
+
+  /* ---------- Keeping the save safe when the game is open twice ----------
+     Every page holds the whole save in memory and writes all of it, so a page that was left behind (another tab, or a
+     page the browser kept and shows again after Back) must catch up before it saves, or it would erase newer stars and coins.
+     - Another tab saved: take in the new save at once. A mini game that is open in both tabs starts its page again,
+       because its screen was drawn from the old save. A round in progress is never interrupted by stars or coins.
+     - Shown again after Back: start the page again if anything was saved in the meantime. */
+  const restart = () => {
+    stale = true;
+    if (document.hidden) { document.addEventListener("visibilitychange", restart, { once: true }); return; }   // wait until the student is back on this tab
+    const at = document.body && document.body.dataset.screen;
+    if (at && at !== "title" && at !== "mini" && at !== "locked" && !/^#scene/.test(location.hash)) history.replaceState(null, "", "#board");
+    location.reload();
+  };
+  window.addEventListener("storage", (e) => {
+    if (stale || e.key !== null && e.key !== SETTINGS_KEY && e.key !== KEY) return;
+    if (raw(SETTINGS_KEY) === seen.set && (!KEY || raw(KEY) === seen.game)) return;
+    const next = fill(Object.assign(defaults(), { settings: Object.assign(defaults().settings, read(SETTINGS_KEY)) }));
+    const onMini = document.body && document.body.classList.contains("mini");
+    const played = JSON.stringify(state.mini.game) !== JSON.stringify(next.mini.game);
+    if (!!next.settings.demo !== KIT.demo || (onMini && played)) { restart(); return; }
+    patch(state, next);
+    markSeen();
+    if (KIT.onSaveChanged) KIT.onSaveChanged();
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted && (!KEY || raw(SETTINGS_KEY) !== seen.set || raw(KEY) !== seen.game)) restart();
+  });
 
   /* ---------- Translation ---------- */
   KIT.t = function (key, vars) {
@@ -154,9 +203,12 @@
     const u = new SpeechSynthesisUtterance(text);
     const lang = state.settings.lang === "es" ? "es-US" : "en-US";
     u.lang = lang;
-    const voices = speechSynthesis.getVoices();
-    const v = voices.find((x) => x.lang.replace("_", "-") === lang) ||
-      voices.find((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+    /* A voice installed on the device comes first. Chrome's own voices work only online, and the words are sent to Google
+       to be spoken, so one of those is used only when the device has no voice for the language. */
+    const code = (x) => x.lang.replace("_", "-");
+    const all = speechSynthesis.getVoices().filter((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+    const best = (list) => list.find((x) => code(x) === lang) || (lang === "es-US" && list.find((x) => code(x) === "es-MX")) || list[0];
+    const v = best(all.filter((x) => x.localService)) || best(all);
     if (v) u.voice = v;
     u.rate = 0.92;
     speechSynthesis.speak(u);
@@ -222,10 +274,13 @@
   };
 
   /* ---------- Screen too small ----------
-     The games are made for a laptop (1366 by 768). Below 900 wide the top bar runs off the side, and below 540 tall
-     the Daily Job start screen loses its Start button, so the page would look broken. Every page shows this message over everything instead
-     (Chris, 2026-12-13: better unable to play than feeling broken). It goes away when the window is big enough. */
-  KIT.MIN_SCREEN = { w: 900, h: 540 };
+     The games are made for a laptop (1366 by 768). Below 900 wide the top bar runs off the side, so the page would look
+     broken. Every page shows this message over everything instead (Chris, 2026-12-13: better unable to play than feeling
+     broken). It goes away when the window is big enough.
+     The games are laid out at least 600 tall. A shorter window, which is what a student gets by zooming in to 125% or 150%,
+     keeps that height and the page scrolls (shared/style.css; Chris, 2026-12-22). Under 400 tall (a phone on its side) the
+     message shows. */
+  KIT.MIN_SCREEN = { w: 900, h: 400 };
   (function () {
     let box = null;
     const check = () => {
