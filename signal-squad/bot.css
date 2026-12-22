@@ -1,0 +1,51 @@
+/* Bot Delivery (bot.html): the delivery game's own pieces. The kit's pieces are in ../shared/mini.css and
+   ../shared/mini-more.css, and the code blocks and the bot's moves are in game.css (shared with Robot Run). */
+.bot-stage .farm-hud { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; left: 8px; }
+.bot-svg { position: relative; }
+/* The 3D city (js/bot-scene.js, on the stage engine in ../valley-grower/js/vg3d.js) */
+.bot-stage.vg3d { background: #8DB56B; }
+.vg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The tap shapes must sit exactly on the 3D picture, so the flat pictures' top padding (../shared/warm.css) is off here */
+.ss.warm .job .bot-stage.vg3d .stage-svg { padding-top: 0; }
+.bot-stage.vg3d .cell-hit { stroke: rgba(255, 253, 247, .7); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; }
+.bot-stage.vg3d .cell-hit:hover, .bot-stage.vg3d .cell-hit:focus-visible { stroke: #FFD23F; stroke-width: 5; fill: rgba(255, 210, 63, .2); }
+.closet-pic canvas.closet-3d { border: 3px solid var(--ink); }
+.bot-svg .cell-hit { fill: transparent; stroke: rgba(255, 255, 255, .25); stroke-width: 2; stroke-dasharray: 6 5; cursor: pointer; }
+.bot-svg .cell-hit:hover, .bot-svg .cell-hit:focus-visible { stroke: #FFD23F; stroke-width: 4; fill: rgba(255, 210, 63, .12); outline: none; }
+.goal-house { animation: chipPulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.goal-house.got { animation: none; opacity: .45; }
+.bot-svg .helper .plot-hit { fill: transparent; }
+
+/* The side panel */
+.bot-panel .panel-head h2 { font-size: 26px; }
+.bot-body { display: flex; flex-direction: column; gap: 8px; }
+.bot-body .sheet { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 10px; }
+.happy-pill { font-weight: 900; font-size: 15px; background: #FFE9A8; border: 2px solid var(--yellow-dark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.bat { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 10px 8px; }
+.bat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; }
+.bat-top b { font-size: 17px; }
+.bat-top span { color: var(--ink-soft); font-weight: 800; }
+.bat-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.bat-btn { min-height: 44px; padding: 2px 12px; font-size: 16px; white-space: nowrap; }
+.bat-bar { flex: 1; height: 14px; border: 2.5px solid var(--ink); border-radius: 8px; background: #E8EAF6; overflow: hidden; }
+.bat-bar i { display: block; height: 100%; background: #43C59E; transition: width .25s; }
+.bat.low .bat-bar i { background: #E5484D; }
+.bat.low .bat-top b::after { content: " !"; color: #B3261E; }
+.cmd.wide { width: auto; min-width: 56px; padding: 6px 8px 0 14px; white-space: nowrap; }
+.cmd small { font-size: 14px; font-weight: 900; margin-left: 2px; }
+.blk-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.blk-btn { flex: 1; min-height: 46px; padding: 4px 8px; font-size: 16px; white-space: nowrap; }
+.tool-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
+.tool-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid #C9D3C0; border-radius: 14px; padding: 6px 4px; font-weight: 900; font-size: 15px; min-height: 76px; }
+.tool-btn svg { width: 40px; height: 40px; background: #0F1730; border-radius: 8px; }
+.tool-btn[aria-pressed="true"] { border-color: var(--ink); background: #FFF3C4; box-shadow: 0 0 0 3px var(--yellow); }
+.own-note { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+.walk-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 700; }
+.walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.walk-list li.good { border-color: #2E9E5B; background: #EAF8EF; }
+@media (max-height: 620px) {
+  .bot-body { gap: 6px; }
+  .dir-btn { height: 44px; }
+  .bot-body .sheet { font-size: 15px; padding: 5px 9px; }
+  .bot-panel .panel-head h2 { font-size: 22px; }
+}

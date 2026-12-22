@@ -1,0 +1,14 @@
+Signal Squad 3D model credits
+
+The three core jobs are flat pictures drawn in code and use no models.
+
+Bot Delivery's city (js/bot-scene.js: the buildings, shops, houses, bot, cars, drone, birds, signal tower, trees,
+and street pieces) is made in code and is original to this project. No scenery model packs are used.
+
+The people in Bot Delivery (the career person, the customers at the houses, and the neighbors on the plaza) are the
+shared Career Quest characters, built from KayKit Adventurers 2.0 and KayKit Character Animations 1.1 by Kay Lousberg
+(www.kaylousberg.com), released under CC0 1.0 Universal. Details: ../shared/kk/credits.txt
+https://kaylousberg.itch.io/kaykit-adventurers
+https://kaylousberg.itch.io/kaykit-character-animations
+
+three.js (MIT): ../shared/three.LICENSE.txt

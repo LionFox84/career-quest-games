@@ -1,0 +1,52 @@
+/* Waiting Room (wait.html): the clinic's own pieces. The kit's pieces are in ../shared/mini.css and
+   ../shared/mini-more.css. */
+.wait-stage.flat { background: #E9DFCC; }
+.wait-svg { position: relative; }
+.wait-stage .farm-hud { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; left: 8px; }
+.wait-svg .room, .wait-svg .seat { cursor: pointer; outline: none; }
+.wait-svg .room-hit, .wait-svg .seat-hit { fill: transparent; stroke: transparent; stroke-width: 4; }
+.wait-svg .room:hover .room-hit, .wait-svg .room:focus-visible .room-hit, .wait-svg .seat:hover .seat-hit, .wait-svg .seat:focus-visible .seat-hit { stroke: #FFF8E1; fill: rgba(255, 248, 220, .18); }
+.wait-svg .seat.sel .seat-hit, .wait-svg .room.sel .room-hit { stroke: #FFC83D; fill: rgba(255, 200, 61, .22); stroke-dasharray: 9 6; }
+.wait-svg .seat.must .seat-hit { stroke: #E5484D; stroke-dasharray: 9 6; }
+.wait-svg .lbl-bg { fill: #FFFDF7; stroke: #1F2A44; stroke-width: 2; pointer-events: none; }
+.wait-svg .lbl-bg.care { fill: #FFF3C4; }
+.wait-svg .lbl { font-size: 15px; font-weight: 900; fill: #1F2A44; pointer-events: none; }
+.wait-svg .lbl.small { font-size: 13.5px; }
+.wait-svg .lbl.amb { font-size: 13px; fill: #B3261E; paint-order: stroke; stroke: #FFFDF7; stroke-width: 4; }
+
+/* The side panel */
+.wait-panel .panel-head h2 { font-size: 26px; }
+.wait-body { display: flex; flex-direction: column; gap: 7px; }
+.wait-body .pick-label { margin: 0; font-weight: 800; font-size: 15.5px; color: var(--ink-soft); }
+.happy-pill { font-weight: 900; font-size: 15px; background: #FFE9A8; border: 2px solid var(--yellow-dark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.tag-ico { width: 26px; height: 26px; flex-shrink: 0; }
+.pt-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 4px 8px; min-height: 54px; box-shadow: 0 3px 0 rgba(31, 42, 68, .18); }
+.pt-row:hover, .pt-row:focus-visible { background: #FFF3C4; }
+.pt-pic { width: 42px; height: 42px; flex-shrink: 0; }
+.pt-pic.big { width: 60px; height: 60px; }
+.pt-pic svg { width: 100%; height: 100%; display: block; }
+.pt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+.pt-txt b { font-size: 17px; }
+.pt-card { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; }
+.pt-card b { font-size: 18px; }
+.pt-card p { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.pt-card .with-speak { flex: 1; align-items: flex-start; }
+.pt-line { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; flex-wrap: wrap; }
+.back-btn { margin-left: auto; min-height: 44px; padding: 2px 12px; font-size: 15px; }
+.wait-body > .need, .pt-line .need { background: #FFF3C4; border: 2px solid var(--yellow-dark); border-radius: 10px; padding: 1px 8px; }
+.vit { margin: 0; background: #EAF4FF; border: 2px solid #7FB7E6; border-radius: 12px; padding: 6px 10px; font-size: 15px; font-weight: 700; }
+.tag-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tag-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; background: #fff; border: 3px solid #C9D3C0; border-radius: 14px; padding: 5px 2px; font-weight: 900; font-size: 14.5px; line-height: 1.1; }
+.tag-btn[aria-pressed="true"] { border-color: var(--ink); background: #FFF3C4; box-shadow: 0 0 0 3px var(--yellow); }
+.tag-btn:disabled { opacity: 1; }
+.send-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.send-row.off { opacity: .5; }
+.send-btn { display: flex; align-items: center; gap: 6px; min-height: 46px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 3px 6px; font-weight: 900; font-size: 14px; line-height: 1.1; flex-wrap: wrap; }
+.send-btn:disabled { border-color: #C9D3C0; color: var(--ink-soft); }
+.send-btn small { font-size: 12px; font-weight: 800; }
+.send-ico { width: 28px; height: 28px; flex-shrink: 0; }
+.send-ico svg { width: 100%; height: 100%; display: block; }
+.vit-btn { min-height: 46px; padding: 4px 10px; font-size: 16px; }
+.walk-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 700; }
+.walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.walk-list li.good { border-color: #2E9E5B; background: #EAF8EF; }

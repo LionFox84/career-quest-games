@@ -1,0 +1,18 @@
+Career Quest character credits
+
+Every game's people are built from KayKit Adventurers 2.0 and KayKit Character Animations 1.1 by Kay Lousberg (www.kaylousberg.com),
+released under CC0 1.0 Universal: free for personal, educational, and commercial use, no attribution
+required. We credit Kay Lousberg anyway.
+https://kaylousberg.itch.io/kaykit-adventurers
+https://kaylousberg.itch.io/kaykit-character-animations
+We use the heads, arms, legs, and animations (shared/kk/kaykit-lite.js). The arms and lower legs are
+reshaped, and the torsos, clothes details, hats, badges, tools, wheelchair, cane, crutch, and glasses
+are made in code and are original to this project.
+
+Build-It Crew and Signal Squad show these characters as pictures (build-it-crew/js/pics-bic.js and
+signal-squad/js/pics-ss.js). Clinic Rush also has them walk around, and Build-It Crew has three of them
+cheer in 3D when the tiny house passes its shake test (build-it-crew/js/cheer-bic.js). The files in this folder are
+copies made by tools/kk-sync.js from the character reference viewer. Change characters there, then
+run kk-sync.js and kk-pics.js.
+
+License text: https://creativecommons.org/publicdomain/zero/1.0/

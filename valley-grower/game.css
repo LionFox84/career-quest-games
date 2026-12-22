@@ -1,0 +1,84 @@
+/* Valley Grower: farm-specific pieces */
+body.vg { background: #F3F8E6; }
+body.vg .btn.primary, body.vg .board-btn, body.vg .step-btn { background: #9CCC65; border-color: var(--ink); }
+body.vg .btn.primary:hover { background: #AED581; }
+body.vg .board-btn { border-color: #9CCC65; }
+body.vg .title-card h1::after { background: repeating-linear-gradient(-45deg, #7CB342 0 18px, #8D5A33 18px 36px); }
+body.vg .job-card::before { background: rgba(156, 204, 101, .9); }
+body.vg .dots i.now { background: #9CCC65; border-color: #689F38; }
+
+/* Field rows */
+.row { cursor: pointer; }
+.row:hover .row-soil, .row:focus .row-soil { fill: #A9714A; }
+.plants.grow .crop { animation: sprout .35s ease-out backwards; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes sprout { from { transform: scale(.2); opacity: 0; } }
+.bracket { animation: fadeIn .3s; }
+
+/* Crop picker */
+.crop-pick { display: flex; flex-direction: column; gap: 6px; }
+.crop-pick.single { flex-direction: row; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-weight: 900; font-size: 19px; }
+.crop-pick.single .crop-ico { width: 44px; height: 44px; }
+.pick-label { margin: 0; font-weight: 800; font-size: 16px; color: var(--ink-soft); }
+.crop-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.crop-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid #C9D3C0; border-radius: 14px; padding: 6px 4px; font-weight: 900; font-size: 15px; min-height: 76px; }
+.crop-btn .crop-ico { width: 42px; height: 42px; }
+.crop-btn[aria-pressed="true"] { border-color: var(--ink); background: #F1F8E9; box-shadow: 0 0 0 3px #9CCC65; }
+
+/* Plant parts */
+.part { cursor: pointer; transition: filter .15s; }
+.part:hover, .part:focus { filter: drop-shadow(0 0 6px #FFEB3B); }
+.part.found { filter: drop-shadow(0 0 5px #66BB6A); cursor: default; }
+.part.nope { animation: wiggle .4s; transform-box: fill-box; transform-origin: center; }
+@keyframes wiggle { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+
+/* Water map */
+.w { opacity: 0; transition: opacity .5s; }
+.w.show { opacity: 1; }
+.w.flow { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1s ease-out, opacity .2s; }
+.w.flow.show { stroke-dashoffset: 0; }
+.w.melt.show { animation: drip 1s linear infinite; }
+@keyframes drip { to { stroke-dashoffset: -28; } }
+.badge-pop { animation: popIn .25s ease-out; transform-box: fill-box; transform-origin: center; }
+.step-list { display: flex; flex-direction: column; gap: 7px; }
+.step-card { display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 7px 10px; font-weight: 800; font-size: 16px; min-height: 48px; box-shadow: 0 3px 0 rgba(31,42,68,.15); }
+.step-card .step-num { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 2px dashed #9AA4B8; display: grid; place-items: center; font-weight: 900; }
+.step-card.done { background: #E1F5FE; border-color: #0277BD; opacity: 1; }
+.step-card.done .step-num { background: #1E4FA8; color: #fff; border: 0; }
+.step-card.shake { animation: shake .35s; border-color: var(--red); }
+
+/* Water rows */
+.wrow-soil { transition: fill .3s; }
+.wrow.wet .wrow-soil { fill: #4FA3E0; }
+.wrow.wet .leaf { fill: #43A047; }
+
+/* Truck, market, ship */
+.crate-btn { cursor: pointer; }
+.crate-btn:hover rect:first-child, .crate-btn:focus rect:first-child { fill: #E0A86A; }
+.crate-count { font-size: 22px; font-weight: 900; text-align: center; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px; }
+.drive { animation: drive 1.4s ease-in forwards; }
+@keyframes drive { to { transform: translateX(700px); } }
+.bought .produce { filter: drop-shadow(0 0 8px #FFC83D); }
+.ship { transition: transform 2.2s ease-in; }
+.ship.sail { transform: translateX(760px); }
+
+/* Did you know? card */
+.dyk { background: #FFF8E1; border: 3px dashed #E0A800; border-radius: 14px; padding: 10px 12px; }
+.dyk-title { font-weight: 900; font-size: 18px; }
+.dyk p { margin: 4px 0 10px; font-size: 16px; font-weight: 700; }
+.dyk .btn { font-size: 16px; min-height: 46px; }
+
+/* ---------- 3D stage (see js/vg3d.js) ---------- */
+.stage.vg3d { background: #8DB56B; }
+.vg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.vg3d .stage-svg { position: relative; }
+.stage.vg3d .row-soil { fill: transparent; stroke: transparent; stroke-width: 3; stroke-linejoin: round; }
+.stage.vg3d .row[data-paint]:hover .row-soil { fill: rgba(255, 248, 220, .14); }
+.stage.vg3d .row:focus { outline: none; }
+.stage.vg3d .row:focus-visible .row-soil { fill: rgba(255, 248, 220, .08); stroke: #FFF8E1; stroke-width: 4; }
+.stage.vg3d .wrow-soil, .stage.vg3d .wrow.wet .wrow-soil { fill: transparent; }
+.stage.vg3d .part:hover, .stage.vg3d .part:focus, .stage.vg3d .part.found { filter: none; outline: none; }
+.stage.vg3d .crate-btn rect, .stage.vg3d .crate-btn:hover rect:first-child, .stage.vg3d .crate-btn:focus rect:first-child { fill: transparent; }
+.stage.vg3d .crate-btn:hover rect:first-child { fill: rgba(255, 248, 220, .2); }
+.stage.vg3d .crate-btn:focus { outline: none; }
+.stage.vg3d .crate-btn:focus-visible rect:first-child { stroke: #FFF8E1; stroke-width: 4; }
+.stage.vg3d .part:focus-visible { outline: none; }

@@ -1,0 +1,12 @@
+Build-It Crew 3D model credits
+
+The scenes (fence, tiles, house, roof, braces, tools, shed, trees) are made in code and are original to this project.
+No scenery model packs are used.
+
+The three people who cheer when the tiny house passes the shake test (js/cheer-bic.js) are the shared Career Quest
+characters, built from KayKit Adventurers 2.0 and KayKit Character Animations 1.1 by Kay Lousberg
+(www.kaylousberg.com), released under CC0 1.0 Universal. Details: ../shared/kk/credits.txt
+https://kaylousberg.itch.io/kaykit-adventurers
+https://kaylousberg.itch.io/kaykit-character-animations
+
+three.js (MIT): ../shared/three.LICENSE.txt

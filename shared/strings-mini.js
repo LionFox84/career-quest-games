@@ -1,0 +1,52 @@
+/* Words shared by Crew Boss, Bot Delivery, and Waiting Room (shared/mini-more.js). Loaded by those mini game pages
+   after shared/strings.js. Spanish is a draft for native-speaker review. */
+KIT_addStrings({
+  en: {
+    nb_0: "Mr. Lee", nb_1: "Ms. Garcia", nb_2: "Mr. Singh", nb_3: "Ms. Vang", nb_4: "Mrs. Johnson", nb_5: "Ms. Moua", nb_6: "Mr. Yang", nb_7: "Ana", nb_8: "Leo", nb_9: "Maya",
+    careers_title: "Career crew",
+    careers_intro: "Each career person has steps for you. Every step gives you something.",
+    careers_gift: "Gifts: {n}",
+    careers_visit: "Visit",
+    helper_talk: "Talk to the {name}",
+    helper_gift: "The {name} has a gift for you",
+    helper_gift_short: "Gift!",
+    closet_hat: "Hat",
+    closet_outfit: "Clothes",
+    loan_owed: "Loan to pay back: {n} coins",
+    loan_take: "Take {n} coins",
+    loan_got: "You got a loan of {n} coins.",
+    crate_coins: "You found <b>{n} coins</b>!",
+    each: "each",
+    try_finish: "Finish",
+    steps_yes: "Yes!",
+    steps_no: "Not that one.",
+    steps_order_first: "Not yet. Which step comes first?",
+    steps_order_no: "Not yet. Which step comes next?",
+    steps_order_more: "Good. Steps left: {n}.",
+    steps_shown: "The answer is {n}."
+  },
+  es: {
+    nb_0: "Sr. Lee", nb_1: "Sra. García", nb_2: "Sr. Singh", nb_3: "Sra. Vang", nb_4: "Sra. Johnson", nb_5: "Sra. Moua", nb_6: "Sr. Yang", nb_7: "Ana", nb_8: "Leo", nb_9: "Maya",
+    careers_title: "Equipo de carreras",
+    careers_intro: "Cada persona tiene pasos para ti. Cada paso te da algo.",
+    careers_gift: "Regalos: {n}",
+    careers_visit: "Visitar",
+    helper_talk: "Habla con: {name}",
+    helper_gift: "{name} tiene un regalo para ti",
+    helper_gift_short: "¡Regalo!",
+    closet_hat: "Sombrero",
+    closet_outfit: "Ropa",
+    loan_owed: "Préstamo por pagar: {n} monedas",
+    loan_take: "Tomar {n} monedas",
+    loan_got: "Recibiste un préstamo de {n} monedas.",
+    crate_coins: "¡Encontraste <b>{n} monedas</b>!",
+    each: "cada uno",
+    try_finish: "Terminar",
+    steps_yes: "¡Sí!",
+    steps_no: "Ese no.",
+    steps_order_first: "Todavía no. ¿Qué paso va primero?",
+    steps_order_no: "Todavía no. ¿Qué paso sigue?",
+    steps_order_more: "Bien. Pasos que faltan: {n}.",
+    steps_shown: "La respuesta es {n}."
+  }
+});

@@ -1,0 +1,68 @@
+/* Career mini games, part two (shared/mini-more.js): the buttons on the scene, the career helper, the career crew
+   list, and the "Try my job" steps. Loaded by the Crew Boss, Bot Delivery, and Waiting Room pages after
+   shared/mini.css. Colors are the UI frame's (shared/style.css). */
+
+/* Buttons and notes on the scene */
+.farm-hud { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.hud-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 4px 14px 4px 6px; font-weight: 900; font-size: 16px; box-shadow: var(--shadow); }
+.hud-btn:active { transform: translateY(2px); }
+.hud-ico svg { width: 36px; height: 36px; display: block; }
+.hud-btn.crate { background: #FFE9A8; animation: meetPulse 1.3s ease-in-out infinite; }
+.hud-n { position: absolute; top: -10px; left: -10px; min-width: 26px; height: 26px; display: grid; place-items: center; background: var(--red); color: #fff; border-radius: 999px; font-size: 15px; border: 2px solid #fff; }
+.farm-acts { display: flex; flex-direction: column; gap: 8px; margin-top: auto; position: sticky; bottom: -2px; background: var(--paper); padding-top: 4px; }
+.farm-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.farm-acts .btn.big { width: 100%; }
+.farm-tip, .loan-line { margin: 0; font-size: 15px; font-weight: 800; color: #8A5A00; min-height: 0; }
+.loan-line { color: var(--blue-dark); }
+.btn-ico svg { width: 30px; height: 30px; display: block; }
+
+/* The career helper on the scene */
+.helper { cursor: pointer; }
+.helper:focus { outline: none; }
+.plot-hit { fill: transparent; stroke: transparent; stroke-width: 4; stroke-linejoin: round; }
+.helper:hover .plot-hit { fill: rgba(255, 248, 220, .18); }
+.helper:focus-visible .plot-hit { stroke: #FFF8E1; fill: rgba(255, 248, 220, .1); }
+.gift-tag { pointer-events: none; animation: tagBob 1.2s ease-in-out infinite; }
+.gift-tag rect:first-child { fill: #FFE08A; stroke: #1F2A44; stroke-width: 2.5; }
+.gift-tag text { font-size: 15px; font-weight: 900; fill: #1F2A44; }
+@keyframes tagBob { 50% { transform: translateY(-4px); } }
+
+/* The career crew list */
+.crew-row .crew-pic svg { border-radius: 50%; }
+.crew-row .crew-pic.dim { filter: grayscale(1) brightness(.6); opacity: .55; }
+.crew-row .btn { white-space: nowrap; }
+
+/* "Try my job" steps */
+.modal-box.try-box { max-width: 860px; }
+.steps-dots { margin: 0 0 8px; }
+.steps-cols { display: flex; gap: 16px; align-items: flex-start; }
+.steps-pic { width: 300px; max-width: 42%; flex-shrink: 0; }
+.steps-pic[hidden] { display: none; }
+.steps-pic svg { width: 100%; height: auto; display: block; border: 3px solid var(--ink); border-radius: 16px; background: #FFF6DC; }
+.steps-side { flex: 1; min-width: 0; }
+.steps-ask { margin: 0 0 10px; font-size: 20px; font-weight: 900; line-height: 1.35; }
+.steps-work { display: flex; flex-direction: column; gap: 8px; }
+.steps-work.count { max-width: 320px; }
+.steps-opt { display: flex; align-items: center; gap: 10px; justify-content: flex-start; text-align: left; min-height: 52px; font-size: 18px; }
+.steps-opt.right { background: #DDF5E5; border-color: var(--green); opacity: 1; }
+.steps-opt.wrong { background: #F1F3F7; text-decoration: line-through; opacity: .75; }
+.order-n { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 3px dashed var(--ink-soft); font-weight: 900; font-size: 16px; }
+.steps-opt.right .order-n { border-style: solid; border-color: var(--green); background: #fff; }
+.steps-msg { margin: 10px 0 0; font-size: 18px; font-weight: 800; line-height: 1.4; min-height: 26px; }
+.steps-msg.good b { color: #145C34; }
+.steps-msg.try { color: #8A5A00; }
+
+@media (max-width: 760px) { .steps-cols { flex-direction: column; } .steps-pic { max-width: 100%; } }
+@media (max-height: 620px) {
+  .steps-ask { font-size: 17px; margin-bottom: 6px; }
+  .steps-opt { min-height: 46px; font-size: 16px; padding-top: 4px; padding-bottom: 4px; }
+  .steps-pic { width: 220px; }
+}
+
+/* A speaker button beside words, not on top of them */
+.with-speak { display: flex; align-items: center; gap: 8px; }
+.with-speak > span:first-child { flex: 1; min-width: 0; }
+.mini .speak.inline, .warm .speak.inline { position: static; top: auto; right: auto; margin-top: 0; flex-shrink: 0; }
+
+/* A 3D character's picture (shared/pics-people.js), in a round frame */
+.person-pic { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--ink); box-sizing: border-box; background: #FFF3D6; }

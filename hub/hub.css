@@ -1,0 +1,217 @@
+/* Game chooser: the Career Phone (since 2026-12-13). Warm brown and cream, to match the wood-sign logo.
+   This palette is piloted here and on Build-It Crew. It moves to shared/style.css if it rolls out to every game. */
+body.hub-page {
+  --cq-ink: #4A2F1B; --cq-soft: #6E5138; --cq-wood: #8A5A34; --cq-wood-dark: #5F3B20;
+  --cq-cream: #FFF6DC; --cq-paper: #FFFCF0; --cq-sand: #F3DFA6; --cq-edge: #E2C98F; --cq-track: #EBDDB8;
+  --cq-shadow: rgba(74, 47, 27, .28);
+  color: var(--cq-ink);
+  background: linear-gradient(rgba(255, 244, 214, .45), rgba(255, 244, 214, .45)), var(--cq-bg, none) center / cover no-repeat, #CFE8EF;
+}
+.hub-page #app { position: relative; }
+
+/* The top corner buttons sit over the page, beside Kristen's bubble */
+.hub-page #topbar { position: absolute; top: 12px; right: 24px; z-index: 5; width: 332px; min-height: 0; padding: 0; background: none; box-shadow: none !important;
+  flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.hub-page .tb-btn { background: var(--cq-cream); border: 3px solid var(--cq-wood); color: var(--cq-ink); min-height: 44px; padding: 6px 14px; box-shadow: 0 3px 0 var(--cq-shadow); }
+.hub-page .tb-btn:hover { background: #fff; }
+.hub-page .tb-btn.toggle[aria-pressed="false"] { opacity: 1; background: #F1E6C8; border-style: dashed; }
+
+/* The page fills the window up to 740px tall (860px when a game's page is one column). On a taller window it stops
+   growing and the backdrop shows below, so panels never stretch into empty space (Chris, 2026-12-13). */
+.cq { box-sizing: border-box; height: 100%; max-height: 740px; min-height: 592px; max-width: 1400px; margin: 0 auto; padding: 8px 24px 14px;
+  display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 26px; }
+.hub-page .cq.tall { max-height: none; }
+.cq h1, .cq h2, .cq h3, .cq p { margin: 0; }
+.cq button, .cq a { font-family: inherit; }
+
+/* ---------- Left: the logo and the phone ---------- */
+.cq-left { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.cq-logo { position: relative; z-index: 2; margin: 0 0 -16px !important; font-size: 30px; font-weight: 900; }
+.cq-logo img { display: block; width: 232px; height: auto; }
+@media (max-height: 640px) { .cq-logo img { width: 200px; } }
+/* The phone: a wood-brown shell with volume and power buttons on its sides, and a cream screen inside */
+.cq-phone { position: relative; flex: 1; width: calc(100% - 16px); box-sizing: border-box; min-height: 440px; max-height: 568px; background: var(--cq-wood); border: 3px solid var(--cq-wood-dark); border-radius: 54px;
+  box-shadow: 0 8px 0 var(--cq-shadow), inset 0 3px 0 rgba(255, 255, 255, .22); padding: 9px; display: flex; }
+.cq-ph-btn { position: absolute; width: 8px; background: var(--cq-wood); border: 3px solid var(--cq-wood-dark); box-sizing: border-box; }
+.cq-ph-btn.vol { left: -8px; height: 46px; border-right: 0; border-radius: 6px 0 0 6px; }
+.cq-ph-btn.vol.up { top: 104px; }
+.cq-ph-btn.vol.down { top: 158px; }
+.cq-ph-btn.power { right: -8px; top: 126px; height: 70px; border-left: 0; border-radius: 0 6px 6px 0; }
+.cq-ph-screen { flex: 1; min-width: 0; box-sizing: border-box; border-radius: 43px; border: 3px solid var(--cq-wood-dark); background: linear-gradient(#FFF6DC, #FCE9BE); padding: 9px 12px 7px;
+  display: flex; flex-direction: column; align-items: center; }
+/* The top of the screen: the camera in the middle, signal and battery at the right */
+.cq-ph-bar { position: relative; width: 100%; height: 16px; display: flex; justify-content: center; align-items: center; color: var(--cq-soft); }
+.cq-ph-cam { width: 66px; height: 16px; border-radius: 10px; background: var(--cq-ink); position: relative; }
+.cq-ph-cam::after { content: ""; position: absolute; right: 6px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #7A8FA8; }
+.cq-ph-stat { position: absolute; right: 12px; top: 1px; width: 46px; height: 14px; fill: currentColor; }
+.cq-ph-label { margin-top: 5px; font-size: 13px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--cq-soft); }
+.cq-ph-name { font-size: 24px; font-weight: 900; line-height: 1.2; margin-bottom: 4px; }
+.cq-apps { flex: 1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: space-evenly; }
+/* The dock: the bottom row of apps on a light strip */
+.cq-apps.cq-dock { flex: none; box-sizing: border-box; background: rgba(255, 255, 255, .7); border-radius: 30px; padding: 9px 2px 6px; margin-top: 4px; box-shadow: inset 0 0 0 2px rgba(226, 201, 143, .7); }
+.cq-ph-home { width: 108px; height: 5px; border-radius: 5px; background: rgba(74, 47, 27, .4); margin-top: 7px; }
+.cq-app { background: none; border: 0; padding: 2px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--cq-ink); cursor: pointer; border-radius: 18px; }
+.cq-tile { position: relative; width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; box-shadow: 0 4px 0 var(--cq-shadow); }
+.cq-tile > svg { width: 52px; height: 52px; display: block; }
+.cq-tile > svg.cq-ico { width: 66px; height: 66px; }
+@media (max-height: 700px) { .cq-tile { width: 76px; height: 76px; border-radius: 22px; } .cq-tile > svg { width: 46px; height: 46px; } .cq-tile > svg.cq-ico { width: 60px; height: 60px; }
+  .cq-ph-screen { padding-top: 7px; } .cq-apps.cq-dock { padding-top: 7px; } .cq-ph-home { margin-top: 5px; } .cq-ph-label { margin-top: 3px; } }
+.cq-app.on .cq-tile { outline: 5px solid var(--cq-ink); outline-offset: 3px; }
+.cq-app:hover .cq-tile { transform: translateY(-2px); }
+.cq-lbl { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.cq-app.later .cq-lbl { color: var(--cq-soft); }
+.cq-dot { position: absolute; right: -8px; top: -8px; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 15px; background: #C62F35; color: #fff; font-size: 15px; font-weight: 900;
+  display: grid; place-items: center; border: 3px solid var(--cq-cream); }
+
+/* ---------- Right: Kristen's bubble and the open app ---------- */
+.cq-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+.cq-top { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 4px 344px 0 0; box-sizing: border-box; }
+.cq-guide { width: 84px; height: 84px; flex-shrink: 0; border-radius: 50%; border: 4px solid var(--cq-wood); background: #FBE9B7; overflow: hidden; box-shadow: 0 4px 0 var(--cq-shadow); }
+.cq-guide svg { width: 100%; height: 100%; display: block; }
+/* Near-white with a wood-brown outline, so it stands out from the cream page (Chris, 2026-12-13) */
+.cq-bubble { position: relative; flex: 1; min-width: 0; background: #FFFEF8; border: 4px solid var(--cq-wood); border-radius: 28px; padding: 16px 62px 10px 18px; box-shadow: 0 6px 0 rgba(74, 47, 27, .4); }
+.cq-bubble p { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.cq-who { position: absolute; left: 16px; top: -18px; border: 3px solid var(--cq-wood-dark); background: #F7A23B; color: #3A2413; font-size: 15px; font-weight: 900; padding: 2px 14px; border-radius: 999px; transform: rotate(-4deg); }
+.cq-speak { position: absolute; right: 10px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--cq-sand); color: var(--cq-ink); display: grid; place-items: center; cursor: pointer; }
+.cq-speak svg { width: 24px; height: 24px; }
+
+.cq-panel { flex: 1; min-height: 0; overflow: auto; box-sizing: border-box; background: var(--cq-paper); border: 6px solid var(--cq-edge); border-radius: 38px; box-shadow: 0 8px 0 var(--cq-shadow); padding: 20px 26px; }
+.cq-panel h2 { font-size: 38px; font-weight: 900; line-height: 1.05; }
+.cq-panel h3 { font-size: 16px; font-weight: 900; color: var(--cq-soft); }
+.cq-tag { align-self: flex-start; display: inline-block; font-size: 14px; font-weight: 900; padding: 4px 13px; border-radius: 999px; background: var(--cq-sand); color: var(--cq-wood-dark); }
+.cq-grow { flex: 1; }
+
+.cq-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; min-height: 52px; padding: 6px 18px; border-radius: 18px; background: var(--cq-cream);
+  border: 3px solid var(--cq-ink); box-shadow: 0 4px 0 var(--cq-ink); color: var(--cq-ink); font-size: 17px; font-weight: 900; text-decoration: none; cursor: pointer; }
+.cq-btn.primary { background: var(--yellow); }
+.cq-btn.small { min-height: 46px; padding: 4px 18px; }
+.cq-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cq-ink); }
+.cq-play { flex: 1 1 230px; white-space: nowrap; min-height: 64px; font-size: 25px; border-width: 4px; box-shadow: 0 6px 0 var(--cq-ink); border-radius: 22px; }
+.cq button:focus-visible, .cq a:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+/* Scroll bars on the chooser: a rounded wood-brown thumb on a sand track, to match the panels (Chris, 2026-12-13).
+   The track stops short of the panel's round corners. Firefox gets the same colors without the rounded shape. */
+.hub-page ::-webkit-scrollbar { width: 18px; height: 18px; }
+.hub-page ::-webkit-scrollbar-track { background: var(--cq-track); border-radius: 999px; margin: 22px 0; border: 4px solid transparent; background-clip: padding-box; }
+.hub-page ::-webkit-scrollbar-thumb { background: var(--cq-wood); border-radius: 999px; border: 4px solid transparent; background-clip: padding-box; min-height: 48px; }
+.hub-page ::-webkit-scrollbar-thumb:hover { background-color: var(--cq-wood-dark); }
+.hub-page ::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) { .hub-page * { scrollbar-color: #8A5A34 #EBDDB8; } }
+
+/* A game's page */
+.cq-game { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 26px; min-height: 100%; }
+.cq-game-pic { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cq-scene { position: relative; display: block; flex: 1; min-height: 150px; max-height: 340px; border-radius: 24px; overflow: hidden; border: 4px solid var(--cq-wood-dark); background: #CFE8EF; }
+.cq-scene .title-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cq-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cq-face { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cq-edge); background: #FBE9B7; overflow: hidden; flex-shrink: 0; box-sizing: border-box; }
+.cq-face svg { width: 100%; height: 100%; display: block; }
+.cq-face.met { border-color: #E08A00; box-shadow: 0 0 0 2px #FFC83D; }
+.cq-face.empty { background: #E9D9B5; border-style: dashed; border-color: var(--cq-wood); }
+.cq-names { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--cq-soft); }
+.cq-more { font-size: 15px; font-weight: 900; color: var(--cq-soft); }
+.cq-game-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cq-desc { font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--cq-wood-dark); }
+.cq-prog { display: flex; align-items: center; gap: 16px; background: var(--cq-cream); border-radius: 24px; padding: 10px 16px; margin-top: 2px; }
+.cq-ring { width: 92px; height: 92px; flex-shrink: 0; display: block; }
+.cq-ring-n { font-size: 24px; font-weight: 900; fill: var(--cq-ink); }
+.cq-prog-big { font-size: 24px; font-weight: 900; line-height: 1.2; }
+.cq-prog-sm { font-size: 16px; font-weight: 800; color: var(--cq-soft); line-height: 1.35; }
+.cq-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; padding-bottom: 8px; }
+
+/* Badges */
+.cq-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+.cq-head p { font-size: 17px; font-weight: 800; color: var(--cq-soft); }
+.cq-badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding-bottom: 8px; }
+.cq-badge { background: var(--cq-cream); border-radius: 24px; padding: 12px 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.cq-badge .cq-ring { width: 78px; height: 78px; margin-bottom: 3px; }
+.cq-badge-name { font-size: 17px; font-weight: 900; line-height: 1.15; }
+.cq-badge-where { font-size: 14px; font-weight: 800; color: var(--cq-soft); }
+.cq-badge-sub { font-size: 15px; font-weight: 800; color: var(--cq-wood-dark); margin-top: 3px; }
+.cq-badge .cq-btn { margin-top: 5px; }
+.cq-stamp-ok { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 15px; font-weight: 900; color: #1F6B3A; border: 3px dashed #1F6B3A; border-radius: 12px; padding: 3px 10px; transform: rotate(-3deg); }
+
+/* The claim moment */
+.modal-box.cq-claim-box { max-width: 500px; background: #FFF6DC; border: 6px solid #E2C98F; border-radius: 44px; color: #4A2F1B; }
+.cq-claim { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 6px 0 10px; }
+.cq-claim .cq-ring { width: 150px; height: 150px; }
+.cq-claim h2 { margin: 0; font-size: 42px; font-weight: 900; line-height: 1.05; }
+.cq-claim p { margin: 0; }
+.cq-claim-name { font-size: 23px; font-weight: 900; color: #5F3B20; }
+.cq-claim-why { font-size: 17px; font-weight: 800; color: #6E5138; }
+.cq-claim .cq-btn { margin-top: 10px; min-height: 60px; padding: 6px 30px; font-size: 22px; border-radius: 20px; font-family: inherit;
+  background: var(--yellow); border: 4px solid #4A2F1B; box-shadow: 0 6px 0 #4A2F1B; color: #4A2F1B; font-weight: 900; cursor: pointer; }
+
+/* Passport */
+.cq-pass { display: flex; flex-direction: column; gap: 12px; }
+.cq-pass-title { display: flex; align-items: center; gap: 14px; }
+.cq-pass-title i { flex: 1; height: 4px; border-radius: 4px; background: var(--cq-edge); }
+.cq-pass-title h2 { font-size: 21px; letter-spacing: 4px; text-transform: uppercase; color: var(--cq-wood-dark); }
+.cq-pass-top { display: flex; gap: 24px; }
+.cq-pass-photo { position: relative; width: 168px; height: 178px; flex-shrink: 0; box-sizing: border-box; border-radius: 26px; background: #DCEBC8; border: 5px solid #fff; box-shadow: 0 4px 0 var(--cq-shadow);
+  display: flex; align-items: flex-end; justify-content: center; margin-bottom: 12px; }
+.cq-pass-photo svg { width: 132px; height: 150px; display: block; }
+.cq-pass-tag { position: absolute; left: -8px; bottom: -14px; background: var(--cq-paper); border: 3px solid var(--cq-wood); border-radius: 10px; padding: 3px 10px; font-size: 14px; font-weight: 900; color: var(--cq-wood-dark);
+  transform: rotate(-5deg); white-space: nowrap; }
+.cq-pass-rows { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cq-pass-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 4px; border-bottom: 3px solid var(--cq-track); }
+.cq-pass-row span { font-size: 18px; font-weight: 800; color: var(--cq-soft); }
+.cq-pass-row b { font-size: 23px; font-weight: 900; white-space: nowrap; }
+.cq-pass-rows .cq-faces { padding-top: 10px; }
+.cq-stamps { display: flex; flex-wrap: wrap; gap: 10px; }
+.cq-stamp { border: 3px dashed var(--cq-wood); border-radius: 14px; padding: 6px 12px; font-size: 15px; font-weight: 900; color: var(--cq-wood-dark); background: var(--cq-paper); }
+.cq-pass-hint { font-size: 15px; font-weight: 800; color: var(--cq-soft); }
+
+/* Apps that open later */
+.cq-later { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.cq-later .cq-tag { align-self: center; font-size: 15px; }
+.cq-lock { width: 78px; height: 78px; }
+.cq-later p { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--cq-wood-dark); max-width: 540px; }
+
+/* Skills and standards, and the For teachers page */
+.cq-skills h2 { margin: 0 0 4px; font-size: 30px; font-weight: 900; }
+.cq-skills h3 { margin: 12px 0 6px; font-size: 16px; font-weight: 900; }
+.cq-skills .por-pills { justify-content: flex-start; }
+.skills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.skills li { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+.sk-check { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+.sk-name { flex: 1; }
+.sk-codes { font-size: 12px; font-weight: 900; color: var(--blue-dark); background: #E8F0FE; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.game-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; }
+.mode-pill { font-size: 13px; font-weight: 800; background: #FFF3C4; color: #6B4B00; border: 2px solid #F0CF6B; border-radius: 999px; padding: 2px 10px; }
+.mode-pill.adapt { background: #DDF5E5; color: #145C34; border-color: #8FD6A8; }
+.modal-box.wide { max-width: 820px; }
+.std-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+.std-table th { text-align: left; border-bottom: 3px solid var(--ink); padding: 6px; }
+.std-table td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 8px 6px; }
+.std-table ul { margin: 0; padding-left: 18px; }
+.std-table li { margin: 3px 0; line-height: 1.35; }
+
+/* Narrow windows: the corner buttons go in one row above Kristen, and a game's page becomes one column.
+   Its scene picture shows at the top when the window is tall enough, and hides when it is short so Play stays in view. */
+@media (max-width: 1180px) {
+  .cq { max-height: 860px; }
+  .hub-page #topbar { left: 422px; width: auto; flex-wrap: nowrap; gap: 6px; }
+  .hub-page .tb-btn { padding: 6px 9px; font-size: 14px; white-space: nowrap; }
+  .cq-top { padding: 54px 0 0; min-height: 0; }
+  .cq-guide { width: 72px; height: 72px; }
+  /* One column, in this order: scene, name and description, the buttons, progress, careers */
+  .cq-game { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+  .cq-game-pic, .cq-game-body { display: contents; }
+  .cq-scene { order: -1; flex: 1 1 0; min-height: 120px; max-height: 260px; }
+  .cq-actions { order: 1; padding-bottom: 0; }
+  .cq-prog { order: 2; }
+  .cq-game-pic > h3 { order: 3; margin-top: 4px; }
+  .cq-faces { order: 4; }
+  .cq-names { order: 5; }
+  .cq-grow { display: none; }
+}
+@media (max-width: 1180px) and (max-height: 819px) { .cq-scene { display: none; } }
+@media (max-width: 860px) {
+  .hub-page #topbar { position: static; width: auto; padding: 8px 12px 0; justify-content: center; flex-wrap: wrap; }
+  .cq { grid-template-columns: 1fr; height: auto; max-height: none; }
+  .cq-top { padding: 0; min-height: 0; margin-top: 12px; }
+  .cq-phone { max-width: 380px; }
+  .cq-panel { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .cq-app:hover .cq-tile { transform: none; } }

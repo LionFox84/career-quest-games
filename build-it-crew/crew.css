@@ -1,0 +1,65 @@
+/* Crew Boss (crew.html): the building company's own pieces. The kit's pieces are in ../shared/mini.css and
+   ../shared/mini-more.css. */
+.crew-stage.flat { background: #A5D46A; }
+.crew-svg { position: relative; }
+.plan-line { fill: none; stroke: #FFFDF7; stroke-width: 5; stroke-dasharray: 12 8; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(31, 42, 68, .45)); pointer-events: none; }
+.plan-line.fill { fill: rgba(255, 253, 247, .22); }
+.blue-line { stroke: #2D6CDF; stroke-width: 5; stroke-dasharray: 10 7; pointer-events: none; }
+.house-side { stroke: #C8694A; stroke-width: 10; stroke-linecap: round; pointer-events: none; }
+.spot-cell { stroke: rgba(255, 253, 247, .85); stroke-width: 2; stroke-dasharray: 6 5; }
+.spot-cell.used { stroke: none; fill: transparent; }
+.crew-svg .lbl { pointer-events: none; }
+.crew-svg .slot.on .slot-dot { display: none; }
+
+/* The side panel */
+.crew-panel .panel-head h2 { font-size: 26px; }
+.crew-body { display: flex; flex-direction: column; gap: 8px; }
+.crew-body .pick-label { margin: 0; font-weight: 800; font-size: 16px; color: var(--ink-soft); }
+.happy-pill { font-weight: 900; font-size: 15px; background: #FFE9A8; border: 2px solid var(--yellow-dark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.offer { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 10px; min-height: 92px; box-shadow: var(--shadow); font: inherit; cursor: pointer; }
+.offer:hover, .offer:focus-visible { background: #FFF3C4; }
+.offer:active { transform: translateY(2px); }
+.offer-pic { width: 62px; height: 62px; flex-shrink: 0; }
+.offer-pic svg, .cust-pic svg { width: 100%; height: 100%; display: block; }
+.offer-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.offer-txt b { font-size: 18px; }
+.offer-pay { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); font-weight: 800; }
+.offer-ico { width: 48px; height: 48px; flex-shrink: 0; }
+.offer-ico svg { width: 100%; height: 100%; display: block; }
+.sheet { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 10px; }
+.order-row { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.order-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 17px; }
+.order-ico { width: 32px; height: 32px; flex-shrink: 0; }
+.order-ico svg { width: 100%; height: 100%; display: block; }
+.order-each { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.order-rack { font-size: 13px; font-weight: 900; background: #DDF5E5; color: #145C34; border-radius: 999px; padding: 0 8px; }
+.order-step { display: grid; grid-template-columns: 58px 52px 1fr 52px 58px; align-items: center; gap: 6px; }
+.order-step .step-btn { height: 48px; font-size: 24px; padding: 0; }
+.order-step .step-btn.ten { font-size: 19px; background: #FFE9A8; }
+.order-step .step-val { font-size: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.price-step { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 8px; }
+.price-val .coin-ico { width: 26px; height: 26px; }
+.receipt .r-row.total .price { font-size: 19px; }
+.cust { display: flex; align-items: center; gap: 10px; border: 3px solid var(--line); border-radius: 14px; padding: 6px 10px; background: #fff; font-size: 16px; font-weight: 800; line-height: 1.3; }
+.cust.great { border-color: var(--green); background: #F2FBF5; }
+.cust.high { border-color: var(--red); background: #FDF0F0; }
+.cust-pic { width: 52px; height: 52px; flex-shrink: 0; }
+.stock { display: flex; flex-direction: column; gap: 6px; }
+.stock-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 5px 10px; font-size: 17px; }
+.stock-row.out { border-color: var(--red); background: #FDF0F0; }
+.stock-n { margin-left: auto; font-weight: 900; font-size: 19px; white-space: nowrap; }
+.tape-btn { background: #FFE9A8; }
+.walk-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 18px; font-weight: 800; }
+.walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.walk-list li.good { border-color: var(--green); background: #F2FBF5; }
+
+@media (max-height: 720px) {
+  .crew-panel .panel-head h2 { font-size: 22px; }
+  .offer { min-height: 78px; padding: 5px 8px; }
+  .offer-pic { width: 50px; height: 50px; }
+  .offer-txt { font-size: 14px; }
+  .sheet { font-size: 14px; padding: 5px 8px; }
+  .order-step .step-btn { height: 44px; }
+  .crew-panel .farm-acts .btn { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+  .receipt { font-size: 14px; }
+}

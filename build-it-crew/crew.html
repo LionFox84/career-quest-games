@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crew Boss · Build-It Crew</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/mini.css">
+  <link rel="stylesheet" href="../shared/mini-more.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="crew.css">
+  <!-- The warm look, shared by all four games. -->
+  <link rel="stylesheet" href="../shared/warm.css">
+</head>
+<body class="bic mini warm">
+  <div id="app">
+    <header id="topbar"></header>
+    <main id="screen"></main>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <noscript>This game needs JavaScript turned on.</noscript>
+
+  <!-- Crew Boss, Build-It Crew's career mini game. It is its own page so the main game's page does not grow.
+       Plain script tags (no build step) so it runs by opening this file. -->
+  <script src="../shared/strings.js"></script>
+  <script src="../shared/strings-mini.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/strings-crew.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/core.js"></script>
+  <script src="../shared/portrait.js"></script>
+  <script src="../shared/art.js"></script>
+  <script src="js/pics-bic.js"></script>
+  <script src="js/art-bic.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="../shared/three.min.js"></script>
+  <script src="../valley-grower/js/vg3d.js"></script>
+  <script src="js/scenes-bic.js"></script>
+  <script src="../shared/kk/kaykit-lite.js"></script>
+  <script src="../shared/kk/kk-rig.js"></script>
+  <script src="../shared/kk/kk-gear.js"></script>
+  <script src="../shared/kk/cast.js"></script>
+  <script src="../shared/shell.js"></script>
+  <script src="../shared/mini.js"></script>
+  <script src="../shared/pics-people.js"></script>
+  <script src="../shared/mini-more.js"></script>
+  <script src="js/crew-scene.js"></script>
+  <script src="js/crew.js"></script>
+  <script src="../shared/demo.js"></script>
+  <script>KIT.mini.start();</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build-It Crew</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="game.css">
+  <!-- The warm look (cream panels, wood-brown buttons, the coach's large speech bubble). Piloted on this game. -->
+  <link rel="stylesheet" href="../shared/warm.css">
+</head>
+<body class="warm">
+  <div id="app">
+    <header id="topbar"></header>
+    <main id="screen"></main>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <noscript>This game needs JavaScript turned on.</noscript>
+
+  <!-- Plain script tags (no build step) so the game runs by opening this file. -->
+  <script src="../shared/strings.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/core.js"></script>
+  <script src="../shared/portrait.js"></script>
+  <script src="../shared/adapt.js"></script>
+  <script src="../shared/art.js"></script>
+  <script src="js/pics-bic.js"></script>
+  <script src="js/coach-cheer.js"></script>
+  <script src="js/art-bic.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="../shared/three.min.js"></script>
+  <script src="../valley-grower/js/vg3d.js"></script>
+  <script src="js/scenes-bic.js"></script>
+  <script src="js/life-bic.js"></script>
+  <script src="../shared/kk/kaykit-lite.js"></script>
+  <script src="../shared/kk/kk-rig.js"></script>
+  <script src="../shared/kk/kk-gear.js"></script>
+  <script src="../shared/kk/cast.js"></script>
+  <script src="js/cheer-bic.js"></script>
+  <script src="js/job-fence.js"></script>
+  <script src="js/job-tile.js"></script>
+  <script src="js/job-house.js"></script>
+  <script src="js/replay-bic.js"></script>
+  <script src="../shared/replay.js"></script>
+  <script src="../shared/shell.js"></script>
+  <script src="../shared/demo.js"></script>
+  <script>KIT.start();</script>
+</body>
+</html>

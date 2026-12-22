@@ -1,0 +1,33 @@
+Clinic Rush 3D model credits
+
+CHARACTERS
+The people come from KayKit Adventurers 2.0 and KayKit Character Animations 1.1 by Kay Lousberg (www.kaylousberg.com),
+released under CC0 1.0 Universal: free for personal, educational, and commercial use, no attribution
+required. We credit Kay Lousberg anyway.
+https://kaylousberg.itch.io/kaykit-adventurers
+https://kaylousberg.itch.io/kaykit-character-animations
+We use the heads, arms, legs, and animations (shared/kk/kaykit-lite.js). The arms and lower legs are
+reshaped, and the torsos, clothes details, hats, badges, tools, wheelchair, cane, crutch, and glasses
+are made in code and are original to this project.
+The staff pictures and the title screen group in js/portraits.js are pictures of these same
+characters, made by tools/kk-pics.js.
+
+The defibrillator kit on the supply cabinets (in js/kk-people.js) is from Mini Characters 2.0 by
+Kenney (www.kenney.nl), CC0 1.0 Universal. https://kenney.nl/assets/mini-characters
+
+FURNITURE AND GARDEN
+
+The furniture and garden models in js/models.js come from these asset packs by
+Kay Lousberg (www.kaylousberg.com). All three are released under CC0 1.0 Universal
+(public domain dedication): free for any use, no attribution required. We credit them anyway.
+
+- KayKit Furniture Bits 1.0     https://kaylousberg.itch.io/furniture-bits
+- KayKit Restaurant Bits 1.0    https://kaylousberg.itch.io/restaurant-bits
+- KayKit City Builder Bits 1.0  https://kaylousberg.itch.io/city-builder-bits
+
+Source files: https://github.com/KayKit-Game-Assets
+License text: https://creativecommons.org/publicdomain/zero/1.0/
+
+The models were converted to a compact form (shape plus baked colors, slightly warmed
+to match the clay look). Walls, floors, trees, and medical equipment
+are drawn in code and are original to this project.

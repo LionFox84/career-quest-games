@@ -1,0 +1,201 @@
+/* The warm look: brown ink, cream panels, wood-brown buttons and scroll bars, and the coach in one large speech bubble.
+   It matches the Career Phone (hub/hub.css) and the wood-sign logo. A game turns it on with <body class="warm"> and by
+   loading this file after shared/style.css and its own game.css. Piloted on Build-It Crew (Chris, 2026-12-13).
+   It only restyles. It changes no words, math, or tap targets. */
+body.warm {
+  --ink: #4A2F1B; --ink-soft: #6E5138; --paper: #FFFCF0; --line: #EBDDB8;
+  --shadow: 0 4px 0 rgba(74, 47, 27, .28);
+  --w-wood: #8A5A34; --w-wood-dark: #5F3B20; --w-cream: #FFF6DC; --w-sand: #F3DFA6; --w-edge: #E2C98F; --w-track: #EBDDB8;
+  --w-shadow: rgba(74, 47, 27, .28); --w-panel: 420px;
+  background: #FBEFCB; color: var(--ink);
+}
+
+/* Scroll bars */
+.warm ::-webkit-scrollbar { width: 18px; height: 18px; }
+.warm ::-webkit-scrollbar-track { background: var(--w-track); border-radius: 999px; margin: 14px 0; border: 4px solid transparent; background-clip: padding-box; }
+.warm ::-webkit-scrollbar-thumb { background: var(--w-wood); border-radius: 999px; border: 4px solid transparent; background-clip: padding-box; min-height: 48px; }
+.warm ::-webkit-scrollbar-thumb:hover { background-color: var(--w-wood-dark); }
+.warm ::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) { .warm * { scrollbar-color: #8A5A34 #EBDDB8; } }
+
+/* ---------- Top bar: cream pills and a wood sign on the page color, no dark bar ---------- */
+.warm #topbar { background: none; color: var(--ink); padding: 10px 16px 4px; }
+.warm .brand { color: #F6DDA8; background: var(--w-wood); border: 3px solid var(--w-wood-dark); border-radius: 16px; padding: 3px 16px 3px 8px; box-shadow: 0 3px 0 var(--w-shadow); transform: rotate(-1.2deg); }
+.warm .brand-name { text-shadow: 0 2px 0 var(--ink); }
+.warm .brand-hat svg { width: 34px; height: 34px; }
+.warm .tb-btn { background: var(--w-cream); border: 3px solid var(--w-wood); color: var(--ink); min-height: 44px; padding: 6px 14px; box-shadow: 0 3px 0 var(--w-shadow); }
+.warm .tb-btn:hover { background: #fff; }
+.warm .tb-btn.toggle[aria-pressed="false"] { opacity: 1; background: #F1E6C8; border-style: dashed; }
+.warm .board-btn { background: var(--yellow); border-color: var(--ink); }
+.warm .board-btn:hover { background: #FFD465; }
+.warm .hub-btn { background: var(--w-cream); border-color: var(--w-wood); }
+.warm .tb-stars { color: var(--ink); background: var(--w-cream); border-radius: 999px; padding: 6px 14px; margin-right: 0; }
+
+/* ---------- Buttons ---------- */
+.warm .btn { background: var(--w-cream); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+.warm .btn:active { box-shadow: 0 1px 0 var(--ink); }
+.warm .btn.primary { background: var(--yellow); }
+.warm .btn.huge { border-width: 4px; border-radius: 22px; box-shadow: 0 6px 0 var(--ink); }
+.warm .link { color: var(--w-wood-dark); }
+
+/* ---------- Title ---------- */
+.warm .title-card { background: var(--w-cream); border: 6px solid var(--w-edge); border-radius: 44px; box-shadow: 0 8px 0 var(--w-shadow); }
+.warm .proto { color: var(--ink-soft); }
+
+/* ---------- Job board, crew, and mode pages ---------- */
+.warm .board-head h1, .warm .crew h1 { color: var(--ink); }
+.warm .job-card, .warm .mode-btn, .warm .crew-tile, .warm .mode-card {
+  background: var(--paper); border: 5px solid var(--w-edge); border-radius: 30px; box-shadow: 0 7px 0 var(--w-shadow); color: var(--ink); }
+.warm .crew-card, .warm .crew-schools, .warm .unlock, .warm .rush-box { background: var(--w-cream); }
+.warm .crew-tile.locked { background: #F1E6C8; }
+.warm .ticket-no { color: #C4AE84; }
+.warm .job-std, .warm .finish-std { color: var(--w-wood-dark); background: var(--w-sand); }
+.warm .star { color: #E3D3A8; }
+.warm .star.on { color: var(--yellow); }
+.warm .modes-title { color: var(--ink-soft); }
+.warm .mode-rules { background: var(--w-cream); border-color: var(--w-edge); border-radius: 20px; }
+.warm .mode-record { color: var(--w-wood-dark); }
+.warm .rush-switch { background: var(--w-cream); }
+.warm button.mini-crew.meet-btn { background: var(--w-cream); border-radius: 22px; box-shadow: 0 5px 0 var(--w-shadow); }
+
+/* ---------- A job: the scene, the side panel, and the coach's speech bubble ---------- */
+.warm .job { position: relative; gap: 14px; padding: 8px 14px 14px; }
+.warm .stage { border: 5px solid var(--w-wood-dark); border-radius: 30px; background: #CFE8EF; box-shadow: 0 6px 0 var(--w-shadow); }
+.warm .panel { width: var(--w-panel); border: 5px solid var(--w-edge); border-radius: 30px; padding: 14px 16px; box-shadow: 0 6px 0 var(--w-shadow); }
+.warm .dots i { width: 16px; height: 16px; background: var(--w-track); border: 0; }
+.warm .dots i.now { background: var(--yellow); border: 3px solid var(--ink); }
+.warm .dots i.done { background: var(--green); border: 0; }
+.warm .lvl { background: var(--w-sand); color: var(--w-wood-dark); }
+.warm .std-btn { background: #E3EEDB; border-color: #3F8F3A; color: #1F5A24; min-height: 44px; padding: 4px 14px 4px 8px; font-size: 14px; }
+.warm .std-ico { background: #3F8F3A; }
+.warm .std-pop { border-color: #3F8F3A; border-radius: 18px; background: var(--w-cream); }
+.warm .std-pop-title { color: #1F5A24; }
+.warm .std-item { border-top-color: var(--w-track); }
+
+/* The coach's bubble: cream, round, no outline, with a name tab. In the panel on narrow windows. */
+.warm .coach { align-items: center; gap: 8px; }
+.warm .coach .avatar { border-radius: 50%; border: 4px solid var(--w-wood); background: #FBE9B7; overflow: hidden; box-shadow: 0 3px 0 var(--w-shadow); box-sizing: border-box; }
+.warm .bubble { background: var(--w-cream); border: 0; border-radius: 24px; padding: 16px 52px 12px 16px; box-shadow: 0 4px 0 var(--w-shadow); }
+.warm .bubble::before { display: none; }
+.warm .coach-name { display: block; position: absolute; left: 14px; top: -13px; background: #F7A23B; color: #3A2413; font-size: 14px; font-weight: 900; line-height: 1.3; padding: 1px 12px; border-radius: 999px; transform: rotate(-4deg); }
+.warm .prompt { font-weight: 800; color: var(--w-wood-dark); }
+.warm .prompt b { color: #A8460A; font-weight: 900; }
+.warm .speak { right: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; background: var(--w-sand); color: var(--ink); }
+.warm .speak svg { width: 24px; height: 24px; }
+
+/* On a wide window the bubble leaves the panel and sits across the top of the scene, large. It is at the top
+   because it tells the student what to do, and eyes land there first (Chris, 2026-12-13).
+   The scene starts 76px lower to make room, so the bubble covers only the scene's empty top margin. */
+@media (min-width: 1181px) {
+  .warm .job .stage { margin-top: 76px; }
+  .warm .job:not(.has-guide) .coach { position: absolute; left: 30px; right: calc(var(--w-panel) + 44px); top: 30px; z-index: 6; align-items: flex-start; gap: 0; pointer-events: none; }
+  .warm .job:not(.has-guide) .coach > * { pointer-events: auto; }
+  .warm .job:not(.has-guide) .coach .avatar { width: 112px; height: 112px; border-width: 5px; position: relative; z-index: 1; }
+  .warm .job:not(.has-guide) .bubble { margin-left: -26px; border-radius: 40px; padding: 22px 76px 18px 46px; min-height: 84px; display: flex; align-items: center; box-shadow: 0 6px 0 var(--w-shadow); }
+  .warm .job:not(.has-guide) .coach-name { left: 40px; top: -16px; font-size: 18px; padding: 2px 18px; box-shadow: 0 2px 0 rgba(74, 47, 27, .25); }
+  .warm .job:not(.has-guide) .prompt { font-size: 22px; line-height: 1.32; }
+  .warm .job:not(.has-guide) .speak { right: 16px; width: 52px; height: 52px; margin-top: -26px; }
+  .warm .job:not(.has-guide) .speak svg { width: 28px; height: 28px; }
+  /* Help and worked examples take the bubble's place, and the question waits in the panel */
+  .warm .job > .guide { left: 30px; right: calc(var(--w-panel) + 44px); top: 14px; bottom: auto; align-items: flex-start; animation-name: warmGuideDown; }
+  /* The note about a supply crate moves down, clear of the bubble */
+  .warm .crate-note { top: auto; bottom: 10px; }
+}
+@keyframes warmGuideDown { from { transform: translateY(-40px); opacity: 0; } }
+@media (min-width: 1181px) and (max-height: 680px) {
+  .warm .job:not(.has-guide) .coach .avatar { width: 96px; height: 96px; }
+  .warm .job:not(.has-guide) .prompt { font-size: 20px; }
+  .warm .job:not(.has-guide) .bubble { padding-top: 18px; padding-bottom: 14px; min-height: 72px; }
+}
+@media (max-width: 1100px) { body.warm { --w-panel: 360px; } }
+@media (max-width: 760px) { .warm .panel { width: auto; } }
+@media (max-width: 1180px) { .warm .job > .guide { left: 24px; right: calc(var(--w-panel) + 38px); bottom: 24px; } }
+
+/* Help over the scene */
+.warm .guide-bubble { background: var(--w-cream); border: 0; border-radius: 30px; padding: 16px 20px; box-shadow: 0 6px 0 var(--w-shadow); }
+.warm .guide.reveal .guide-bubble { background: #E8F3E0; }
+.warm .guide.example .guide-bubble, .warm .guide.together .guide-bubble { background: var(--paper); }
+.warm .guide-title { border: 0; background: #F7A23B; color: #3A2413; }
+.warm .guide.reveal .guide-title { background: #fff; }
+.warm .guide-text b { color: #A8460A; }
+.warm .guide-pic { filter: drop-shadow(0 3px 0 var(--w-shadow)); }
+.warm .ex-steps { background: #fff; border-color: var(--w-track); border-radius: 16px; }
+.warm .cheer-streak { background: var(--ink); }
+
+/* Answers */
+.warm .feedback { border-radius: 18px; }
+.warm .feedback.hint { background: var(--w-sand); color: var(--w-wood-dark); border-color: var(--w-edge); }
+.warm .feedback.reveal { background: #E8F3E0; color: #1F5A24; border-color: #A9CFA0; }
+.warm .np-display { background: var(--w-cream); border-width: 4px; border-radius: 20px; }
+.warm .np-display.empty .np-value { color: #D2BF94; }
+.warm .np-key { background: var(--paper); border-color: var(--w-wood); border-radius: 16px; box-shadow: 0 4px 0 var(--w-wood); }
+.warm .np-key:active { box-shadow: 0 1px 0 var(--w-wood); }
+.warm .np-key.del { background: var(--w-sand); }
+.warm .np-key.ok { background: var(--green); border-color: #1B5E36; box-shadow: 0 4px 0 #1B5E36; text-shadow: 0 1px 0 #1B5E36; }
+
+/* ---------- Windows that pop up ---------- */
+.warm .modal { background: rgba(74, 47, 27, .5); }
+.warm .modal-box { background: var(--w-cream); border: 6px solid var(--w-edge); border-radius: 40px; }
+.warm .tip { color: var(--ink-soft); }
+
+/* The cheer: the coach hops out of the bubble's picture to cheer, so only one of them shows */
+.warm .guide-pic .avatar { border-radius: 50%; border: 5px solid var(--w-wood); background: #FBE9B7; overflow: hidden; box-sizing: border-box; }
+@media (min-width: 1181px) {
+  .warm .job:has(.cheer:not(.out)) .coach .avatar { opacity: 0; }
+  .warm .coach .avatar { transition: opacity .2s; }
+}
+
+/* Build-It Crew's house job */
+.warm .stepper { background: var(--w-cream); border-color: var(--w-edge); border-radius: 20px; }
+.warm .step-btn { border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+.warm .receipt { background: var(--w-cream); border-color: var(--w-wood); border-radius: 16px; }
+.warm .bubble b { color: #A8460A; }
+.warm .panel > .coach { margin-top: 8px; }
+
+/* The speech bubble stands out from the cream page: near-white, with a wood-brown outline and a deeper shadow (Chris, 2026-12-13) */
+.warm .bubble, .warm .guide-bubble { background: #FFFEF8; border: 4px solid var(--w-wood); box-shadow: 0 6px 0 rgba(74, 47, 27, .4); }
+.warm .guide.reveal .guide-bubble { background: #F1F8EC; }
+.warm .coach-name { border: 3px solid var(--w-wood-dark); top: -18px; }
+@media (min-width: 1181px) { .warm .job:not(.has-guide) .coach-name { top: -22px; } }
+
+/* The Standard chip shows a plus so it looks tappable, and a minus while its list is open */
+/* The plus and minus are drawn as two bars, not typed, so they sit exactly in the middle in every font */
+.warm .std-btn::after { content: ""; flex: none; width: 24px; height: 24px; margin-left: 4px; border-radius: 50%;
+  background: linear-gradient(#fff, #fff) center / 12px 3px no-repeat, linear-gradient(#fff, #fff) center / 3px 12px no-repeat, #3F8F3A; }
+.warm .std-btn[aria-expanded="true"]::after { background: linear-gradient(#fff, #fff) center / 12px 3px no-repeat, #3F8F3A; }
+.warm .std-ico { display: none; }
+.warm .std-btn { padding-left: 14px; }
+
+/* The first standard in kid-friendly words, under the chip, when the bubble is out of the panel and there is room.
+   Tapping the chip still opens the full list, and the line hides while it is open. */
+@media (min-width: 1181px) {
+  .warm .panel .std { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .warm .panel .std:not(.open) .std-line { display: block; flex: 1 1 200px; margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3; color: #1F5A24; }
+  .warm .panel .std.open { align-items: flex-start; flex-direction: column; }
+}
+
+/* ---------- The other games ---------- */
+@media (min-width: 1181px) {
+  /* Signal Squad's flat pictures start below the coach's bubble, so no label or grid hides under it */
+  .ss.warm .job .stage-svg { box-sizing: border-box; padding-top: 68px; }
+  /* Clinic Rush: the clinic's number moves to the bottom corner, clear of the coach's picture */
+  .warm .cr-badge { top: auto; bottom: 10px; }
+  /* Signs drawn at the top of a scene (class "top-sign") slide down, clear of the bubble */
+  .warm .job .top-sign { translate: 0 60px; }
+  /* A career mini game has no coach bubble across the top, so its scene starts at the top */
+  .warm.mini .job .stage { margin-top: 0; }
+}
+/* Signal Squad's code box and arrow keys */
+.warm .prog-box { background: var(--paper); border-color: var(--w-wood); border-radius: 18px; }
+.warm .dir-btn { background: var(--paper); border-color: var(--w-wood); border-radius: 14px; box-shadow: 0 4px 0 var(--w-wood); }
+.warm .dir-btn:active { box-shadow: 0 1px 0 var(--w-wood); }
+.warm .dir-btn:hover { background: var(--w-cream); }
+.warm .dir-btn.del { background: var(--w-sand); }
+/* Clinic Rush's map */
+.warm .cr-map { border-color: var(--w-wood); border-radius: 18px; }
+/* The career mini game's card on the job board */
+.warm .mini-card { background: var(--paper); border-color: var(--w-wood); border-radius: 30px; box-shadow: 0 6px 0 var(--w-shadow); }
+.warm .mini-card.locked { background: var(--w-cream); border-color: var(--w-edge); box-shadow: none; }
+.warm .mini-part { background: var(--paper); border-color: var(--w-track); }
+/* Clinic Rush hides the name tab when a staff member with no name is talking */
+.warm .coach-name[hidden] { display: none; }

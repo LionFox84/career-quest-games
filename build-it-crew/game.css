@@ -1,0 +1,70 @@
+/* Build-It Crew: stage pieces for fence, tile, and house jobs */
+/* Stage pieces */
+.lbl text { font-family: inherit; }
+.spot-guide { stroke: #fff; stroke-width: 5; stroke-dasharray: 8 7; stroke-linecap: round; animation: march 1s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -30; } }
+.spot-hit { stroke: transparent; stroke-width: 34; stroke-linecap: round; cursor: pointer; }
+.spot:hover .spot-guide, .spot:focus .spot-guide { stroke: var(--yellow); stroke-width: 7; }
+.spot.used .spot-guide { display: none; }
+.spot.used .spot-hit { cursor: default; }
+.fence-piece { animation: popIn .22s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes popIn { from { transform: scale(.3); opacity: 0; } }
+.posts circle { opacity: 0; transition: opacity .3s .9s; }
+.posts.show circle { opacity: 1; }
+.cell { fill: transparent; cursor: pointer; }
+.cell:hover, .cell:focus { fill: rgba(45,108,223,.15); }
+.tile { animation: popIn .2s ease-out; transform-box: fill-box; transform-origin: center; }
+
+/* House job */
+.design { display: flex; flex-direction: column; gap: 10px; }
+.stepper { display: grid; grid-template-columns: 1fr 56px 96px 56px; align-items: center; gap: 8px;
+  background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; }
+.step-label { font-weight: 900; font-size: 19px; }
+.step-btn { height: 52px; border-radius: 12px; border: 3px solid var(--ink); background: var(--yellow); font-size: 30px; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 rgba(31,42,68,.18); }
+.step-val { text-align: center; font-size: 24px; font-weight: 900; }
+.receipt { background: #fff; border: 3px dashed #9AA4B8; border-radius: 12px; padding: 6px 12px; font-size: 15px; }
+.r-row { display: flex; justify-content: space-between; padding: 1px 0; font-weight: 700; }
+.r-row.total { border-top: 2px solid var(--ink); margin-top: 3px; padding-top: 4px; font-size: 19px; font-weight: 900; }
+.r-row.budget { color: var(--ink-soft); }
+.receipt.over .r-row.total { color: var(--red); }
+.brace-work { display: flex; flex-direction: column; gap: 10px; }
+.brace-work .btn-row .btn.big { width: auto; }
+.slot { cursor: pointer; }
+.slot-hit { fill: transparent; }
+.slot-dot { fill: #fff; stroke: var(--orange); stroke-width: 3; stroke-dasharray: 4 3; }
+.slot:hover .slot-dot, .slot:focus .slot-dot { fill: var(--yellow); }
+.slot.on .slot-dot { display: none; }
+.slots.locked .slot { pointer-events: none; }
+.brace { animation: popIn .2s ease-out; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.weak-wall { stroke: var(--red); stroke-width: 14; stroke-linecap: round; opacity: .85; animation: blink .5s 3; }
+@keyframes blink { 50% { opacity: .2; } }
+.wall-tag { pointer-events: none; }
+.wall-tag.short rect, .wall-tag.none rect { stroke-width: 3; }
+.house.passed .wall-tags { display: none; }
+.crack { stroke: #1F2A44; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.house { transform-box: fill-box; transform-origin: center; }
+.house.quake { animation: quake .17s linear infinite; }
+@keyframes quake {
+  0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-7px, 2px) rotate(-.6deg); }
+  50% { transform: translate(6px, -2px) rotate(.5deg); } 75% { transform: translate(-4px, -1px) rotate(-.3deg); } 100% { transform: translate(0, 0) rotate(0); }
+}
+.quake-stage { animation: quake .2s linear infinite; }
+.house.passed .walls { stroke: #2E7D32; transition: stroke .4s; }
+
+
+/* ---------- 3D stage (see js/scenes-bic.js and ../valley-grower/js/vg3d.js) ---------- */
+.stage.vg3d { background: #8DB56B; }
+.vg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.vg3d .stage-svg { position: relative; }
+.stage.vg3d .spot-guide { stroke: #FFFDF7; stroke-width: 6; filter: drop-shadow(0 1px 0 rgba(31,42,68,.45)); }
+.stage.vg3d .spot:hover .spot-guide, .stage.vg3d .spot:focus .spot-guide { stroke: var(--yellow); stroke-width: 8; }
+.stage.vg3d .cell:hover, .stage.vg3d .cell:focus { fill: rgba(255, 200, 61, .35); }
+.stage.vg3d .cell:focus, .stage.vg3d .spot:focus { outline: none; }
+.stage.vg3d .cell:focus-visible { stroke: var(--blue); stroke-width: 4; }
+.stage.vg3d .slot-dot { stroke-width: 3.5; }
+.stage.vg3d .house.passed .slots { display: none; }
+.stage.vg3d .weak-wall { stroke-width: 12; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+.stage.vg3d .crack { stroke-width: 5; filter: drop-shadow(0 0 1.5px #fff); }
+/* The celebration moves the camera, so the labels laid over the old view fade out (js/cheer-bic.js) */
+.stage.vg3d .stage-svg { transition: opacity .5s; }
+.stage.vg3d.bic-cheer .stage-svg { opacity: 0; pointer-events: none; }

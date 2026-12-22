@@ -1,0 +1,85 @@
+/* Signal Squad: stage pieces for the light code, sprite, and robot jobs */
+body.ss { background: #ECEBFA; }
+body.ss .btn.primary, body.ss .board-btn { background: #FFD23F; border-color: var(--ink); }
+body.ss .btn.primary:hover { background: #FFE07A; }
+body.ss .board-btn { border-color: #FFD23F; }
+body.ss .title-card h1::after { background: repeating-linear-gradient(-45deg, #5C6BC0 0 18px, #43C59E 18px 36px); }
+body.ss .job-card::before { background: rgba(92, 107, 192, .9); }
+body.ss .dots i.now { background: #FFD23F; border-color: #B7791F; }
+body.ss .stage { background: #1B2440; }
+.btn:disabled { opacity: .55; cursor: default; }
+.stage-svg text { font-family: inherit; }
+
+/* Lights */
+.bulb.tappable { cursor: pointer; }
+.bulb.tappable:hover .bulb-glass, .bulb.tappable:focus .bulb-glass { stroke: #fff; stroke-width: 6; }
+.bulb:focus { outline: none; }
+.bulb.on .bulb-glow { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .5; } }
+
+/* Pixels */
+.px { fill: #26325A; stroke: #3A4668; stroke-width: 1.5; }
+.px[data-paint] { cursor: pointer; }
+.px[data-paint]:hover, .px[data-paint]:focus { stroke: #FFD23F; stroke-width: 3; outline: none; }
+.px.on { stroke: rgba(255, 255, 255, .5); }
+.px.fixed:not(.on) { fill: #1A2242; }
+.px.wrong { stroke: #FF6B6B; stroke-width: 4; stroke-dasharray: 6 4; }
+.row-code rect { fill: #26325A; stroke: #5C6BC0; stroke-width: 2.5; }
+.row-code text { fill: #E8EEFF; }
+.row-code.ok rect { fill: #1E5E4B; stroke: #43C59E; }
+.row-code.bad rect { fill: #5A2A3A; stroke: #FF6B6B; }
+.sym-line { stroke: #FFB347; stroke-width: 5; stroke-dasharray: 12 9; stroke-linecap: round; }
+
+/* Robot */
+.bot-move { transition: transform .3s ease-in-out; }
+.bot-move.instant { transition: none; }
+.bot-in.bonk { animation: bonk .45s ease-out; }
+@keyframes bonk { 25% { transform: translate(var(--bx), var(--by)); } 50% { transform: translate(0, 0); } 70% { transform: translate(calc(var(--bx) / 2), calc(var(--by) / 2)); } }
+.bot-trail { stroke: #7CF3D0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.bot-trail.plan { stroke: #FFD23F; stroke-dasharray: 4 12; opacity: .9; }
+.goal-chip { animation: chipPulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes chipPulse { 50% { transform: scale(1.08); } }
+.goal-chip.got { animation: none; opacity: .25; }
+
+/* Code editor */
+.prog-box { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin-bottom: 6px; }
+.prog-count { color: var(--ink-soft); font-weight: 800; font-size: 14px; }
+.prog { display: flex; flex-wrap: wrap; gap: 5px; min-height: 44px; align-items: center; }
+.prog-empty { color: var(--ink-soft); font-weight: 700; font-size: 15px; }
+.cmd { position: relative; width: 40px; height: 42px; border: 2.5px solid var(--ink); border-radius: 9px; background: #E8EAF6; font-size: 22px; font-weight: 900; line-height: 1; padding: 6px 0 0; }
+.cmd i { position: absolute; top: 1px; left: 4px; font-size: 10px; font-style: normal; color: var(--ink-soft); }
+.cmd.sel { background: #FFD23F; box-shadow: 0 0 0 3px #5C6BC0; }
+.cmd.now { background: #7CF3D0; }
+.cmd.bad { background: #FFB3B3; border-color: var(--red); animation: shake .35s; }
+.dpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.dir-btn { height: 52px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; font-size: 26px; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 rgba(31, 42, 68, .18); }
+.dir-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(31, 42, 68, .18); }
+.dir-btn:hover { background: #E8EAF6; }
+.dir-btn.del { background: #F1F3F8; font-size: 22px; }
+
+@media (max-height: 680px) {
+  .dir-btn { height: 46px; }
+  .cmd { width: 36px; height: 38px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulb.on .bulb-glow, .goal-chip { animation: none; }
+}
+
+
+/* ---------- Lines of symmetry: the fold demo and the "try a fold line" buttons (js/job-sprite.js) ---------- */
+.try-line { stroke: #FFFFFF; stroke-width: 5; stroke-dasharray: 4 10; stroke-linecap: round; opacity: .95; pointer-events: none; }
+.fold-btn { cursor: pointer; }
+.fold-btn > rect:first-child { fill: #26325A; stroke: #5C6BC0; stroke-width: 4; }
+.fold-btn:hover > rect:first-child, .fold-btn:focus > rect:first-child { stroke: #FFD23F; }
+.fold-btn:focus { outline: none; }
+.fold-btn[aria-pressed="true"] > rect:first-child { fill: #3A2F6B; stroke: #FFD23F; }
+.fold-ico { fill: #B39DDB; }
+.fold-mark { stroke: #FFFFFF; stroke-width: 5; stroke-dasharray: 3 7; stroke-linecap: round; }
+.fold-half rect { fill: #FFD23F; opacity: .75; }
+.fold-half { animation: foldOver 2.8s ease-in-out infinite alternate; }
+@keyframes foldOver { 0%, 25% { transform: scaleX(1); } 75%, 100% { transform: scaleX(-1); } }
+.sym-line.fold-in { animation: foldIn .9s ease-out backwards; }
+@keyframes foldIn { from { transform: translateX(-260px); opacity: 0; } }
+.ex-pic .pix > rect:first-child { stroke-width: 6; }
+@media (prefers-reduced-motion: reduce) { .fold-half { transform: scaleX(-1); } }
