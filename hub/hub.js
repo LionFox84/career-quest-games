@@ -1,11 +1,11 @@
 /* Game chooser: the Career Phone (since 2026-12-13).
-   A phone with one app for each game, plus Badges, Passport, and two apps that open later (Town Map, Closet).
+   A phone with one app for each game, with open spots for the next games. Badges, Passport, and Teachers sit on the
+   dock along the bottom (since 2026-12-22).
    Tapping an app opens its page beside the phone. Kristen talks in one speech bubble at the top. She is a nod to the
    CTE director for Fresno Unified (cast ID HUB-KRISTEN, picture in hub/pics-hub.js).
    The game apps show an object in the style of the logo (hard hat, tractor, robot, clinic), not a person.
 
-   The phone is built to become fast travel if a walkable town is added later: every app is one entry in APPS with a
-   state ("open" or "later"), so a town would only change how an entry becomes open. Today every game is open.
+   Every app is one entry in APPS, and every game is open from the start.
 
    Each game's jobs, careers, and schools come from that game's own js/game.js (see hub/collect.js).
    Stars, careers met, and replay records are read from each game's save. The phone keeps one small save of its own
@@ -83,10 +83,7 @@
   const ICON = {
     badges: () => glyph(s("path", { d: "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" })),
     passport: () => glyph([s("rect", { x: 5, y: 2.5, width: 14, height: 19, rx: 2.5 }), s("circle", { cx: 12, cy: 10, r: 3.2, fill: "none" }), s("path", { d: "M8.5 17h7", fill: "none" })]),
-    map: () => glyph([s("path", { d: "M12 21.5s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" }), s("circle", { cx: 12, cy: 10.2, r: 2.4, fill: "#E9D9B5" })], { stroke: "#6E5138" }),
-    closet: () => glyph(s("path", { d: "M8.5 3.5L3 7l2.2 3.5 1.8-1V20.5h10V9.5l1.8 1L21 7l-5.5-3.5a3.5 3.5 0 0 1-7 0z" }), { stroke: "#6E5138" }),
     teach: () => glyph([s("path", { d: "M12 4L2 9l10 5 10-5z" }), s("path", { d: "M6 11.5V16c1.5 1.5 3.6 2.2 6 2.2s4.5-.7 6-2.2v-4.5", fill: "none" })]),
-    lock: () => glyph([s("rect", { x: 4.5, y: 10.5, width: 15, height: 10.5, rx: 3 }), s("path", { d: "M8 10.5V7.5a4 4 0 0 1 8 0v3", fill: "none" })], { fill: "#F3DFA6", stroke: "#5F3B20", class: "cq-lock" }),
     check: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", width: 18, height: 18 }, s("path", { d: "M4 12.5l5 5L20 6.5" }))
   };
 
@@ -125,17 +122,16 @@
   /* Kristen's picture is taken of her 3D character. The flat drawing is only for when the picture file is missing. */
   const kristen = art.withPic(KIT.hubPics, "kristen", "#FBE9B7", () => art.person({ hatStyle: "none", skin: "#C68642", hair: "#3E2723", shirt: "#2F3E5C", stripes: false, bg: "#FBE9B7" }));
 
-  /* ---------- The apps on the phone. "later" apps show a lock and a short note. ---------- */
-  const APPS = GAMES.map((g) => ({ id: g.id, game: g, state: "open", name: () => t("g_" + g.id), tile: g.tile, icon: GAME_ICON[g.id] }))
+  /* ---------- The apps on the phone ---------- */
+  const APPS = GAMES.map((g) => ({ id: g.id, game: g, name: () => t("g_" + g.id), tile: g.tile, icon: GAME_ICON[g.id] }))
     .concat([
-      { id: "badges", state: "open", name: () => t("hp_badges"), tile: "#F7943A", icon: ICON.badges },
-      { id: "passport", state: "open", name: () => t("hp_passport"), tile: "#6DAE5A", icon: ICON.passport },
-      { id: "map", state: "later", name: () => t("hp_map"), tile: "#E9D9B5", icon: ICON.map, text: "hp_map_text" },
-      { id: "closet", state: "later", name: () => t("hp_closet"), tile: "#E9D9B5", icon: ICON.closet, text: "hp_closet_text" },
-      { id: "teach", state: "open", name: () => t("hp_teach"), tile: "#C9B7F0", icon: ICON.teach, run: teacherInfo }
+      { id: "badges", name: () => t("hp_badges"), tile: "#F7943A", icon: ICON.badges },
+      { id: "passport", name: () => t("hp_passport"), tile: "#6DAE5A", icon: ICON.passport },
+      { id: "teach", name: () => t("hp_teach"), tile: "#C9B7F0", icon: ICON.teach, run: teacherInfo }
     ]);
-  /* The bottom row sits on the phone's dock, like the apps that stay put on a real phone */
-  const DOCK = 3;
+  /* The apps that are not games sit on the phone's dock, like the apps that stay put on a real phone. The space above it
+     holds six games. A spot with no game yet is an empty outline, and it fills in when a game is added to GAMES. */
+  const GAME_SPOTS = 6;
   let sel = APPS.some((a) => a.id === hub.app && !a.run) ? hub.app : "bic";
 
   /* The top corner: language, sound, and read-aloud (the Demo button adds itself, see shared/demo.js) */
@@ -260,10 +256,6 @@
           h("b", {}, x.name), x.on ? h("i", { "aria-hidden": "true" }, "★") : null, x.on ? h("span", { class: "sr-only" }, " " + t("hp_stamped")) : null)))));
   }
 
-  function laterPage(app) {
-    return h("div", { class: "cq-later" }, ICON.lock(), h("span", { class: "cq-tag" }, t("hp_soon")), h("h2", {}, app.name()), h("p", {}, t(app.text)));
-  }
-
   function teacherInfo() {
     let m;
     const rows = [
@@ -295,17 +287,17 @@
     document.title = t("app_title");
     const all = GAMES.map(progress), list = badgeList(all), ready = list.filter((b) => b.ready).length;
     const app = APPS.find((a) => a.id === sel) || APPS[0];
-    const line = t(app.game ? "hp_line_home" : app.state === "later" ? "hp_line_later" : sel === "passport" ? "hp_line_passport" : ready ? "hp_line_ready" : "hp_line_badges");
+    const line = t(app.game ? "hp_line_home" : sel === "passport" ? "hp_line_passport" : ready ? "hp_line_ready" : "hp_line_badges");
     const open = (a) => () => {
       sfx.tap();
       if (a.run) return a.run();
       sel = a.id; hub.app = a.id; saveHub(); render(a.id);
     };
     const appBtn = (a) =>
-      h("button", { type: "button", class: "cq-app" + (a.id === sel ? " on" : "") + (a.state === "later" ? " later" : ""), "data-app": a.id, "aria-current": a.id === sel ? "page" : null, onclick: open(a) },
+      h("button", { type: "button", class: "cq-app" + (a.id === sel ? " on" : ""), "data-app": a.id, "aria-current": a.id === sel ? "page" : null, onclick: open(a) },
         h("span", { class: "cq-tile", style: "background:" + a.tile }, a.icon(),
           a.id === "badges" && ready ? h("span", { class: "cq-dot", "aria-label": t("hp_ready_n", { n: ready }) }, ready) : null),
-        h("span", { class: "cq-lbl" }, a.name(), a.state === "later" ? h("span", { class: "sr-only" }, " (" + t("hp_soon") + ")") : null));
+        h("span", { class: "cq-lbl" }, a.name()));
     const el = document.getElementById("screen");
     /* Badges is a long list, so its page may use the whole window. Every other page stops growing (see hub.css). */
     el.replaceChildren(h("section", { class: "cq" + (sel === "badges" ? " tall" : "") },
@@ -321,8 +313,9 @@
                 s("rect", { x: 25, y: 2.5, width: 17, height: 10, rx: 3, fill: "none", "stroke-width": 1.6, stroke: "currentColor" }), s("rect", { x: 27.3, y: 4.8, width: 10, height: 5.4, rx: 1.2 }), s("rect", { x: 43.2, y: 5.5, width: 2, height: 4, rx: 1 }))),
             h("div", { class: "cq-ph-label" }, t("hp_phone")),
             h("div", { class: "cq-ph-name" }, app.name()),
-            h("div", { class: "cq-apps" }, APPS.slice(0, APPS.length - DOCK).map(appBtn)),
-            h("div", { class: "cq-apps cq-dock" }, APPS.slice(APPS.length - DOCK).map(appBtn)),
+            h("div", { class: "cq-apps" }, APPS.filter((a) => a.game).map(appBtn),
+              Array.from({ length: Math.max(0, GAME_SPOTS - GAMES.length) }, () => h("span", { class: "cq-spot", "aria-hidden": "true" }))),
+            h("div", { class: "cq-apps cq-dock" }, APPS.filter((a) => !a.game).map(appBtn)),
             h("span", { class: "cq-ph-home", "aria-hidden": "true" })))),
       h("div", { class: "cq-right" },
         h("div", { class: "cq-top" },
@@ -332,7 +325,7 @@
             h("p", {}, line),
             KIT.canSpeak ? h("button", { type: "button", class: "cq-speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: () => KIT.speak(line) }, KIT.speakerIcon()) : null)),
         h("div", { class: "cq-panel", role: "region", "aria-label": app.name() },
-          app.game ? gamePage(app.game, all[GAMES.indexOf(app.game)]) : sel === "badges" ? badgesPage(list) : sel === "passport" ? passportPage(all, list) : laterPage(app)))));
+          app.game ? gamePage(app.game, all[GAMES.indexOf(app.game)]) : sel === "badges" ? badgesPage(list) : passportPage(all, list)))));
     if (typeof keepFocus === "string") { const b = el.querySelector(`[data-app="${keepFocus}"]`); if (b) b.focus({ preventScroll: true }); }
     if (store.s.settings.autoRead && !quiet) KIT.speak(app.name() + ". " + line);
   }
