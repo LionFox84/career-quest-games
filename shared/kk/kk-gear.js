@@ -150,7 +150,7 @@
       g.attach(new T.Mesh(geo, mat), "head");
     },
     /* mustache: for the clean-shaven heads */
-    mustache(g, c) { const h = c.kk.colors.hair, b = B(); [-1, 1].forEach((s) => b.p("ball", h, 0.2, 0.08, 0.08, s * 0.085, 1.525, 0.475, 0, 0, s * -0.32)); g.attach(mesh(b), "head"); },
+    mustache(g, c) { const h = c.kk.colors.hair, b = B(); [-1, 1].forEach((s) => b.p("ball", h, 0.19, 0.075, 0.08, s * 0.072, 1.437, 0.452, 0, s * 0.2, s * -0.24)); g.attach(mesh(b), "head"); },
     /* beanie: a knit cap with a folded cuff and a pom-pom */
     beanie(g, c) { const col = (c.tint && c.tint.beanie) || "#C0607B"; g.attach(group(dome(col, 1.16, 0.5, 1.2, BRIM), mesh(B().p("cyl", shade(col, 0.82), 1.27, 0.17, 1.31, 0, BRIM + 0.04, 0).p("ball", shade(col, 1.25), 0.22, 0.22, 0.22, 0, BRIM + 0.52, 0))), "head"); },
     /* ----- Chest ----- */
@@ -267,6 +267,13 @@
   /* Every closed hat has a lining that runs in to the head, so there is no gap over short hair or a bald head */
   const LINING = 0.4;
   const SOFT = {
+    /* A mustache in one piece. It lies on the curve of the face between the nose and the mouth: full on each side,
+       a little thinner under the nose, and down to a soft point past the corners of the mouth. */
+    mustache(g, c) {
+      const K = V.clay, W = 0.158, pts = [];
+      for (let i = 0; i <= 16; i++) { const u = i / 8 - 1, x = u * W, y = 1.452 + 0.012 * Math.sin(Math.min(1, Math.abs(u) * 2) * Q) - 0.036 * Math.pow(Math.abs(u), 2.2); pts.push([x, y, faceZ(x, y) + 0.004]); }
+      g.attach(clayMesh((b) => b.put(K.tube(pts, (v) => { const a = Math.abs(v * 2 - 1); return a < 0.35 ? 0.023 + 0.012 * Math.sin(a / 0.35 * Q) : 0.013 + 0.022 * Math.cos((a - 0.35) / 0.65 * Q); }, 10), c.kk.colors.hair)), "head");
+    },
     /* A hard hat turned as one smooth shell: a round dome, a rolled brim that is longer in front, and three ribs. It sits level. */
     hardhat(g, c) {
       const K = V.clay, color = c.hat || "#FFC83D", R = 0.6, H = 0.46, prof = [];
@@ -369,11 +376,13 @@
   };
   KIT.kkMoods = Object.keys(MOODS);
   /* Each head's mouth: how high it is, how big, and how far it stands off the face. The bearded heads have less room. */
-  const MOUTH = { Knight: [1.436, 1, 0], Mage: [1.446, 1, 0], Rogue: [1.446, 1, 0], Ranger: [1.414, 0.82, 0.014], Barbarian: [1.4, 0.86, 0.042] };
+  const MOUTH = { Knight: [1.436, 1, 0], Mage: [1.446, 1, 0], Rogue: [1.446, 1, 0], Ranger: [1.394, 0.76, 0.014], Barbarian: [1.4, 0.86, 0.042] };
+  /* Under a mustache the mouth sits a little lower and smaller, so the smile and teeth show below it */
+  const UNDER = { low: 0.036, wide: 0.9 };
   /* One feeling on one kind of head is one shape, made the first time it is needed and shared by everyone who has it */
   const faces = {};
-  function faceShape(head, hair, name, shut, fine) {
-    const id = [head, hair, name, shut ? 1 : 0, fine ? 1 : 0].join("/");
+  function faceShape(head, hair, name, shut, fine, stache) {
+    const id = [head, hair, name, shut ? 1 : 0, fine ? 1 : 0, stache ? 1 : 0].join("/");
     if (faces[id]) return faces[id];
     const K = V.clay, mood = MOODS[name], lash = head === "Mage" || head === "Rogue", b = V.Clay(), DARK = "#231A18", LIP = head === "Barbarian" ? "#C98374" : "#7A3A30", closed = shut || mood.open < 0.25, n = fine ? 8 : 5;
     const ball = (nu, nv) => K.surf(nu, nv, (u, v) => { const a = u * TAU, p = v * Math.PI; return [Math.cos(a) * Math.sin(p), Math.cos(p), -Math.sin(a) * Math.sin(p)]; }, true);
@@ -398,7 +407,7 @@
       const [up, tilt] = mood.brows[i], bx = sd * 0.2, by = 1.757;
       put(bx, by + up, faceZ(bx, by) + 0.004, sd * 0.36, 0, -sd * tilt, 1, 1, () => b.put(K.tube([[-0.092, -0.016, -0.012], [-0.055, 0.006, 0.004], [0, 0.017, 0.012], [0.055, 0.006, 0.004], [0.092, -0.016, -0.014]], (v) => 0.01 + (lash ? 0.0165 : 0.021) * Math.sin(Math.PI * (0.12 + v * 0.76)), n), hair));
     });
-    const [low, wide, off] = MOUTH[head] || MOUTH.Knight, shape = mood.mouth, laugh = shape === "laugh", y = low + (shape === "smile" || shape === "hmm" ? 0.012 : 0.022) * wide, k = wide * (laugh ? 1.16 : 1);
+    const [low0, wide0, off] = MOUTH[head] || MOUTH.Knight, low = low0 - (stache ? UNDER.low : 0), wide = wide0 * (stache ? UNDER.wide : 1), shape = mood.mouth, laugh = shape === "laugh", y = low + (shape === "smile" || shape === "hmm" ? 0.012 : 0.022) * wide, k = wide * (laugh ? 1.16 : 1);
     put(shape === "hmm" ? 0.02 : 0, y, faceZ(0, y) + 0.005 + off, 0, 0.12, 0, k, k, () => {
       const line = (pts, r) => b.put(K.tube(pts, (v) => r * (0.55 + 0.45 * Math.sin(Math.PI * v)), n), LIP);
       const curve = (w, d, m) => Array.from({ length: m }, (_, i) => { const u = i / (m - 1) * 2 - 1; return [u * w, u * u * d - d, -Math.abs(u) * u * u * w * 0.2]; });
@@ -414,12 +423,12 @@
     return (faces[id] = b.geo());
   }
   function clayFace(k, c, fine) {
-    const head = c.kk.parts[0].split("_")[0], hair = c.kk.colors.hair || "#3A2A20", m = new T.Mesh(faceShape(head, hair, "calm", false, fine), mat), nod = k.bend("head", ["head"]), level = (c.extras || []).includes("hardhat");
+    const head = c.kk.parts[0].split("_")[0], hair = c.kk.colors.hair || "#3A2A20", stache = (c.extras || []).includes("mustache"), m = new T.Mesh(faceShape(head, hair, "calm", false, fine, stache), mat), nod = k.bend("head", ["head"]), level = (c.extras || []).includes("hardhat");
     let held = null, now = "calm", shut = false, last = 0, turns = 0;
     const seed = Array.from(c.id + hair + c.kk.colors.top).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7), REST = { idle: 1, sit: 1 };
     m.userData.face = m.userData.noCast = true;   // small and close to the skin, so it makes no shadow of its own
     k.attach(m, "head").name = "face, on head";
-    const show = (name, eyes) => { if (name === now && eyes === shut) return; now = name; shut = eyes; m.geometry = faceShape(head, hair, name, eyes, fine); };
+    const show = (name, eyes) => { if (name === now && eyes === shut) return; now = name; shut = eyes; m.geometry = faceShape(head, hair, name, eyes, fine, stache); };
     const tilt = () => { nod.rz = level ? 0 : MOODS[now].tilt || 0; };   // a hard hat sits level, so that person's head stays straight
     k.mood = (name) => { held = MOODS[name] ? name : null; show(held || "calm", false); tilt(); };
     /* Called by k.play. A blink is one frame long, once in every two or three times through the clip. It never falls on
