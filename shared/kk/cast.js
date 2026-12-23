@@ -9,6 +9,7 @@ window.GAMES = {
   vg: { name: "Valley Grower", style: "3D clay" },
   bic: { name: "Build-It Crew", style: "2D gameplay, 3D character pictures" },
   ss: { name: "Signal Squad", style: "2D gameplay, 3D character pictures" },
+  ou: { name: "Order Up!", style: "3D clay" },
   hub: { name: "Career Phone (game chooser)", style: "3D character picture" },
   mini: { name: "Career mini games", style: "3D in the scene, and pictures of the 3D character everywhere else" },
   kit: { name: "Shared parts", style: "Base bodies and props" }
@@ -151,6 +152,10 @@ window.STATUS = {
     kk: kk("Rogue", "Rogue", person(S[5], "#2B1B12", "#3F4652", WHITE), polo("#00897B", "#B2DFDB")), notes: "Teal polo, round glasses, and a phone showing an app mock-up." });
   add({ id: "SS-ROBOTICS", game: "ss", name: "Robotics Engineer", status: "pic", extras: ["goggles", "robot"],
     kk: kk("Barbarian", "Rogue", person(S[2], "#3E2723", "#58677A", BLACK), coveralls("#455A64", null, "#43C59E"), { boots: true }), notes: "Slate coveralls with a green patch, safety goggles, work boots, and a small robot." });
+
+  /* ---------- Order Up! ---------- */
+  add({ id: "OU-COACH", game: "ou", name: "Nico (food truck owner, coach)", status: "world", extras: ["mustache", "apron"],
+    kk: kk("Knight", "Rogue", person(S[3], "#2B1B12", DENIM, BLACK), striped("#D9604F", "#F4F1EA")), notes: "Red T-shirt with a cream stripe, brown apron, jeans, and a mustache. Owns the food truck, stands in the kitchen, and guides the player." });
 
   /* Sample walk-in patients. The game makes each patient as it goes (game/clinic-rush/js/kk-people.js) from a name,
      the color lists in world.js, and everyday() above, so no two clinics have the same people. These twelve are fixed

@@ -64,7 +64,7 @@ KIT_addStrings({
     std_ESS3_2: "Compare ways to protect people from natural hazards like earthquakes.",
     std_ESS3_2_code: "Science 4-ESS3-2",
 
-    f1_prompt: "Mr. Lee's garden needs a fence to keep the rabbits out. Tap or drag along the dashed lines to build the fence. Each piece is <b>1 foot</b> long.",
+    f1_prompt: "Mr. Lee's garden needs a fence to keep the rabbits out. Choose spots or drag along the dashed lines to build the fence. Each piece is <b>1 foot</b> long.",
     f1_ask: "The fence is done! How many feet of fence did you use?",
     f1_h1: "Count the fence pieces. Each piece is 1 foot.",
     f1_h2: "Count each side: {w} on top, {h} on the right, {w} on the bottom, {h} on the left.",
@@ -85,7 +85,7 @@ KIT_addStrings({
     t_spot: "Tile spot",
     f_done_msg: "Mr. Lee says thanks! Carpenters use perimeter to know how much fence, trim, or framing to buy.",
 
-    t1_prompt: "This bathroom floor needs new tiles. Each tile is <b>1 square foot</b>. Tap or drag to cover the whole floor.",
+    t1_prompt: "This bathroom floor needs new tiles. Each tile is <b>1 square foot</b>. Choose squares or drag to cover the whole floor.",
     t1_ask: "The floor is covered! How many square feet is the floor?",
     t1_h1: "Count the tiles. Each tile is 1 square foot.",
     t1_h2: "One row has {w} tiles. How many rows are there?",
@@ -104,7 +104,7 @@ KIT_addStrings({
     tiles_needed: "Tiles needed: {a}",
     t_done_msg: "Beautiful floors! Designers and builders use area to plan rooms and order materials.",
 
-    h_intro: "The Garcia family needs a tiny house with <b>at least 40 square feet</b> of floor. You have <b>$600</b>. Walls cost <b>$10 per foot</b>. Floor costs <b>$5 per square foot</b>. Pick a size, then tap Build it!",
+    h_intro: "The Garcia family needs a tiny house with <b>at least 40 square feet</b> of floor. You have <b>$600</b>. Walls cost <b>$10 per foot</b>. Floor costs <b>$5 per square foot</b>. Pick a size, then choose Build it!",
     h_length: "Length",
     h_width: "Width",
     h_build: "Build it!",
@@ -121,7 +121,7 @@ KIT_addStrings({
     h_r_braces: "Braces: {n} × $15",
     h_r_total: "Total",
     h_r_budget: "Budget",
-    h_brace_prompt: "Earthquakes shake California! To pass the shake test, <b>every wall needs steel braces</b>, and <b>longer walls need more</b>. Tap a wall to add a brace (<b>$15 each</b>). Keep the total at <b>$600 or less</b>.",
+    h_brace_prompt: "Earthquakes shake California! To pass the shake test, <b>every wall needs steel braces</b>, and <b>longer walls need more</b>. Choose a wall to add a brace (<b>$15 each</b>). Keep the total at <b>$600 or less</b>.",
     h_brace_retry: "Add braces to the walls with red tags. Then run the shake test again.",
     h_shake: "Shake test!",
     h_redesign: "Change size",
@@ -169,7 +169,7 @@ KIT_addStrings({
     teach_title: "For teachers",
     teach_who: "<b>Who:</b> 4th grade, independent play after classwork, about 10 to 15 minutes.",
     teach_std: "<b>Standards:</b> Math 4.MD.A.3 (area and perimeter of rectangles, including a missing side). Science 3-5-ETS1-1 and 3-5-ETS1-3 (engineering design and fair tests) and 4-ESS3-2 (reducing earthquake impacts).",
-    teach_std_ingame: "<b>In game:</b> tap the Standard button in any job to see what it practices, in student-friendly words.",
+    teach_std_ingame: "<b>In game:</b> choose the Standard button in any job to see what it practices, in student-friendly words.",
     teach_careers: "<b>Careers:</b> construction, architecture, engineering, and welding pathways at Duncan, Edison, Fresno, Hoover, DeWolf, and CART.",
     teach_privacy: "<b>Privacy:</b> no logins and no tracking. Stars are saved only in this browser.",
     teach_access: "<b>Access:</b> every instruction can be read aloud. Works with touch, mouse, or keyboard."
@@ -237,7 +237,7 @@ KIT_addStrings({
     std_ESS3_2: "Comparar maneras de proteger a las personas de peligros naturales como los terremotos.",
     std_ESS3_2_code: "Ciencias 4-ESS3-2",
 
-    f1_prompt: "El jardín del Sr. Lee necesita una cerca para que no entren los conejos. Toca o arrastra sobre las líneas punteadas para construir la cerca. Cada pieza mide <b>1 pie</b>.",
+    f1_prompt: "El jardín del Sr. Lee necesita una cerca para que no entren los conejos. Elige lugares o arrastra sobre las líneas punteadas para construir la cerca. Cada pieza mide <b>1 pie</b>.",
     f1_ask: "¡La cerca está lista! ¿Cuántos pies de cerca usaste?",
     f1_h1: "Cuenta las piezas de la cerca. Cada pieza mide 1 pie.",
     f1_h2: "Cuenta cada lado: {w} arriba, {h} a la derecha, {w} abajo, {h} a la izquierda.",
@@ -258,7 +258,7 @@ KIT_addStrings({
     t_spot: "Lugar para una loseta",
     f_done_msg: "¡El Sr. Lee te da las gracias! Los carpinteros usan el perímetro para saber cuánta cerca o madera comprar.",
 
-    t1_prompt: "El piso de este baño necesita losetas nuevas. Cada loseta mide <b>1 pie cuadrado</b>. Toca o arrastra para cubrir todo el piso.",
+    t1_prompt: "El piso de este baño necesita losetas nuevas. Cada loseta mide <b>1 pie cuadrado</b>. Elige cuadros o arrastra para cubrir todo el piso.",
     t1_ask: "¡El piso está cubierto! ¿Cuántos pies cuadrados mide el piso?",
     t1_h1: "Cuenta las losetas. Cada loseta mide 1 pie cuadrado.",
     t1_h2: "Una fila tiene {w} losetas. ¿Cuántas filas hay?",
@@ -277,7 +277,7 @@ KIT_addStrings({
     tiles_needed: "Losetas necesarias: {a}",
     t_done_msg: "¡Qué pisos tan bonitos! Los diseñadores y constructores usan el área para planear cuartos y pedir materiales.",
 
-    h_intro: "La familia García necesita una casita con <b>por lo menos 40 pies cuadrados</b> de piso. Tienes <b>$600</b>. Las paredes cuestan <b>$10 por pie</b>. El piso cuesta <b>$5 por pie cuadrado</b>. Escoge un tamaño y toca ¡Constrúyela!",
+    h_intro: "La familia García necesita una casita con <b>por lo menos 40 pies cuadrados</b> de piso. Tienes <b>$600</b>. Las paredes cuestan <b>$10 por pie</b>. El piso cuesta <b>$5 por pie cuadrado</b>. Escoge un tamaño y elige ¡Constrúyela!",
     h_length: "Largo",
     h_width: "Ancho",
     h_build: "¡Constrúyela!",
@@ -294,7 +294,7 @@ KIT_addStrings({
     h_r_braces: "Refuerzos: {n} × $15",
     h_r_total: "Total",
     h_r_budget: "Presupuesto",
-    h_brace_prompt: "¡En California hay temblores! Para pasar la prueba de temblor, <b>cada pared necesita refuerzos de acero</b>, y <b>las paredes más largas necesitan más</b>. Toca una pared para poner un refuerzo (<b>$15 cada uno</b>). Mantén el total en <b>$600 o menos</b>.",
+    h_brace_prompt: "¡En California hay temblores! Para pasar la prueba de temblor, <b>cada pared necesita refuerzos de acero</b>, y <b>las paredes más largas necesitan más</b>. Elige una pared para poner un refuerzo (<b>$15 cada uno</b>). Mantén el total en <b>$600 o menos</b>.",
     h_brace_retry: "Pon refuerzos en las paredes con etiquetas rojas. Luego repite la prueba de temblor.",
     h_shake: "¡Prueba de temblor!",
     h_redesign: "Cambiar tamaño",
@@ -342,7 +342,7 @@ KIT_addStrings({
     teach_title: "Para maestros",
     teach_who: "<b>Para quién:</b> 4.º grado, juego independiente después del trabajo de clase, de 10 a 15 minutos.",
     teach_std: "<b>Estándares:</b> Matemáticas 4.MD.A.3 (área y perímetro de rectángulos, incluido un lado desconocido). Ciencias 3-5-ETS1-1 y 3-5-ETS1-3 (diseño de ingeniería y pruebas justas) y 4-ESS3-2 (reducir el impacto de los terremotos).",
-    teach_std_ingame: "<b>En el juego:</b> toca el botón Estándar en cualquier trabajo para ver lo que practica, en palabras sencillas.",
+    teach_std_ingame: "<b>En el juego:</b> elige el botón Estándar en cualquier trabajo para ver lo que practica, en palabras sencillas.",
     teach_careers: "<b>Carreras:</b> programas de construcción, arquitectura, ingeniería y soldadura en Duncan, Edison, Fresno, Hoover, DeWolf y CART.",
     teach_privacy: "<b>Privacidad:</b> sin cuentas y sin rastreo. Las estrellas se guardan solo en este navegador.",
     teach_access: "<b>Acceso:</b> todas las instrucciones se pueden leer en voz alta. Funciona con pantalla táctil, mouse o teclado."
