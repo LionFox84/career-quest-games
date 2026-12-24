@@ -25,17 +25,18 @@
     svg.append(s("rect", { x: -600, y: -400, width: 2000, height: 1360, fill: st.floor }));
     for (let x = -600; x < 1400; x += 80) svg.append(s("line", { x1: x, y1: -400, x2: x, y2: 960, stroke: "rgba(31,42,68,.1)", "stroke-width": 3 }));
     for (let y = -400; y < 960; y += 80) svg.append(s("line", { x1: -600, y1: y, x2: 1400, y2: y, stroke: "rgba(31,42,68,.1)", "stroke-width": 3 }));
-    svg.append(s("ellipse", { cx: 400, cy: 430, rx: 130, ry: 22, fill: "rgba(31,42,68,.15)" }));
+    svg.append(s("ellipse", { cx: 490, cy: 430, rx: 130, ry: 22, fill: "rgba(31,42,68,.15)" }));
     const p = art.crPerson({ skin: SKIN[look % 5], shirt: SHIRT[look % 6], hair: HAIR[look % 4], style: (KIT.crNameKind || {})[name] === "f" ? [1, 4, 2][look % 3] : 0, hatStyle: "none", stripes: false, bg: "#FFFFFF" });
-    p.setAttribute("x", 270); p.setAttribute("y", 160); p.setAttribute("width", 260); p.setAttribute("height", 260);
+    p.setAttribute("x", 360); p.setAttribute("y", 160); p.setAttribute("width", 260); p.setAttribute("height", 260);
     svg.append(p);
-    signs(svg, type, name, [400, 470]);
+    signs(svg, type, name, [490, 470]);
   }
 
   /* ---------- The 3D clay room ----------
      One room of the clinic on the small stage engine (../shared/vg3d.js): the same walls, floor colors, furniture
      (rooms-cr.js), light (clay-cr.js), and KayKit patients (kk-people.js) as the two shifts, without building a whole
-     clinic. The room is 8 tiles wide and 6 deep, open at the front, with the patient in the middle. */
+     clinic. The room is 8 tiles wide and 6 deep, open at the front, with the patient a
+     little right of the middle, clear of the picture of the problem (problem-pics.js). */
   const V = KIT.vg3d, T3 = window.THREE;
   const CAM = { pos: [0, 7.9, 10.6], look: [0, 0.8, -0.8], fov: 30, sky: "#E4EAE6" };
   const HALFW = 4, BACK = -3.5, FRONT = 1.5;
@@ -63,7 +64,7 @@
       stood.push({ kind, wall: "N", x0: x, x1: x + len - 1, y0: BACK }); x += len + gap;
     });
     /* The pieces a room gets besides its furniture, along the two sides, and its mats. The middle is the patient's. */
-    const full = new Set(), sq = (tx, ty) => tx + "," + ty, pz = 0.5;
+    const full = new Set(), sq = (tx, ty) => tx + "," + ty, px = 0.9, pz = 0.5;
     for (let tx = -HALFW; tx < HALFW; tx++) full.add(sq(tx, BACK));
     const solid = (tx, ty) => full.has(sq(tx, ty)), take = (tx, ty) => (solid(tx, ty) || Math.abs(tx + 0.5) < 3 ? false : !!full.add(sq(tx, ty)));
     C.extras(b, { type, x0: -HALFW, x1: HALFW - 1, y0: BACK, y1: FRONT, doorSide: "S", door: { x0: 99, x1: 99 }, furniture: stood }, { solid, take });
@@ -88,10 +89,10 @@
     const o = { skin: L.SKIN[(look * 3) % L.SKIN.length], shirt: L.SHIRT[look % L.SHIRT.length], pants: L.PANTS[look % L.PANTS.length], hair: L.HAIR[look % L.HAIR.length], style: (look * 7 + 1) % 5, aid };
     const rig = KIT.crPersonRig(T, kinds[(look * 3 + 1) % kinds.length], o, st.mats.hard, st.keep);
     const g = new T.Group(), SIZE = 1.46;
-    g.add(rig.body); g.scale.setScalar(SIZE); g.position.set(0, 0, pz);
+    g.add(rig.body); g.scale.setScalar(SIZE); g.position.set(px, 0, pz);
     st.add(g);
     if (!st.calm) st.tick((dt) => rig.tick(dt));
-    return { foot: st.project(0, 0, pz + 0.9), cheer() { if (!rig.seated) { rig.arms[0].rotation.z = -2.5; rig.arms[1].rotation.z = 2.5; } } };
+    return { foot: st.project(px, 0, pz + 0.9), cheer() { if (!rig.seated) { rig.arms[0].rotation.z = -2.5; rig.arms[1].rotation.z = 2.5; } } };
   }
   /* The furniture each kind of room shows: [kind, tiles along the wall] (the same lists as gen.js) */
   const FURNITURE = {
@@ -125,7 +126,7 @@
       const a = KIT.crAsk(type, q, name);
       let scene = null;
       return { std: a.std, secs: SECS[type], unit: a.unit, answer: a.answer, prompt: a.prompt, hints: a.hints, reveal: a.reveal, good: a.good, example: a.example,
-        draw(svg) { scene = picture(svg, type, name, look); },
+        draw(svg) { scene = picture(svg, type, name, look); KIT.crShowPicture(svg.closest(".stage"), a); },
         /* A patient who is standing cheers for a right answer */
         after(svg, ok) { if (ok && scene) scene.cheer(); } };
     }

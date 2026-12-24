@@ -265,7 +265,8 @@
     if (store.s.settings.autoRead) KIT.speak(t("hp_earned") + " " + t("hp_badge_named", { name: b.name }) + ". " + b.why);
   }
 
-  /* ---------- Passport: an open booklet. Left page: the student's totals. Right page: a stamp for every high school. ---------- */
+  /* ---------- Passport: an open booklet. Left page: each game's stars, the student's totals, and the badges
+     they earned. Right page: a stamp for every high school. ---------- */
   const INK = ["#B5432E", "#1F6B8F", "#3F7A35", "#7A4A9E", "#A8600A", "#0B7484"];
   function passportPage(all, list) {
     const careers = [].concat(...all.map((p) => p.careers)), met = careers.filter((c) => c.met);
@@ -277,15 +278,20 @@
       if (at[k] === undefined) { at[k] = schools.length; schools.push({ name, on: false }); }
       const x = schools[at[k]]; if (name.length > x.name.length) x.name = name; x.on = x.on || c.met;
     }));
-    const got = schools.filter((x) => x.on).length;
+    const got = schools.filter((x) => x.on).length, mine = list.filter((b) => b.claimed);
     const row = (cls, label, n, total) => h("div", { class: "pp-row" }, h("span", { class: "pp-ico " + cls, "aria-hidden": "true" }), h("span", {}, label), h("b", {}, t("hp_n_of", { n, total })));
     return h("div", { class: "pp" },
       h("div", { class: "pp-page" },
         h("h2", {}, t("hp_pass_title")),
-        h("div", { class: "pp-games" }, GAMES.map((g, i) => h("div", { class: "pp-game" }, h("span", { class: "pp-seal", style: `--c:${g.ring};--p:${all[i].total ? all[i].stars / all[i].total : 0}` }, GAME_ICON[g.id]()), h("span", {}, t("g_" + g.id))))),
+        h("div", { class: "pp-games" }, GAMES.map((g, i) => h("div", { class: "pp-game" }, h("span", { class: "pp-seal", style: `--c:${g.ring};--p:${all[i].total ? all[i].stars / all[i].total : 0}` }, GAME_ICON[g.id]()), h("span", {}, t("g_" + g.id)),
+          h("span", { class: "pp-n" }, h("i", { "aria-hidden": "true" }, "★"), t("hp_n_of", { n: all[i].stars, total: all[i].total }), h("span", { class: "sr-only" }, " " + t("hp_stars")))))),
         row("s", t("hp_stars"), sum(all.map((p) => p.stars)), sum(all.map((p) => p.total))),
         row("c", t("hp_met"), met.length, careers.length),
-        row("b", t("hp_badges"), list.filter((b) => b.claimed).length, list.length)),
+        row("b", t("hp_badges"), mine.length, list.length),
+        /* The badges the student has claimed (Chris, 2026-12-24). Up to 4 show their names. More than that are smaller, so all of them fit. */
+        h("div", { class: "pp-badges" + (mine.length > 8 ? " many" : mine.length > 4 ? " some" : "") }, mine.length
+          ? mine.map((b) => h("span", { class: "pp-badge", title: b.name }, patch(b), mine.length > 4 ? null : h("span", { "aria-hidden": "true" }, b.name)))
+          : h("p", {}, t("hp_pass_empty")))),
       h("div", { class: "pp-page" },
         h("h3", {}, t("hp_schools")),
         h("p", {}, t(got ? "hp_schools_hint" : "hp_schools_none")),

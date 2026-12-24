@@ -58,6 +58,7 @@
 
     /* Walking: find the next patient */
     function walk() {
+      KIT.crShowPicture(sh.stage);
       sh.setRound(helped);
       sh.setStandards(ALL);
       sh.setFeedback("");
@@ -89,6 +90,7 @@
       sh.setTrack(a.track);
       KIT.crFace(sh, room.type);
       sh.setPrompt(a.prompt);
+      KIT.crShowPicture(sh.stage, a);
       sh.askNumber({
         answer: a.answer, unit: a.unit, track: a.track, hints: a.hints, reveal: a.reveal, good: a.good, example: a.example,
         done: (star) => {

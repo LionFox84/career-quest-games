@@ -44,6 +44,7 @@
 
     /* A new patient arrives at the entrance */
     function next() {
+      KIT.crShowPicture(sh.stage);
       sh.setRound(helped);
       sh.setStandards(ALL);
       sh.setTrack("roots");
@@ -121,6 +122,7 @@
       sh.setFeedback("");
       KIT.crFace(sh, room.type);
       sh.setPrompt(a.prompt);
+      KIT.crShowPicture(sh.stage, a);
       sh.askNumber({
         answer: a.answer, unit: a.unit, track: a.track, hints: a.hints, reveal: a.reveal, good: a.good, example: a.example,
         done: (star) => {

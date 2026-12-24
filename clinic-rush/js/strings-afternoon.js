@@ -2,6 +2,13 @@
    Loaded after js/strings.js. Spanish is a draft that needs review by a native speaker before student use. */
 KIT_addStrings({
   en: {
+    /* The picture of the problem, js/problem-pics.js */
+    pic_starts: "Starts {s}", pic_ends: "Ends {e}", pic_beats: "heartbeats", pic_sec: "{sec} seconds", pic_secs: "{sec} sec", pic_minute: "1 minute = 60 seconds",
+    pic_rest: "Resting", pic_after: "After jumping", pic_each: "Each day", pic_times: "{k} times each day", pic_days: "{d} days",
+    pic_bottle: "Bottle", pic_used: "Used", pic_m: "{n} meters", pic_walked: "Walked {n} times", pic_lap: "1 lap", pic_laps: "{n} laps so far",
+    pic_goal: "Goal: {n}", pic_last_week: "Last week", pic_this_week: "This week", pic_last_visit: "Last visit", pic_today: "Today",
+    pic_try: "Try {n}", pic_pts: "{n} points", pic_min: "{n} minutes", pic_checked: "{r} groups of {k} checked", pic_teeth: "32 teeth in all",
+    pic_patients: "{p} patients", pic_visit: "Each visit", pic_clean: "Cleaning",
     board_intro: "The care team needs you! Work a shift in the clinic to meet people with health careers.",
     job_guide: "Afternoon Shift",
     job_guide_desc: "Decode medical word roots like cardio and derm to walk 5 patients to the right department, then help with their care.",
@@ -121,6 +128,13 @@ KIT_addStrings({
     teach_portrait_cr: "<b>Portrait of a Learner:</b> students use Critical Thinking to solve each patient's problem and decode medical words, Communication and Empathy in the Morning Shift to listen to how a patient feels and choose caring words, and Adaptability to work in a new clinic every shift. Collaboration and Digital Literacy aren't claimed, because students play alone."
   },
   es: {
+    /* The picture of the problem, js/problem-pics.js */
+    pic_starts: "Empieza {s}", pic_ends: "Termina {e}", pic_beats: "latidos", pic_sec: "{sec} segundos", pic_secs: "{sec} seg", pic_minute: "1 minuto = 60 segundos",
+    pic_rest: "En reposo", pic_after: "Al saltar", pic_each: "Cada día", pic_times: "{k} veces al día", pic_days: "{d} días",
+    pic_bottle: "Botella", pic_used: "Se usó", pic_m: "{n} metros", pic_walked: "Caminó {n} veces", pic_lap: "1 vuelta", pic_laps: "{n} vueltas hasta ahora",
+    pic_goal: "Meta: {n}", pic_last_week: "Semana pasada", pic_this_week: "Esta semana", pic_last_visit: "Última visita", pic_today: "Hoy",
+    pic_try: "Intento {n}", pic_pts: "{n} puntos", pic_min: "{n} minutos", pic_checked: "{r} grupos de {k} revisados", pic_teeth: "32 dientes en total",
+    pic_patients: "{p} pacientes", pic_visit: "Cada visita", pic_clean: "Limpieza",
     board_intro: "¡El equipo de salud te necesita! Trabaja un turno en la clínica para conocer a personas con carreras de salud.",
     job_guide: "Turno de la tarde",
     job_guide_desc: "Descifra raíces de palabras médicas como cardio y derm para llevar a 5 pacientes al departamento correcto y luego ayuda con su atención.",

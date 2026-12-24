@@ -51,6 +51,11 @@
       K.sprig(b, [[0.1, 6, 0.34, 0.3, 0.15], [0.24, 6, 0.36, 0.3, 0.3], [0.4, 6, 0.32, 0.27, 0.42], [0.56, 5, 0.25, 0.22, 0.6], [0.68, 4, 0.17, 0.16, 0.95]], "#2F7A35", "#8CCB55", 4);
       if (!bare) [[-0.2, 0.32, 0.24], [0.24, 0.4, 0.17], [0.03, 0.2, 0.3], [0.18, 0.58, 0.14], [-0.17, 0.53, 0.14], [0.0, 0.42, 0.24], [-0.26, 0.2, 0.06]].forEach(([x, y, z], i) => b.put(ball(), i % 3 ? "#E5412F" : "#F2653F", x, y, z, 0, 0, 0, 0.15, 0.135, 0.15));
     },
+    /* A tomato plant after the crew has picked it: the same plant with no tomatoes, and its green a little faded (Chris, 2026-12-24) */
+    picked(b) {
+      b.put(K.tube([[0.03, 0, -0.03], [0.03, 0.82, -0.03]], 0.022, 5), "#D3B58C");
+      K.sprig(b, [[0.1, 6, 0.34, 0.3, 0.15], [0.24, 6, 0.36, 0.3, 0.3], [0.4, 6, 0.32, 0.27, 0.42], [0.56, 5, 0.25, 0.22, 0.6], [0.68, 4, 0.17, 0.16, 0.95]], "#6E9A5A", "#C6DC8E", 4);
+    },
     /* Tomatoes are red, peppers yellow, and squash orange, so three crops side by side are easy to tell apart (Chris, 2026-12-24) */
     peppers(b, bare) {
       K.sprig(b, [[0.08, 5, 0.26, 0.2, 0.2], [0.24, 5, 0.26, 0.19, 0.4], [0.42, 4, 0.2, 0.16, 0.8]], "#2F6E3A", "#6FB05A", 6);
@@ -72,7 +77,7 @@
     }
   };
   /* Plants per row. Row crops are packed closer than trees. */
-  const PER = { almonds: 5, oranges: 5, grapes: 6, tomatoes: 7, peppers: 7, squash: 6, sprout: 7 };
+  const PER = { almonds: 5, oranges: 5, grapes: 6, tomatoes: 7, picked: 7, peppers: 7, squash: 6, sprout: 7 };
   const cropGeo = (st, kind, bare) => { const b = V.Clay(); (CROP[kind] || CROP.sprout)(b, bare); return st.keep(b.geo()); };
   V.cropGeo = cropGeo;
   V.CROP = CROP;   // My Farm (js/farm-scene.js) grows the same plants

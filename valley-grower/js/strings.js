@@ -342,6 +342,7 @@ KIT_addStrings({
     rv_sub_reveal: "{n}/{d} − {k}/{d} = {r}/{d}.",
     rv_sub_good: "Right! {n}/{d} − {k}/{d} = <b>{r}/{d}</b>. Keep the bottom number and subtract the tops.",
     rv_picked: "Picked",
+    rv_left: "Still to pick",
     rv_equiv_prompt: "Oranges fill <b>{n}/{m}</b> of this field. The thick lines split it into {m} equal parts. How many of the {d} rows have oranges? {n}/{m} = ?/{d}"
   },
   es: {
@@ -354,6 +355,7 @@ KIT_addStrings({
     rv_sub_reveal: "{n}/{d} − {k}/{d} = {r}/{d}.",
     rv_sub_good: "¡Correcto! {n}/{d} − {k}/{d} = <b>{r}/{d}</b>. Deja igual el número de abajo y resta los de arriba.",
     rv_picked: "Cosechado",
+    rv_left: "Por cosechar",
     rv_equiv_prompt: "Las naranjas llenan <b>{n}/{m}</b> de este campo. Las líneas gruesas lo dividen en {m} partes iguales. ¿Cuántas de las {d} hileras tienen naranjas? {n}/{m} = ?/{d}"
   }
 });
