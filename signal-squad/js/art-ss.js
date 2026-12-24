@@ -227,11 +227,12 @@
       for (let i = 0; i < 6; i++) g.append(s("rect", { x: x + p + i * sw, y: y + p + w * 0.08, width: sw, height: w * 0.26, fill: i % 2 ? "#fff" : "#E5484D" }));
       g.append(s("rect", { x: x + p, y: y + p + w * 0.08, width: w, height: w * 0.26, rx: 3, fill: "none", stroke: INK, "stroke-width": 2 }));
     } else if (kind === "house") {
-      const cx = x + u / 2, top = y + p + w * 0.12;
+      const cx = x + u / 2, top = y + p + w * 0.22, a = w * 0.13;
       g.append(s("rect", { x: cx - w * 0.3, y: top + w * 0.3, width: w * 0.6, height: w * 0.46, fill: "#FFE0B2", stroke: INK, "stroke-width": 2 }),
         s("path", { d: `M${cx - w * 0.4} ${top + w * 0.32} L${cx} ${top} L${cx + w * 0.4} ${top + w * 0.32} Z`, fill: "#E5484D", stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }),
         s("rect", { x: cx - w * 0.08, y: top + w * 0.5, width: w * 0.16, height: w * 0.26, fill: "#8A5A2B" }),
-        s("path", { d: `M${cx + w * 0.34} ${top + w * 0.76} V${top + w * 0.1}`, stroke: "#FFD23F", "stroke-width": 3 }), s("path", { d: `M${cx + w * 0.34} ${top + w * 0.1} l${w * 0.16} ${w * 0.08} l${-w * 0.16} ${w * 0.08} Z`, fill: "#FFD23F" }));
+        /* The arrow the order talks about. It goes away when the package is delivered. */
+        s("path", { class: "goal-arrow", d: `M${cx - a * 0.4} ${top - w * 0.2} h${a * 0.8} v${w * 0.09} h${a * 0.6} L${cx} ${top + w * 0.05} L${cx - a} ${top - w * 0.11} h${a * 0.6} Z`, fill: "#FFD23F", stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }));
     } else if (kind === "pad") g.append(bolt(x + u / 2, y + u / 2, u * 0.26));
     return g;
   }

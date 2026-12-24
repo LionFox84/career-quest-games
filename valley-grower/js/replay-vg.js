@@ -57,20 +57,21 @@
       const d = R.int(...pick(L, [[5, 8], [6, 10], [8, 12]]));
       const nn = R.int(3, d), k = R.int(1, nn - 1);
       const v = { n: nn, k, d, r: nn - k };
-      let sc, marks;
+      let sc, tags;
+      const showTags = (left) => art.cropTags(sc.f, [{ i0: 0, i1: k, name: t("rv_picked"), color: "#1565C0", text: k + "/" + d }, { i0: k, i1: nn, name: t("rv_left"), color: "#C62828", text: left + "/" + d }]);
       return { std: ["4NFB3"], secs: 50, unit: frac(d), answer: nn - k,
         prompt: t("rv_sub_prompt", v), hints: [t("rv_sub_h1", v), t("rv_sub_h2", v)], reveal: t("rv_sub_reveal", v), good: t("rv_sub_good", v), example: () => KIT.vgEx.sub(),
         draw(svg) {
           sc = fieldScene(svg, d);
           for (let i = 0; i < nn; i++) sc.fl.plant(i, "tomatoes");
-          marks = s("g");
-          for (let i = 0; i < k; i++) marks.append(s("rect", { x: sc.f.X(i) + 2, y: sc.f.Y(0) + 2, width: sc.f.u - 4, height: sc.f.H * sc.f.u - 4, rx: 6, fill: "rgba(255,248,225,.72)", stroke: "#F9A825", "stroke-width": 3 }));
-          svg.append(marks, art.fracBracket(sc.f, 0, k, t("rv_picked") + " " + k + "/" + d, "#F9A825"));
+          for (let i = 0; i < k; i++) sc.fl.plant(i, "picked");
+          tags = showTags("?");
+          svg.append(tags);
         },
-        /* The picked rows are bare soil now, and the rows with tomatoes left are the answer */
+        /* The rows with tomatoes left are the answer, so their tag gets its number */
         after() {
-          for (let i = 0; i < k; i++) sc.fl.plant(i, null);
-          marks.querySelectorAll("rect").forEach((r) => r.setAttribute("fill", "none"));
+          const done = showTags(nn - k);
+          tags.replaceWith(done); tags = done;
         } };
     } },
 

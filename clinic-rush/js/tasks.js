@@ -140,7 +140,7 @@
   KIT.crAsk = function (type, q, name) {
     const v = Object.assign({ name }, q.v);
     return {
-      v, answer: q.answer, unit: q.unitText || t(q.unit), std: q.std, track: q.track,
+      v, key: q.key, answer: q.answer, unit: q.unitText || t(q.unit), std: q.std, track: q.track,
       prompt: `<span class="cr-role">${t("role_" + type)}</span> ` + t((q.pk || q.key) + "_p", v),
       hints: [t(q.key + "_h1", v), t(q.key + "_h2", v)], reveal: t(q.key + "_r", v), good: t("good_" + type, v),
       /* A problem of the same kind for another patient, at the easiest level that has the same steps. The coach shows it

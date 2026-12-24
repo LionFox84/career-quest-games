@@ -14,6 +14,7 @@
 .bot-svg .cell-hit:hover, .bot-svg .cell-hit:focus-visible { stroke: #FFD23F; stroke-width: 4; fill: rgba(255, 210, 63, .12); outline: none; }
 .goal-house { animation: chipPulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .goal-house.got { animation: none; opacity: .45; }
+.goal-house.got .goal-arrow { display: none; }
 .bot-svg .helper .plot-hit { fill: transparent; }
 
 /* The side panel */

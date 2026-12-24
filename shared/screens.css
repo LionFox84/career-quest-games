@@ -236,10 +236,16 @@ button.bd-item { font: inherit; color: inherit; background: none; border: 0; mar
 .pp::before { content: ""; position: absolute; left: 42.4%; top: 0; bottom: 0; width: 26px; margin-left: -13px; background: linear-gradient(90deg, transparent, rgba(74, 47, 27, .16) 48%, rgba(74, 47, 27, .16) 52%, transparent); }
 .pp-page { display: flex; flex-direction: column; min-width: 0; } .pp-page:first-child { padding-right: 26px; } .pp-page:last-child { padding-left: 28px; }
 .pp-page h2 { font-size: 30px !important; } .cq-panel .pp-page h3 { font-size: 24px; color: var(--s-ink); } .pp-page p { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--s-soft); margin: 2px 0 10px; }
-.pp-games { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: center; padding: 8px 0; }
-.pp-game { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; }
-.pp-seal { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, #FFFCF0) 77%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 360deg), color-mix(in srgb, var(--c) 26%, #FFF6DC) 0); }
-.pp-seal svg { width: 48px; height: 48px; }
+.pp-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 0 10px; }
+.pp-game { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: center; }
+.pp-n { margin-top: auto; font-weight: 900; white-space: nowrap; } .pp-n i { font-style: normal; color: #B36B00; margin-right: 3px; }
+.pp-badges { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px 10px; min-height: 84px; margin-top: 4px; padding: 8px; border: 3px dashed #D9B36C; border-radius: 14px; background: #FBEFCB; }
+.pp-badges p { margin: 0; align-self: center; text-align: center; }
+.pp-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; max-width: 110px; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: center; }
+.pp-badge .patch { width: 60px; height: 60px; }
+.some .pp-badge, .many .pp-badge { flex: none; } .many .pp-badge .patch { width: 40px; height: 40px; }
+.pp-seal { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, #FFFCF0) 77%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 360deg), color-mix(in srgb, var(--c) 26%, #FFF6DC) 0); }
+.pp-seal svg { width: 36px; height: 36px; }
 .pp-row { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; padding: 6px 2px; border-top: 3px solid var(--s-track); } .pp-row b { margin-left: auto; font-size: 22px; font-weight: 900; }
 .pp-ico { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; line-height: 1; color: #fff; } .pp-ico.s { background: #E08A00; } .pp-ico.c { background: #1F6B8F; } .pp-ico.b { background: #7A4A9E; }
 .pp-ico.s::before { content: "★"; } .pp-ico.c::before { content: ""; width: 12px; height: 12px; background: radial-gradient(circle at 50% 28%, #fff 32%, transparent 34%), radial-gradient(ellipse 60% 46% at 50% 100%, #fff 96%, transparent); } .pp-ico.b::before { content: "✓"; font-weight: 900; }

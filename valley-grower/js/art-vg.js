@@ -29,6 +29,8 @@
     } else if (kind === "tomatoes") {
       g.append(s("circle", { cx: cx - r * 0.3, cy, r: r * 0.5, fill: "#43A047" }), s("circle", { cx: cx + r * 0.3, cy, r: r * 0.5, fill: "#388E3C" }), s("circle", { cx, cy: cy - r * 0.35, r: r * 0.5, fill: "#4CAF50" }),
         s("circle", { cx: cx - r * 0.25, cy: cy + r * 0.05, r: r * 0.2, fill: "#E53935" }), s("circle", { cx: cx + r * 0.3, cy: cy - r * 0.2, r: r * 0.2, fill: "#E53935" }), s("circle", { cx: cx + r * 0.05, cy: cy + r * 0.3, r: r * 0.18, fill: "#EF5350" }));
+    } else if (kind === "picked") {
+      g.append(s("circle", { cx: cx - r * 0.3, cy, r: r * 0.5, fill: "#9DBF83" }), s("circle", { cx: cx + r * 0.3, cy, r: r * 0.5, fill: "#8DB373" }), s("circle", { cx, cy: cy - r * 0.35, r: r * 0.5, fill: "#B3CF95" }));
     } else if (kind === "peppers") {
       g.append(s("circle", { cx: cx - r * 0.3, cy, r: r * 0.48, fill: "#558B2F" }), s("circle", { cx: cx + r * 0.3, cy, r: r * 0.48, fill: "#689F38" }), s("circle", { cx, cy: cy - r * 0.35, r: r * 0.45, fill: "#7CB342" }),
         ...[[-0.28, 0.12], [0.28, 0.05], [0.02, 0.3]].map(([dx, dy]) => s("ellipse", { cx: cx + dx * r, cy: cy + dy * r, rx: r * 0.17, ry: r * 0.3, fill: "#FFD21F", stroke: "#8A6A00", "stroke-width": 1 })));
@@ -93,18 +95,20 @@
   };
 
   /* Big tags under groups of rows: each names its crop and its fraction, in a color that goes with the crop. list holds
-     { i0, i1, crop, text }, from left to right. When two groups are narrow their tags slide apart, and stay on the picture. */
+     { i0, i1, crop, text }, from left to right, or { i0, i1, name, color, text } for a group that is not a crop. The line has
+     a white edge so that it stands out from the dirt (Chris, 2026-12-24). When two groups are narrow their tags slide apart, and stay on the picture. */
   const TAG = { tomatoes: "#C62828", peppers: "#A07800", squash: "#C25A08", almonds: "#7A5236", grapes: "#7B1FA2" };
   A.cropTags = function (f, list) {
     const y = f.Y(f.H) + 22, g = s("g", { class: "bracket" });
-    const tags = list.map((o) => { const name = t("crop_" + o.crop), w = Math.max(name.length * 11 + 22, o.text.length * 17 + 24), x0 = f.X(o.i0) + 4, x1 = f.X(o.i1) - 4; return { o, name, w, x0, x1, mid: (x0 + x1) / 2, x: (x0 + x1) / 2 }; });
+    const tags = list.map((o) => { const name = o.name || t("crop_" + o.crop), w = Math.max(name.length * 11 + 22, o.text.length * 17 + 24), x0 = f.X(o.i0) + 4, x1 = f.X(o.i1) - 4; return { o, name, w, x0, x1, mid: (x0 + x1) / 2, x: (x0 + x1) / 2 }; });
     for (let n = 0; n < 40; n++) {
       for (let i = 1; i < tags.length; i++) { const a = tags[i - 1], b = tags[i], over = a.x + a.w / 2 + 8 - (b.x - b.w / 2); if (over > 0) { a.x -= over / 2; b.x += over / 2; } }
       tags.forEach((q) => { q.x = Math.max(q.w / 2 + 6, Math.min(794 - q.w / 2, q.x)); });
     }
     tags.forEach((q) => {
-      const c = TAG[q.o.crop] || "#1F2A44";
-      g.append(s("path", { d: `M${q.x0} ${y - 10} V${y} H${q.x1} V${y - 10} M${q.mid} ${y} L${q.x} ${y + 12}`, stroke: c, "stroke-width": 6, fill: "none", "stroke-linejoin": "round" }),
+      const c = q.o.color || TAG[q.o.crop] || "#1F2A44";
+      const line = (color, width) => s("path", { d: `M${q.x0} ${y - 10} V${y} H${q.x1} V${y - 10} M${q.mid} ${y} L${q.x} ${y + 12}`, stroke: color, "stroke-width": width, fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" });
+      g.append(line("#fff", 12), line(c, 6),
         s("rect", { x: q.x - q.w / 2, y: y + 9, width: q.w, height: 60, rx: 13, fill: "#fff", stroke: c, "stroke-width": 4 }),
         s("text", { x: q.x, y: y + 30, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "#1F2A44" }, q.name),
         s("text", { x: q.x, y: y + 58, "text-anchor": "middle", "font-size": 28, "font-weight": 900, fill: "#1F2A44" }, q.o.text));
