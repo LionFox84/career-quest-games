@@ -149,6 +149,9 @@
       geo.setAttribute("position", new T.Float32BufferAttribute(P, 3)); geo.setAttribute("color", new T.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.computeVertexNormals();
       g.attach(new T.Mesh(geo, mat), "head");
     },
+    /* wavyshort and wavylong: wavy hair, made for Austin and Emma. They have one look, in SOFT below. */
+    wavyshort(g, c) { if (V.clay) SOFT.wavyshort(g, c); },
+    wavylong(g, c) { if (V.clay) SOFT.wavylong(g, c); },
     /* mustache: for the clean-shaven heads */
     mustache(g, c) { const h = c.kk.colors.hair, b = B(); [-1, 1].forEach((s) => b.p("ball", h, 0.19, 0.075, 0.08, s * 0.072, 1.437, 0.452, 0, s * 0.2, s * -0.24)); g.attach(mesh(b), "head"); },
     /* beanie: a knit cap with a folded cuff and a pom-pom */
@@ -263,10 +266,115 @@
   /* How far forward the face is at a point */
   const faceZ = (x, y) => Math.sqrt(Math.max(0.02, 0.2155 - x * x * 0.86 - Math.pow(y - 1.6, 2) * 0.55));
   /* A closed ring around one eye, for glasses and goggles. pow 2 is round, and more is squarer. */
-  const eyeRing = (K, x, w, hgt, pow, off, r) => K.tube(Array.from({ length: 27 }, (_, i) => { const a = i / 26 * TAU, c = Math.cos(a), s = Math.sin(a), px = x + Math.sign(c) * Math.pow(Math.abs(c), 2 / pow) * w; return [px, EYE.y + Math.sign(s) * Math.pow(Math.abs(s), 2 / pow) * hgt, off - 0.75 * Math.pow(Math.abs(px) - 0.05, 2)]; }), r, 7);
+  const eyeRing = (K, x, w, hgt, pow, off, r) => K.surf(7, 32, (u, v) => {
+    const a = v * TAU, c = Math.cos(a), s = Math.sin(a), px = x + Math.sign(c) * Math.pow(Math.abs(c), 2 / pow) * w, t = u * TAU, out = Math.cos(t) * r;
+    return [px + c * out, EYE.y + Math.sign(s) * Math.pow(Math.abs(s), 2 / pow) * hgt + s * out, off - 0.75 * Math.pow(Math.abs(px) - 0.05, 2) + Math.sin(t) * r];
+  }, true);
   /* Every closed hat has a lining that runs in to the head, so there is no gap over short hair or a bald head */
   const LINING = 0.4;
+  /* Wavy hair is one soft shell that lies on the head's own hair, pressed into locks. The creases between the locks bend
+     from side to side on the way down, and that bend is what reads as a wave.
+     onHead(g) measures the head: far(turn, height) is how far out it goes from its middle. turn 0 is the front, and a
+     height of a quarter turn is straight up. */
+  const HEAD = [0, 1.66, -0.02], DEG = Math.PI / 180;
+  function onHead(g) {
+    const P = g.headP, near = Math.cos(0.22), NA = 24, NE = 10, low = -45 * DEG, tall = 135 * DEG;
+    let grid = [];
+    for (let i = 0; i < NA; i++) for (let j = 0; j <= NE; j++) {
+      const a = i / NA * TAU, e = low + j / NE * tall, x = Math.sin(a) * Math.cos(e), y = Math.sin(e), z = Math.cos(a) * Math.cos(e); let most = 0;
+      for (let v = 0; v < P.length; v += 3) { const px = P[v] - HEAD[0], py = P[v + 1] - HEAD[1], pz = P[v + 2] - HEAD[2], l = Math.hypot(px, py, pz); if (l > most && px * x + py * y + pz * z > near * l) most = l; }
+      grid.push(most || 0.5);
+    }
+    const at = (i, j) => grid[((i % NA) + NA) % NA * (NE + 1) + Math.max(0, Math.min(NE, j))];
+    grid = grid.map((v, n) => { const i = Math.floor(n / (NE + 1)), j = n % (NE + 1); return Math.max(v, (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1) + v * 2) / 6); });
+    return (a, e) => {
+      const x = a / TAU * NA, y = Math.max(0, Math.min(NE, (e - low) / tall * NE)), i = Math.floor(x), j = Math.floor(y), ease = (t) => t * t * (3 - 2 * t), u = ease(x - i), w = ease(y - j);
+      return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - w) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * w;
+    };
+  }
+  /* Gear that lies on the torso. It is worn, not attached, so it follows the shirt when the chest bends and does not sink in.
+     onBody(c, turn, y, off): a point that far off the torso, where turn 0 is the front, and which way the torso faces there.
+     lay(g, c, x, y, fill): fill builds the piece flat (x across, y up, z out from the shirt), and it is wrapped onto the
+     torso with its middle at x, y. It keeps its shape when the chest bends. */
+  const onBody = (c, a, y, off) => {
+    const t = c.kk.torso, [rx, rz] = KIT.kkTorsoAt(y, t), up = KIT.kkTorsoAt(y + 0.01, t), dn = KIT.kkTorsoAt(y - 0.01, t), s = Math.sin(a), k = Math.cos(a);
+    let n = [s / rx, 0, k / rz]; const l = Math.hypot(n[0], n[2]); n = [n[0] / l, Math.max(0, (dn[1] - up[1]) / 0.02), n[2] / l]; const m = Math.hypot(1, n[1]); n = n.map((q) => q / m);
+    return [s * rx + n[0] * off, y + n[1] * off, k * rz + n[2] * off, n];
+  };
+  const wearGeo = (g, geo, stiffAt) => { g.wear(geo, stiffAt).name = ""; };
+  function lay(g, c, x, y, fill) {
+    const b = V.Clay(); fill(b); const geo = b.geo(), P = geo.attributes.position.array, N = geo.attributes.normal.array;
+    for (let v = 0; v < P.length; v += 3) {
+      const yy = y + P[v + 1], a = Math.asin(Math.max(-1, Math.min(1, (x + P[v]) / KIT.kkTorsoAt(yy, c.kk.torso)[0]))), q = onBody(c, a, yy, P[v + 2]), n = q[3], h = Math.hypot(n[0], n[2]);
+      const nx = N[v], ny = N[v + 1], nz = N[v + 2], r = [n[2] / h, 0, -n[0] / h], u = [-n[0] * n[1] / h, h, -n[2] * n[1] / h];
+      for (let k = 0; k < 3; k++) { P[v + k] = q[k]; N[v + k] = r[k] * nx + u[k] * ny + n[k] * nz; }
+    }
+    wearGeo(g, geo, y);
+  }
+  /* Read a value from a short list of [turn in degrees, value], the same on both sides of the head */
+  const along = (list, a) => { let d = Math.abs(a / DEG % 360); if (d > 180) d = 360 - d; for (let i = 1; i < list.length; i++) if (d <= list[i][0]) { const [d0, v0] = list[i - 1], [d1, v1] = list[i], t = (d - d0) / (d1 - d0); return v0 + (v1 - v0) * t * t * (3 - 2 * t); } return list[list.length - 1][1]; };
+  /* The shell. o.from: how far around the front it starts (0 covers the whole head). o.path(turn, v) gives the middle of the
+     shell for v from 0 (the crown) to 1 (the ends). o.locks: how many locks go around. o.bend(turn, v): how far the creases
+     have moved around the head. o.deep: how far a lock stands out. o.thick: half of the shell's thickness at the ends.
+     o.tuck(v): how far the front edge turns in to meet the head. */
+  function wavyHair(color, o) {
+    const K = V.clay, NU = o.nu, NV = o.nv, IN = Math.round(o.nv * o.inside), base = K.rgb(color), wide = TAU - 2 * o.from;
+    const lock = (a, v) => Math.abs(Math.cos((a + o.bend(a, v)) * o.locks / 2));
+    const row = (v) => { const j = Math.round(v * (NV + IN)); return j <= NV ? [j / NV, 1] : [1 - (j - NV) / NV, -1]; };
+    return K.surf(NU, NV + IN, (u, v) => {
+      const a = o.from + u * wide, [t, side] = row(v), l = lock(a, t), edge = o.from ? Math.min(1, Math.sqrt(Math.min(u, 1 - u) / 0.045)) : 1;
+      const p = o.path(a, t, l), grow = Math.min(1, t * 3), end = side > 0 && t === 1 ? 0.35 : 1, out = (side > 0 ? (o.thick + o.deep * (Math.pow(l, 0.7) - 0.35) * grow) * edge * end : -o.thick * edge) - (1 - edge) * (o.tuck ? o.tuck(t) : 0);
+      return [p[0] + p[3] * out, p[1] + p[4] * out, p[2] + p[5] * out];
+    }, !o.from, (u, v) => { const [t, side] = row(v), l = lock(o.from + u * wide, t); return K.times(base, side < 0 ? 0.7 : 1.04 - Math.min(1, t * 3) * 0.26 * Math.pow(1 - l, 2)); });
+  }
   const SOFT = {
+    /* The stethoscope hangs around the neck, comes to a point below the collar, and ends in a gold disc */
+    steth(g, c) {
+      const dark = "#3A3F4A", r = 0.027, b = V.Clay(), pts = [];
+      for (let i = 0; i <= 48; i++) { const a = (i / 48 - 0.5) * TAU, front = Math.pow((1 + Math.cos(a)) / 2, 7); pts.push(onBody(c, a, 1.27 - 0.22 * front, r * 0.8 + 0.012).slice(0, 3)); }
+      b.put(V.clay.tube(pts, r, 8), dark); wearGeo(g, b.geo());
+      lay(g, c, 0, 0.9, (q) => q.put(V.clay.tube([[0, 0.15, 0.034], [0, 0.11, 0.032], [0, 0.065, 0.03]], 0.025, 8), dark).put(V.clay.turn([[0, 0.056], [0.06, 0.056], [0.074, 0.048], [0.08, 0.026], [0.074, 0.004], [0, 0.004]], 24), "#FFC83D", 0, 0, 0, 0, Q));
+    },
+    /* The ID badge clips to the left side of the chest, low enough that a raised arm's sleeve stays off it. With a
+       stethoscope it sits lower still, clear of the tube. */
+    badge(g, c) {
+      const low = (c.extras || []).includes("steth"), K = V.clay;
+      lay(g, c, low ? 0.168 : 0.146, low ? 0.905 : 0.985, (b) => b.put(K.rbox(0.134, 0.17, 0.03, 0.012), "#FFFFFF", 0, 0, 0.026).put(K.rbox(0.136, 0.054, 0.036, 0.012), "#2D6CDF", 0, 0.059, 0.027).put(K.rbox(0.05, 0.04, 0.034, 0.012), "#3A3F4A", 0, 0.094, 0.026));
+    },
+    /* wavyshort: short wavy hair, brushed to each side from the middle, over the tops of the ears and down to the neck */
+    wavyshort(g, c) {
+      const far = onHead(g), HEM = [[0, 36], [20, 31], [42, 13], [62, -5], [84, -5], [104, -10], [128, -24], [180, -27]];
+      g.attach(clayMesh((b) => b.put(wavyHair(c.kk.colors.hair, {
+        from: 0, locks: 13, nu: 104, nv: 16, deep: 0.1, thick: 0.035, inside: 0.3,
+        bend: (a, v) => 0.2 * Math.sin(v * 8 + 1) + 0.55 * Math.sin(a) * (1 - v) * Math.max(0, Math.cos(a)),
+        path: (a, v, l) => { const e = (90 + (along(HEM, a) - 7 * l - 90) * v) * DEG, r = far(a, e) + 0.012 * Math.sin(v * 8 + a * 2) * v + 0.02 * Math.max(0, Math.cos(a)) * (1 - 2.6 * Math.pow(v, 6)), x = Math.sin(a) * Math.cos(e), y = Math.sin(e), z = Math.cos(a) * Math.cos(e); return [HEAD[0] + x * r, HEAD[1] + y * r, HEAD[2] + z * r, x, y, z]; }
+      }), null)), "head");
+    },
+    /* wavylong: long wavy hair that falls past the shoulders, in front of them on each side and down the back */
+    wavylong(g, c) {
+      const far = onHead(g), DOWN = 0.42;
+      g.attach(clayMesh((b) => b.put(wavyHair(c.kk.colors.hair, {
+        from: 58 * DEG, locks: 17, nu: 96, nv: 24, deep: 0.075, thick: 0.045, inside: 0.55,
+        bend: (a, v) => 0.17 * Math.sin(v * 13), tuck: (v) => 0.2 * (1 - Math.min(1, Math.max(0, (v - 0.36) / 0.2))),
+        path: (a, v, l) => {
+          const sa = Math.sin(a), ca = Math.cos(a), e = 90 * DEG * (1 - Math.min(1, v / DOWN)), r = far(a, e) + 0.01;
+          if (v <= DOWN) { const x = sa * Math.cos(e), y = Math.sin(e), z = ca * Math.cos(e); return [HEAD[0] + x * r, HEAD[1] + y * r, HEAD[2] + z * r, x, y, z]; }
+          /* Below the ears it hangs: a little fuller at the shoulders, then in toward the ends */
+          const k = (v - DOWN) / (1 - DOWN), q = Math.min(1, k * 1.6), s = q * q * (3 - 2 * q), hem = along([[56, 0.86], [95, 0.94], [130, 0.86], [180, 0.8]], a) - 0.06 * l;
+          const R = r + (along([[56, 0.52], [95, 0.6], [180, 0.6]], a) - r) * s - 0.07 * Math.pow(k, 3) + 0.022 * Math.sin(k * 11 + a * 2);
+          return [HEAD[0] + sa * R, HEAD[1] + (hem - HEAD[1]) * k, HEAD[2] + ca * R, sa, 0, ca];
+        }
+      }), null)), "head");
+    },
+    /* A headset whose band runs over the hair, so thick hair does not swallow it */
+    headset(g) {
+      const K = V.clay, far = onHead(g), dark = "#37474F";
+      const band = K.surf(8, 28, (u, v) => {
+        const t = v * Math.PI, up = Math.sin(t), over = Math.min(1, Math.max(0, (up - 0.12) / 0.4)), r = 0.6 + Math.max(0, far(Math.cos(t) >= 0 ? Q : -Q, Math.asin(Math.min(1, up))) + 0.125 - 0.6) * over * over * (3 - 2 * over) + Math.cos(u * TAU) * 0.036;
+        return [Math.cos(t) * r, EYE.y + 0.02 + up * r, -0.02 + Math.sin(u * TAU) * 0.036];
+      }, true);
+      g.attach(clayMesh((b) => { b.put(band, dark); [-1, 1].forEach((sd) => b.put(K.turn([[0, 0.055], [0.1, 0.055], [0.128, 0.035], [0.132, 0], [0.128, -0.035], [0.1, -0.055], [0, -0.055]], 20), dark, sd * 0.6, EYE.y, -0.02, 0, 0, Q)); b.put(K.tube([[0.6, EYE.y - 0.06, 0], [0.53, 1.46, 0.24], [0.42, 1.38, 0.42]], 0.018, 7), dark).put(K.bit(), "#FFD23F", 0.4, 1.38, 0.44, 0, 0, 0, 0.045, 0.045, 0.045); }), "head");
+    },
     /* A mustache in one piece. It lies on the curve of the face between the nose and the mouth: full on each side,
        a little thinner under the nose, and down to a soft point past the corners of the mouth. */
     mustache(g, c) {
