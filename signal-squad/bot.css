@@ -37,7 +37,7 @@
 .cmd.wide { width: auto; min-width: 56px; padding: 6px 8px 0 14px; white-space: nowrap; }
 .cmd small { font-size: 14px; font-weight: 900; margin-left: 2px; }
 .blk-row { display: flex; gap: 7px; flex-wrap: wrap; }
-.blk-btn { flex: 1; min-height: 46px; padding: 4px 8px; font-size: 16px; white-space: nowrap; }
+.blk-btn { flex: 1 1 0; min-width: 88px; min-height: 46px; padding: 2px 8px; font-size: 16px; line-height: 1.1; white-space: normal; }
 .tool-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
 .tool-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid #C9D3C0; border-radius: 14px; padding: 6px 4px; font-weight: 900; font-size: 15px; min-height: 76px; }
 .tool-btn svg { width: 40px; height: 40px; background: #0F1730; border-radius: 8px; }
@@ -46,6 +46,19 @@
 .walk-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 700; }
 .walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; }
 .walk-list li.good { border-color: #2E9E5B; background: #EAF8EF; }
+/* On a student laptop's short window, the title and the order share a line and Run is a little shorter, so a student with
+   a loan and a used battery still sees their whole code (2026-12-24) */
+@media (max-height: 760px) and (min-width: 1181px) {
+  .bot-panel .panel-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; }
+  .bot-panel .panel-head h2 { font-size: 21px; }
+  .bot-panel .panel-meta { margin: 0 0 0 auto; flex-wrap: nowrap; gap: 8px; }
+  .bot-panel .panel-meta .round-text { white-space: nowrap; }
+  .bot-panel .bot-body { gap: 6px; }
+  .bot-body .sheet { padding: 5px 10px; line-height: 1.25; }
+  .bot-panel .bat { padding: 4px 10px 6px; }
+  .bot-panel .farm-acts { gap: 6px; padding-top: 2px; }
+  .bot-panel .farm-acts .btn.big { min-height: 48px; padding: 2px 12px; }
+}
 @media (max-height: 620px) {
   .bot-body { gap: 6px; }
   .dir-btn { height: 44px; }
