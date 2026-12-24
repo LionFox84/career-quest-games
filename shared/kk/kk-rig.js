@@ -243,6 +243,7 @@
       geo.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute("normal", new T.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute("color", new T.BufferAttribute(C, 3));
       geo.setIndex(new T.BufferAttribute(q.i, 1));
       const m = new T.Mesh(geo, mat); m.name = name; m.frustumCulled = false; g.add(m); items.push({ q, geo, P, N });
+      if (/_Head$/.test(name)) g.headP = P;   // the head in the T-pose, so wavy hair (kk-gear.js) can lie on it
     });
     const joints = KIT.kkData.joints, rigid = [];
     /* Fix something made in code (a hat, a tool) to one joint. Build it where it sits in the T-pose. */
@@ -251,10 +252,11 @@
        Build it upright around its own center. off is where that center sits relative to the hand. */
     const level = [];
     g.carry = (inner, joint, off) => { const obj = new T.Group(); obj.name = "carried at " + joint; obj.add(inner); g.add(obj); level.push({ obj, joint, off }); return obj; };
-    /* Wear something on the torso (a pocket, a collar, an apron). It bends with the body the same way the torso does. Build it on the T-pose. */
-    g.wear = (geo) => {
+    /* Wear something on the torso (a pocket, a collar, an apron). It bends with the body the same way the torso does. Build it on the T-pose.
+       For something stiff, such as a badge, give the height of its middle: it then follows the shirt there and keeps its shape. */
+    g.wear = (geo, stiffAt) => {
       const P = new Float32Array(geo.attributes.position.array), N = new Float32Array(geo.attributes.normal.array), cnt = P.length / 3, w = new Uint8Array(cnt * 4), j = new Uint8Array(cnt * 4), weigh = weigher(joints, o.torso && o.torso.coat);
-      for (let v = 0; v < cnt; v++) { const ww = weigh(P[v * 3 + 1], P[v * 3]); j[v * 4] = ww[0]; w[v * 4] = ww[1]; j[v * 4 + 1] = ww[2]; w[v * 4 + 1] = ww[3]; }
+      for (let v = 0; v < cnt; v++) { const ww = weigh(stiffAt == null ? P[v * 3 + 1] : stiffAt, P[v * 3]); j[v * 4] = ww[0]; w[v * 4] = ww[1]; j[v * 4 + 1] = ww[2]; w[v * 4 + 1] = ww[3]; }
       const m = new T.Mesh(geo, mat); m.name = "clothes details"; m.frustumCulled = false; g.add(m); items.push({ q: { cnt, w, j }, geo, P, N }); return m;
     };
     const M = new Float32Array(joints.length * 12);

@@ -55,6 +55,7 @@ window.STATUS = {
      a top, and their colors. HAIRDO lists the hair pieces that fit each head (lib/kk-gear.js). The CR-PATIENT samples
      below show every one of them, so add a sample when a head gets a new piece.
      everyday(head, mix, color, seated) picks a top and a hair piece from a whole number, the same way every time. */
+  /* The wavy hair (wavyshort, wavylong) belongs to the coaches Austin and Emma, so it is not given to patients. */
   const HAIRDO = { Mage: ["bun", "ponytail", "puffs", "braids"], Rogue: ["bun", "ponytail", "puffs", "braids"], Knight: ["mustache", "beanie"], Barbarian: ["shorthair", "beanie"], Ranger: ["beanie"] };
   const TOPS = ["tee", "polo", "striped", "pocketTee", "printTee", "longTee", "hoodie", "cardigan"];
   const TINTS = ["#C0607B", "#4E8AC9", "#5FA052", "#EDB84A", "#8E6FC0"];
@@ -82,8 +83,8 @@ window.STATUS = {
   const WHITE = "#F4F1EA", NAVY = "#2B5A99", DENIM = "#4E6A8A", BOOT = "#6B4A32", BLACK = "#2A2A30";
 
   /* ---------- Clinic Rush ---------- */
-  add({ id: "CR-COACH", game: "cr", name: "Emma, lead nurse (coach)", status: "pic", extras: ["steth", "badge"],
-    kk: kk("Rogue", "Rogue", person(S[4], "#1B1B1B", "#2F8F92", WHITE), scrubs("#2F8F92")), notes: "Teal scrubs, white clinic shoes, stethoscope, and ID badge. Guides the player." });
+  add({ id: "CR-COACH", game: "cr", name: "Emma, lead nurse (coach)", status: "pic", extras: ["wavylong", "steth", "badge"],
+    kk: kk("Rogue", "Rogue", person(S[0], "#A68058", "#2F8F92", WHITE), scrubs("#2F8F92")), notes: "Long, wavy, light brown hair. Teal scrubs, white clinic shoes, stethoscope, and ID badge. Guides the player." });
   add({ id: "CR-MEDASSIST", game: "cr", name: "Medical Assistant", status: "pic", extras: ["clipboard", "badge"],
     kk: kk("Mage", "Rogue", person(S[0], "#3E2723", "#6B5E57", WHITE), scrubs("#EDB84A")), notes: "Yellow scrubs top, ID badge, and a clipboard for check-in." });
   add({ id: "CR-NURSE", game: "cr", name: "Nurse", status: "pic", extras: ["steth", "badge"],
@@ -142,8 +143,8 @@ window.STATUS = {
     kk: kk("Rogue", "Rogue", person(S[0], "#BF360C", "#5B4E48", BLACK), jacket("#37474F", "#8D6E63"), { boots: true }), notes: "Heavy dark jacket, leather apron and gloves, and a welding mask flipped up." });
 
   /* ---------- Signal Squad: stays 2D ---------- */
-  add({ id: "SS-COACH", game: "ss", name: "Austin (squad coach)", status: "pic", extras: ["headset"],
-    kk: kk("Ranger", "Rogue", person(S[4], "#1B1B1B", "#3F4652", WHITE), polo("#5C6BC0", "#C5CAE9")), notes: "Indigo polo, dark pants, sneakers, and a headset with a microphone." });
+  add({ id: "SS-COACH", game: "ss", name: "Austin (squad coach)", status: "pic", extras: ["wavyshort", "glasses", "headset"],
+    kk: kk("Knight", "Rogue", person(S[0], "#A68058", "#3F4652", WHITE), polo("#B4DBA8", "#F1F7EA")), notes: "Short, wavy, light brown hair, clean-shaven, and round glasses. Pale green polo, dark pants, sneakers, and a headset with a microphone." });
   add({ id: "SS-CODER", game: "ss", name: "Software Developer", status: "pic", extras: ["laptop"],
     kk: kk("Knight", "Rogue", person(S[3], "#1B1B1B", DENIM, WHITE), jacket("#26325A", null, "#7CF3D0")), notes: "Navy zip hoodie with a mint patch, jeans, sneakers, and an open laptop." });
   add({ id: "SS-GAMEART", game: "ss", name: "Game Designer", status: "pic", extras: ["cap", "pixelpad"], cap: "#7E57C2",
