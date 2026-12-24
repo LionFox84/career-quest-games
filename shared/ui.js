@@ -18,8 +18,9 @@
       if (k === "del") val = val.slice(0, -1);
       else if (k === "ok") { if (val) o.onSubmit(parseInt(val, 10)); return; }
       else if (val.length < 4) val = (val === "0" ? "" : val) + k;
-      sfx.tap(); render();
+      sfx.tap(); calm(); render();
     };
+    const calm = () => display.classList.remove("shake");   // the red box is for the last answer, not the next one
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"].forEach((k) => {
       const label = k === "del" ? "⌫" : k === "ok" ? t("np_check") : k;
       pad.append(h("button", { type: "button", class: "np-key" + (k === "ok" ? " ok" : k === "del" ? " del" : ""), "aria-label": k === "del" ? t("np_erase") : null, onclick: () => press(k) }, label));
@@ -42,7 +43,7 @@
     return {
       el,
       clear() { val = ""; render(); },
-      shake() { display.classList.remove("shake"); void display.offsetWidth; display.classList.add("shake"); },
+      shake() { calm(); void display.offsetWidth; display.classList.add("shake"); },
       disable() { disabled = true; el.classList.add("done"); document.removeEventListener("keydown", onKey); },
       setValue(v) { val = String(v); render(); },
       /* Pause the pad while the coach is talking over the scene */
@@ -67,7 +68,7 @@
       codes.map((c) => h("div", { class: "std-item" }, h("b", {}, t("std_" + c + "_code")), h("span", {}, t("std_" + c)))),
       portrait.length ? [h("div", { class: "std-pop-title por-title" }, t("por_title")), KIT.portraitItems(portrait)] : null);
     /* The note opens beside the panel, so the number pad always stays in full view (shared/screens.css) */
-    pop.prepend(h("button", { type: "button", class: "std-close", "aria-label": t("close_note"), onclick: () => { toggle(false); btn.focus(); } }, "×"));
+    pop.prepend(h("button", { type: "button", class: "std-close", "aria-label": t("close_note"), onclick: () => { toggle(false); btn.focus(); } }, xIcon()));
     const toggle = (open) => {
       const isOpen = open ?? pop.hidden;
       pop.hidden = !isOpen;
@@ -170,9 +171,11 @@
        Students look at the scene, not the side panel, so help and praise show up there.
        guide(): the coach pops up with a hint, an example, or the answer, and reads it aloud when Sound is on.
        cheer(): the coach cheers after a right answer, with a new praise line each time and a count of answers in a row. */
-    let guideEl = null, guideDone = null;
+    let guideEl = null, guideDone = null, guideFrom = null;
     const closeGuide = (silent) => {
       if (!guideEl) return;
+      /* The keyboard goes back to where the student was working */
+      if (guideEl.contains(document.activeElement) && guideFrom && guideFrom.isConnected) setTimeout(((el) => () => { if (!guideEl && document.activeElement === document.body) el.focus({ preventScroll: true }); })(guideFrom), 0);
       guideEl.remove(); guideEl = null; root.classList.remove("has-guide");
       stage.removeEventListener("pointerdown", outside, true);
       const fn = guideDone; guideDone = null;
@@ -184,6 +187,8 @@
     /* o: { kind: "hint" | "reveal" | "example" | "together", title, button, onClose, sticky (stays until told to close), more: [label, fn] } */
     function guide(html, o) {
       o = o || {};
+      const from = document.activeElement;
+      if (!(guideEl && guideEl.contains(from))) guideFrom = from && from !== document.body ? from : null;
       closeGuide(true);
       KIT.coachMood(o.kind === "example" || o.kind === "together" ? "thinking" : "kind");
       const face = coach.querySelector(".avatar");
@@ -286,6 +291,7 @@
         if (store.s.settings.autoRead) KIT.speak(KIT.plain(html));
       },
       /* o.quiet keeps the words in the side panel only (askNumber shows its own help over the scene).
+         o.calm: kind words that are not an answer to a problem, so no cheer over the question and no count in a row.
          o.again adds words about an answer that was already cheered, so it is not counted a second time. */
       setFeedback(html, kind, o) {
         fb.className = "feedback" + (kind ? " " + kind : "");
@@ -297,7 +303,8 @@
         if (kind === "hint" || kind === "reveal") {
           KIT.streak.miss();
           if (!(o && o.quiet)) guide(html, { kind, title: kind === "reveal" ? t("guide_reveal_title") : null });
-        } else if (kind === "good" && !(o && o.again)) { if (o && o.quiet) { KIT.streak.right(); KIT.coachMood("happy"); } else cheer(); }
+        } else if (kind === "good" && o && o.calm) KIT.coachMood("happy");
+        else if (kind === "good" && !(o && o.again)) { if (o && o.quiet) { KIT.streak.right(); KIT.coachMood("happy"); } else cheer(); }
       },
       guide, closeGuide, cheer,
       setWork(...els) { work.replaceChildren(...els); },
@@ -317,9 +324,18 @@
         const exHtml = (ex, v) => (ex.q ? `<span class="ex-q">${ex.q}</span> ` : "") + `<span class="ex-steps">${ex.steps(ansHtml(v))}</span>`;
         /* q.example() makes a problem like this one with other numbers:
            { q: the problem in words, steps(answer): the worked steps with the answer put in, answer, shown (answer as written), unit } */
+        /* The example never has the student's own answer, so it cannot give it away. A few skills have so few answers that
+           none is left (then ex is the last try, and only its own words are checked). */
+        const mine = KIT.plain(prompt.innerHTML);
         const example = () => {
           let ex = null;
-          try { ex = q.example ? q.example() : null; } catch (e) {}
+          try {
+            for (let n = 0; q.example && n < 40; n++) {
+              const e = q.example(), own = !!e.q && mine.includes(KIT.plain(e.q));
+              if (!own) ex = e;
+              if (!own && e.answer !== q.answer) break;
+            }
+          } catch (e) {}
           if (ex && ex.shown === undefined) ex.shown = ex.answer;
           return ex;
         };
@@ -399,18 +415,29 @@
   }
   KIT.speakerIcon = speakerIcon;
 
-  /* ---------- Modal ---------- */
+  function xIcon() {
+    return s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d: "M6 6 18 18M18 6 6 18", fill: "none", stroke: "currentColor", "stroke-width": 3.6, "stroke-linecap": "round" }));
+  }
+
+  /* ---------- Modal ----------
+     A window a student can leave has a round X at the top right, which stays there while the window scrolls
+     (Chris, 2026-12-23). The X and the Escape key do the same thing: opts.exit, or just close.
+     opts.noEscape: the student has to finish or choose here, so there is no X and Escape does nothing.
+     opts.noX: Escape closes it but there is no X, for a moment with one button that matters (claiming a badge). */
   KIT.modal = function (content, opts) {
     opts = opts || {};
     const prevFocus = document.activeElement;
-    const box = h("div", { class: "modal-box " + (opts.cls || ""), role: "dialog", "aria-modal": "true" }, content);
+    const leave = () => { if (opts.exit) opts.exit(); else close(); };
+    const x = opts.noEscape || opts.noX ? null : h("button", { type: "button", class: "modal-x", "aria-label": t("close"), title: t("close"), onclick: () => { sfx.tap(); leave(); } }, xIcon());
+    const box = h("div", { class: "modal-box " + (x ? "has-x " : "") + (opts.cls || ""), role: "dialog", "aria-modal": "true" }, x ? h("div", { class: "modal-x-row" }, x) : null, content);
+    if (x) box.addEventListener("scroll", () => box.classList.toggle("scrolled", box.scrollTop > 6), { passive: true });
     const back = h("div", { class: "modal" }, box);
     const close = () => { back.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
     /* Keys belong to the window on top. Tab goes around inside it and never reaches the page behind. */
     const onKey = (e) => {
       const all = document.querySelectorAll(".modal");
       if (all[all.length - 1] !== back) return;
-      if (e.key === "Escape" && !opts.noEscape) { close(); return; }
+      if (e.key === "Escape" && !opts.noEscape) { leave(); return; }
       if (e.key !== "Tab") return;
       const stops = [...box.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")].filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length);
       const at = stops.indexOf(document.activeElement), inside = box.contains(document.activeElement);
@@ -420,8 +447,12 @@
     document.addEventListener("keydown", onKey);
     document.body.append(back);
     KIT.onLeave(close);
-    const first = box.querySelector("button");
-    if (first) setTimeout(() => { first.focus({ preventScroll: true }); box.scrollTop = 0; }, 30);
+    /* Start on the first button of the window itself (not a speaker, so Enter never just reads the words again), or on the X when that button is too far down to see */
+    const first = [...box.querySelectorAll("button")].find((b) => b !== x && !b.classList.contains("speak")) || x;
+    if (first) setTimeout(() => {
+      const low = x && first.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom;
+      (low ? x : first).focus({ preventScroll: true }); box.scrollTop = 0;
+    }, 30);
     return { close, box };
   };
 
@@ -463,7 +494,7 @@
     const M = KIT.GAME.mini, tool = M && M.tools && M.tools[id];
     const miniLine = !M || store.s.met[id] ? "" :
       (tool ? " " + t("mini_tool_line", { tool: t("mini_tool_" + tool), game: t("mini_title") }) : "") +
-      (!store.miniOpen() ? " " + t("mini_open_line", { game: t("mini_title") }) : "");
+      (!store.miniOpen() ? " " + t("mini_open_line", { game: t("mini_title"), board: t("job_board") }) : "");
     const schools = h("ul", { class: "meet-schools" }, c.schools.map(([school, path]) => h("li", {}, h("span", { class: "school" }, school), " · ", path)));
     const steps = [
       { html: t("meet_hi", { name }) + " " + t("c_" + id + "_desc") },

@@ -20,9 +20,10 @@
       else if (lv === 1) { sm = R.int(1, 5) * 5; dur = R.int(3, 6) * 5; }
       else if (lv === 2) { sm = R.int(7, 10) * 5; dur = R.int(5, 9) * 5; }
       else { sm = R.int(3, 9) * 5; dur = 60 + R.int(1, 10) * 5; }
+      if (lv === 2 && sm + dur === 60) dur += 5;      // always past the next hour, so there are two parts to add
       const end = sm + dur, eh = hr + Math.floor(end / 60), em = end % 60;
       const toHour = 60 - sm;
-      return { track: "time", std: ["4MDA2"], answer: dur, unit: "u_min", key: lv < 2 ? "tmA" : "tm" + lv, pk: "tm",
+      return { track: "time", std: ["4MDA2"], answer: dur, unit: "u_min", key: lv === 1 ? "tmA" : "tm" + lv, pk: "tm",
         v: { s: clock(hr, sm), e: clock(eh, em), sm, em, next: clock(hr + 1, 0), a: toHour, b: dur - toHour, s1: clock(hr + 1, sm), rest: dur - 60, ans: dur } };
     },
     /* Exam room (nurse): heart rate. Multiplication, 4.NBT.B.5 and 4.MD.A.2 */

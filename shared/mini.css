@@ -22,7 +22,11 @@ body.mini #topbar .coin-pill .coin-ico { width: 26px; height: 26px; }
 .mini-box .btn-row { margin-top: 14px; }
 .mini-box .btn-row .btn { flex: 0 1 auto; min-width: 150px; }
 .mini-box .btn-row { justify-content: flex-end; }
-.speak.inline { position: static; display: inline-grid; vertical-align: middle; margin-left: 8px; width: 44px; height: 44px; }
+/* The buttons at the bottom of a long window stay in view, so nobody has to guess that it scrolls (2026-12-24) */
+.closet-box .closet > .btn-row, .sell-box .sell > .btn-row, .mini-box .shop > .btn-row, .try-box .steps > .btn-row, .mini-box .lesson > .btn-row { position: sticky; bottom: -22px; z-index: 5; margin: 10px -8px -22px; padding: 10px 8px 22px; background: var(--w-cream, var(--paper)); box-shadow: 0 -2px 0 var(--line); }
+/* A speaker beside words, never on top of them (the coach's own speaker in shared/warm.css is placed over its bubble) */
+body .speak.inline, body.warm .job:not(.has-guide) .speak.inline { position: static; top: auto; right: auto; margin-top: 0; margin-bottom: 0; }
+body .speak.inline, body.warm .job:not(.has-guide) .speak.inline { display: inline-grid; vertical-align: middle; margin-left: 8px; width: 44px; height: 44px; }
 
 /* Shop */
 .shop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

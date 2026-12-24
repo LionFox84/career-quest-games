@@ -136,6 +136,8 @@ body.warm {
 /* ---------- Windows that pop up ---------- */
 .warm .modal { background: rgba(74, 47, 27, .5); }
 .warm .modal-box { background: var(--w-cream); border: 6px solid var(--w-edge); border-radius: 40px; }
+.warm .modal-x { border-color: var(--w-wood); background: var(--paper); box-shadow: 0 3px 0 var(--w-shadow); }
+.warm .modal-x:active { box-shadow: none; }
 .warm .tip { color: var(--ink-soft); }
 
 /* The cheer: the coach hops out of the bubble's picture to cheer, so only one of them shows */

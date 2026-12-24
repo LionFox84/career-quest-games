@@ -23,7 +23,12 @@ body.cr .crew-grid { grid-template-columns: repeat(3, 1fr); }
 .cr-room.has-patient:not(.done):hover .cr-room-floor, .cr-room.has-patient:not(.done):focus .cr-room-floor { stroke: #FFC83D; stroke-width: .35; }
 .cr-room:focus { outline: none; }
 .cr-room.done .cr-room-floor { opacity: .55; }
+/* While walking, the map takes the room that is left. The words above it are never cut short for it. */
+.cr .job .panel > .work > .cr-map { flex: 1 1 auto; min-height: 120px; }
+.cr .job:has(.work > .cr-map) .panel > .feedback { flex-shrink: 0; overflow: visible; }
 .cr-tip { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+
+@media (max-height: 620px) { .cr .job .work:has(> .cr-map) > .cr-tip { display: none; } }   /* the map needs the room, and it is labeled for screen readers */
 
 /* Patient talk */
 .cr-say { width: 100%; text-align: left; font-size: 17px; line-height: 1.3; padding: 12px 14px; }
@@ -50,6 +55,11 @@ body.cr .finish-std { font-size: 16px; padding: 5px 10px; margin: 6px 0; }
 .cr-roots-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .cr-root { border: 2px solid var(--c); border-left-width: 10px; border-radius: 8px; padding: 2px 8px; font-size: 15px; font-weight: 700; background: #fff; white-space: nowrap; }
 .cr-root b { font-weight: 900; }
+/* The word roots along the bottom of the 3D view while the student walks a patient. They never block a tap on the floor. */
+.cr-roots.on-scene { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; padding: 6px 10px 8px; background: rgba(255, 253, 247, .94); pointer-events: none; }
+.cr-roots.on-scene .cr-roots-list { justify-content: center; }
+.cr-roots.on-scene .cr-roots-title { text-align: center; margin-bottom: 3px; }
+@media (max-width: 1180px) { .cr-roots.on-scene { padding: 4px 6px 6px; } .cr-roots.on-scene .cr-roots-title { display: none; } }
 .cr-guest { cursor: pointer; }
 .cr-guest:focus { outline: none; }
 .cr-guest:focus circle { stroke: #2D6CDF; stroke-width: .35; }

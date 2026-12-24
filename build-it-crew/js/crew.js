@@ -33,7 +33,6 @@
   const SIZE = [[3, 5, 2, 3], [4, 6, 3, 4], [6, 8, 3, 5], [7, 9, 4, 6]];
   const NEIGHBORS = MK.NEIGHBORS;                                       // the customers: ten 3D people shared by the mini games
   const CAST = { carpenter: "BIC-CARPENTER", designer: "BIC-DESIGNER", engineer: "BIC-ENGINEER", welder: "BIC-WELDER" };
-  M.startCoins = 30;
 
   /* ---------- The player's look and the closet ---------- */
   const HATS = A.crewBoss.HATS;
@@ -332,7 +331,7 @@
     head(t("price_title"), t("nb_" + j.who));
     const val = h("b", { class: "step-val price-val" }), rec = h("div", { class: "receipt" }), face = h("div", { class: "cust", role: "status" });
     const go = h("button", { type: "button", class: "btn primary big" }, t("price_go"), " ", MK.price(matCost(j.order)));
-    const mood = () => (j.price > j.max ? "high" : j.price <= Math.min(fair, j.max) ? "great" : "ok");
+    const mood = () => (j.price > j.max ? "high" : j.price < cost ? "low" : j.price <= Math.min(fair, j.max) ? "great" : "ok");
     const draw = () => {
       const md = mood(), profit = j.price - cost;
       val.replaceChildren(KIT.coinIcon(), " " + j.price);
@@ -343,7 +342,7 @@
         h("div", { class: "r-row" }, h("span", {}, t("price_yours")), h("span", {}, "+ " + j.price)),
         h("div", { class: "r-row total" }, h("span", {}, t(profit < 0 ? "price_loss" : "price_profit")), h("span", {}, String(Math.abs(profit)))));
       face.className = "cust " + md;
-      face.replaceChildren(h("span", { class: "cust-pic" }, neighborFace(j.who)), h("span", { class: "cust-say" }, h("b", {}, { great: "🙂 ", ok: "😐 ", high: "🙁 " }[md]), t("mood_" + md, { name: t("nb_" + j.who) })));
+      face.replaceChildren(h("span", { class: "cust-pic" }, neighborFace(j.who)), h("span", { class: "cust-say" }, h("b", {}, { great: "🙂 ", ok: "😐 ", low: "🤔 ", high: "🙁 " }[md]), t("mood_" + md, { name: t("nb_" + j.who) })));
       go.disabled = md === "high";
     };
     const bump = (d) => h("button", { type: "button", class: "step-btn" + (Math.abs(d) > 1 ? " ten" : ""), "aria-label": t(d > 0 ? "price_more" : "price_less", { n: Math.abs(d) }),
@@ -363,7 +362,8 @@
   /* Out of coins is never the end: the coach offers a materials loan, paid back when the customer pays */
   function broke(needs) {
     sfx.bad();
-    MK.say(t("broke", { n: needs, loan: LOAN }), { more: [t("loan_take", { n: LOAN }), () => { MK.loan(LOAN); sfx.good(); MK.toast(t("loan_got", { n: LOAN }), "good"); if (B().job && B().job.phase === "price") pricePanel(); else if (B().job) buildPanel(); }], button: t("mini_later") });
+    const n = MK.loanFor(needs, LOAN);
+    MK.say(t("broke", { n: needs, loan: n }), { more: [t("loan_take", { n }), () => { MK.loan(n); sfx.good(); MK.toast(t("loan_got", { n }), "good"); if (B().job && B().job.phase === "price") pricePanel(); else if (B().job) buildPanel(); }], button: t("mini_later") });
   }
 
   /* ---------- 4. Build ---------- */
@@ -421,6 +421,7 @@
     if (extra) lines.push(h("li", {}, t(g.up.rack ? "walk_extra_rack" : "walk_extra", { n: extra })));
     if (K.brace) lines.push(h("li", { class: pass ? "good" : "" }, t(pass ? "walk_pass" : "walk_pass_late"), pass ? [" ", MK.price(PASS_BONUS)] : null));
     if (j.mood === "great") lines.push(h("li", { class: "good" }, "★ " + t("walk_happy", { name: t("nb_" + j.who) })));
+    if (j.mood === "low") lines.push(h("li", {}, t("walk_low")));
     const words = t("walk_say_" + j.kind);
     let m;
     m = KIT.modal(h("div", { class: "lesson walk" },
@@ -451,7 +452,7 @@
   function shop() {
     const g = B();
     MK.hush(true);
-    MK.shop({ title: t("crew_shop"), intro: t("shop_intro"), onClose: () => { hud(); if (g.job && g.job.phase === "build") buildPanel(); }, items: () => [
+    MK.shop({ title: t("crew_shop"), intro: t("shop_intro"), onClose: () => { hud(); if (!g.job) show(); else if (g.job.phase === "build") buildPanel(); }, items: () => [
       { icon: itemIcon.saw,
         name: t("shop_saw"), desc: t("shop_saw_desc"), price: PRICE.saw, owned: !!g.up.saw, buy: () => { g.up.saw = 1; } },
       { icon: itemIcon.rack,

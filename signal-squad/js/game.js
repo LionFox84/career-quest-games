@@ -28,7 +28,7 @@ window.GAME = {
   crewIcon: () => KIT.art.icon.squad(),
   titleScene: () => KIT.art.ssTitle(),
   /* The career mini game (bot.html). Each career person hands over a part for it. */
-  mini: { id: "bot", url: "bot.html", back: "index.html#board", icon: () => KIT.art.icon.delivery(),
+  mini: { id: "bot", url: "bot.html", back: "index.html#board", startCoins: 10, icon: () => KIT.art.icon.delivery(),
     tools: { coder: "repeat", gameart: "builder", ux: "screen", robotics: "sensor" } },
   /* Endless Shift "lives": batteries */
   lifeIcon: () => KIT.s("svg", { viewBox: "0 0 40 40", "aria-hidden": "true" },

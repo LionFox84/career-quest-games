@@ -5,7 +5,7 @@ body.hub-page {
   --cq-cream: #FFF6DC; --cq-paper: #FFFCF0; --cq-sand: #F3DFA6; --cq-edge: #E2C98F; --cq-track: #EBDDB8;
   --cq-shadow: rgba(74, 47, 27, .28);
   color: var(--cq-ink);
-  background: linear-gradient(rgba(255, 244, 214, .45), rgba(255, 244, 214, .45)), var(--cq-bg, none) center / cover no-repeat, #CFE8EF;
+  background: linear-gradient(#A9DAF3, #DDF1F6 42%, #8FBF58 60%) fixed;   /* sky and grass, until the town's pictures are ready */
 }
 .hub-page #app { position: relative; }
 
@@ -20,7 +20,11 @@ body.hub-page {
    growing and the backdrop shows below, so panels never stretch into empty space (Chris, 2026-12-13). */
 .cq { box-sizing: border-box; height: 100%; max-height: 740px; min-height: 592px; max-width: 1400px; margin: 0 auto; padding: 8px 24px 14px;
   display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 26px; }
+/* With room to spare, the phone and logo are bigger and more of the town shows above the card (2026-12-24) */
+@media (min-width: 1181px) and (min-height: 860px) { .cq { max-height: 860px; } .hub-page .cq-logo img { width: 290px; } .hub-page .cq-phone { max-height: 640px; } .cq-panel:has(.pp) { flex: 0 1 610px; } }
 .hub-page .cq.tall { max-height: none; }
+/* On a very tall window the page sits in the middle, with sky above it and the park below */
+@media (min-width: 1181px) and (min-height: 1180px) { .cq, .hub-page .cq.tall { max-height: 900px; margin-top: calc((100vh - 900px) / 2); } }
 .cq h1, .cq h2, .cq h3, .cq p { margin: 0; }
 .cq button, .cq a { font-family: inherit; }
 
@@ -167,7 +171,8 @@ body.hub-page {
 /* Skills and standards, and the For teachers page */
 .cq-skills h2 { margin: 0 0 4px; font-size: 30px; font-weight: 900; }
 .cq-skills h3 { margin: 12px 0 6px; font-size: 16px; font-weight: 900; }
-.cq-skills .por-pills { justify-content: flex-start; }
+.cq-skills .por-pills { justify-content: flex-start; } .cq-skills .btn-row { margin-top: 16px; }
+.bd-item:focus:not(:focus-visible) { outline: none; } .bd-item:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; border-radius: 14px; }
 .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .skills li { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
 .sk-check { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
@@ -189,7 +194,7 @@ body.hub-page {
   .cq { max-height: 860px; }
   .hub-page #topbar { left: 422px; width: auto; flex-wrap: nowrap; gap: 6px; }
   .hub-page .tb-btn { padding: 6px 9px; font-size: 14px; white-space: nowrap; }
-  .cq-top { padding: 54px 0 0; min-height: 0; }
+  .cq-top { padding: 64px 0 0; min-height: 0; }   /* clear of the buttons, with room for Kristen's name tag */
   .cq-guide { width: 72px; height: 72px; }
   /* One column, in this order: scene, name and description, the buttons, progress, careers */
   .cq-game { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
@@ -211,3 +216,16 @@ body.hub-page {
   .cq-panel { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .cq-app:hover .cq-tile { transform: none; } }
+
+/* ---------- The career town behind the page (hub/town.js) ---------- */
+.town { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(#9FD6F2, #DDF1F6 46%); opacity: 0; transition: opacity .5s; contain: strict; }
+.town.on { opacity: 1; }
+.town img { display: block; max-width: none; }
+.town-sun { position: absolute; left: 70%; top: -70px; width: 190px; height: 190px; border-radius: 50%; background: #FFE59A; box-shadow: 0 0 0 26px rgba(255, 233, 166, .35); }
+.town-cloud { position: absolute; }
+.town-world, .town-far { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1.5s cubic-bezier(.45, .05, .2, 1); will-change: transform; }
+.town-world::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 90px); height: 1400px; background: linear-gradient(rgba(126, 171, 72, 0), #7EAB48 90px); }   /* grass below the pictures, on a very tall window */
+.town-tile { position: absolute; top: 0; }
+.town-s { position: absolute; overflow: hidden; } .town-s img { height: 100%; }
+.town-ring { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; box-sizing: border-box; border: 5px solid #FFF3B8; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .town, .town-world, .town-far { transition: none; } }

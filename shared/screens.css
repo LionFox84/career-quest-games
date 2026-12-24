@@ -26,7 +26,8 @@ button, input, select { font-family: inherit; }
 /* The Standard note opens beside the panel, over the scene, with its own Close. It pushes nothing. */
 .job > .std-pop { position: absolute; z-index: 9; right: calc(var(--w-panel, 420px) + 34px); bottom: 26px; width: min(480px, calc(100% - var(--w-panel, 420px) - 60px)); max-height: calc(100% - 150px); overflow-y: auto; margin: 0;
   padding: 16px 60px 16px 20px; border: 4px solid #3F8F3A; border-radius: 26px; background: #FFFEF8; box-shadow: 0 8px 0 var(--s-shadow); }
-.std-close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--s-sand); color: var(--s-ink); font-size: 28px; line-height: 1; font-weight: 900; padding: 0 0 3px; }
+.std-close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--s-wood); background: var(--s-paper); color: var(--s-ink); box-shadow: 0 3px 0 var(--s-shadow); display: grid; place-items: center; padding: 0; }
+.std-close svg { width: 22px; height: 22px; } .std-close:hover { background: #FFE9A8; }
 .job > .std-pop .std-item, .job > .std-pop .por-item { font-size: 18px; line-height: 1.35; }
 
 /* A fact about the scene, pinned to its bottom corner */
@@ -68,7 +69,7 @@ button, input, select { font-family: inherit; }
 
 /* The crate note sits in the top bar */
 .tb-spacer { display: flex; justify-content: center; min-width: 0; }
-.tb-spacer .crate-note { position: static; transform: none; translate: none; animation: none; max-width: none; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; padding: 6px 16px; }
+.tb-spacer .crate-note { position: static; transform: none; translate: none; animation: none; max-width: none; margin: 0; white-space: normal; text-wrap: balance; line-height: 1.1; font-size: 16px; padding: 4px 14px; }
 
 /* Short windows: the pad in two rows */
 @media (max-height: 620px) {
@@ -169,6 +170,8 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
 .cw-body { padding: 20px 26px 22px; overflow-y: auto; }
 .cw-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .cw-title h2 { margin: 0; font-size: 32px; font-weight: 900; line-height: 1.1; }
 .warm .cw .speak { position: static; margin: 0; flex: none; }
+/* The words scroll beside the picture here, not the whole window, so the X holds to the window's corner */
+.modal-box.cw-box { position: relative; } .cw-box > .modal-x-row { position: absolute; top: 16px; right: 16px; margin: 0; } .cw-box .cw-title { padding-right: 58px; }
 .cw p, .cw li { font-size: 18px; font-weight: 700; line-height: 1.35; margin: 4px 0; } .cw ul { margin: 0 0 14px; padding-left: 22px; } .cw li b { font-weight: 900; }
 .cw .crew-stamp { color: #1F5A24; }
 
@@ -187,14 +190,12 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
 .hub-page .cq-panel { padding: 18px 22px; }
 .cq-bubble p { font-size: 20px; }
 .gp { min-height: 100%; display: flex; flex-direction: column; gap: 12px; }
-.gp-pic { position: relative; flex: 1 1 0; min-height: 170px; border-radius: 26px; overflow: hidden; border: 4px solid var(--s-dark); background: #CFE8EF; display: block; }
-.poster, .poster > .place-img { position: absolute; inset: 0; }
-.poster-bic .place-img { object-position: 50% 48%; } .poster-cr .place-img { object-position: 50% 30%; } .poster-ss .place-img { object-position: 50% 14%; }
-.poster-people { position: absolute; left: 0; right: 0; bottom: -2px; display: flex; justify-content: center; gap: 1.5%; height: 74%; }
-.poster-people .cutout { height: 100%; width: auto; min-width: 0; filter: drop-shadow(0 4px 5px rgba(40, 25, 10, .5)); }
+.cq-panel.open { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
+.gp-pic { flex: 1 1 0; min-height: 108px; display: block; border-radius: 26px; }   /* an open view of the town behind the page */
+.gp-card { position: relative; display: flex; flex-direction: column; gap: 12px; background: var(--s-paper); border: 6px solid var(--s-edge); border-radius: 34px; box-shadow: 0 8px 0 var(--s-shadow); padding: 24px 22px 12px; }
 .gp-body { display: flex; justify-content: space-between; gap: 22px; }
 .gp-words { flex: 1; min-width: 0; } .gp-words h2 { font-size: 36px; margin: 0 0 4px; }
-.gp-pic .cq-tag { position: absolute; left: 12px; top: 12px; border: 3px solid var(--s-dark); }
+.gp-card > .cq-tag { position: absolute; left: 22px; top: -24px; border: 3px solid var(--s-dark); }
 .gp-side { flex: 0 0 300px; background: var(--s-cream); border-radius: 22px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .gp-stars { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; } .gp-star { font-size: 34px; line-height: 1; color: #FFB800; text-shadow: 0 2px 0 #B87700; }
 .gp-met { font-size: 17px; font-weight: 800; color: var(--s-soft); } .gp-met .cq-faces { gap: 4px; margin-bottom: 3px; }
@@ -248,7 +249,9 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
   .jb-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
   .bd-rows, .pp { grid-template-columns: minmax(0, 1fr); } .pp::before { display: none; } .pp-page:last-child, .pp-page:first-child { padding: 0 0 14px; }
-  .gp-body { flex-direction: column; gap: 10px; } .gp-side { flex: none; }
+  .gp-body { flex-direction: column; gap: 10px; }
+  .gp-side { flex: none; flex-direction: row; align-items: center; justify-content: space-between; padding: 4px 14px; } .gp-stars { font-size: 20px; white-space: nowrap; } .gp-star { font-size: 28px; }
+  .gp-met { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; } .gp-met .cq-faces { margin: 0; padding-right: 12px; } .gp-met .cq-face { width: 34px; height: 34px; margin-right: -16px; }
   .hub-page .tb-btn { font-size: 16px; }
 }
 @media (max-width: 1100px) { .jb-desc { font-size: 16px; } .jb-name { font-size: 21px; } }

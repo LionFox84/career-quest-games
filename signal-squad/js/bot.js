@@ -31,7 +31,6 @@
     { W: 7, H: 5, walls: 9, min: 9, max: 13 }
   ];
   const SHOPS = 4, FIXES = 6;
-  M.startCoins = 10;
 
   /* ---------- Saved state ---------- */
   function B() {
@@ -304,7 +303,13 @@
 
   /* ---------- 1. Write the code ---------- */
   const blockWords = (b) => (b.n === "w" ? t("blk_wall", { dir: t("dir_" + b.d) }) : b.n > 1 ? t("blk_rep", { dir: t("dir_" + b.d), n: b.n }) : t("dir_" + b.d));
+  /* The keyboard stays on the button that was used (data-k), and the newest block stays in view */
   function codePanel(mark) {
+    KIT.keepFocus(ui.acts.parentNode, () => writePanel(mark));
+    const at = ui.prog.querySelector(".cmd.sel, .cmd.bad") || ui.prog.lastElementChild;
+    if (at && at.scrollIntoView) at.scrollIntoView({ block: "nearest" });
+  }
+  function writePanel(mark) {
     const g = B(), o = g.order, cost = stepCost(), full = cap();
     head(o.own ? t("own_play_title") : t("day_n", { n: g.day }), o.own ? t("own_play_sub") : t("order_n", { n: g.n + 1, of: DAY }));
     const words = o.own ? t("order_own") : t(o.m.goals.length > 1 ? "order_two" : "order_one", { shop: t("shop_" + o.shop) });
@@ -315,22 +320,22 @@
     ui.meter = meter;
     const prog = h("div", { class: "prog", role: "list" });
     if (!o.prog.length) prog.append(h("span", { class: "prog-empty" }, t("prog_empty")));
-    o.prog.forEach((b, i) => prog.append(h("button", { type: "button", role: "listitem", class: "cmd" + (b.n !== 1 ? " wide" : "") + (i === sel ? " sel" : "") + (mark && mark.i === i ? " " + mark.cls : ""), "aria-pressed": String(i === sel),
+    o.prog.forEach((b, i) => prog.append(h("button", { type: "button", role: "listitem", "data-k": "b" + i, class: "cmd" + (b.n !== 1 ? " wide" : "") + (i === sel ? " sel" : "") + (mark && mark.i === i ? " " + mark.cls : ""), "aria-pressed": String(i === sel),
       "aria-label": t("blk_n", { n: i + 1, what: blockWords(b) }), onclick: () => { if (running) return; sfx.tap(); sel = sel === i ? -1 : i; codePanel(); } },
       h("i", {}, i + 1), ARROW[b.d], b.n === "w" ? h("small", {}, "▮") : b.n > 1 ? h("small", {}, "×" + b.n) : null)));
     ui.prog = prog;
-    const dir = (d) => h("button", { type: "button", class: "dir-btn", "aria-label": t("dir_" + d), onclick: () => add(d) }, ARROW[d]);
-    const pad = h("div", { class: "dpad" }, dir("L"), dir("U"), dir("D"), dir("R"), h("button", { type: "button", class: "dir-btn del", "aria-label": t("blk_erase"), onclick: erase }, "⌫"));
+    const dir = (d) => h("button", { type: "button", class: "dir-btn", "data-k": "dir" + d, "aria-label": t("dir_" + d), onclick: () => add(d) }, ARROW[d]);
+    const pad = h("div", { class: "dpad" }, dir("L"), dir("U"), dir("D"), dir("R"), h("button", { type: "button", class: "dir-btn del", "data-k": "del", "aria-label": t("blk_erase"), onclick: erase }, "⌫"));
     const extra = [];
-    if (MK.has("coder")) extra.push(h("button", { type: "button", class: "btn blk-btn", onclick: () => rep(-1) }, t("rep_less")), h("button", { type: "button", class: "btn blk-btn", onclick: () => rep(1) }, t("rep_more")));
-    if (MK.has("robotics")) extra.push(h("button", { type: "button", class: "btn blk-btn", onclick: wall }, t("blk_wall_btn")));
+    if (MK.has("coder")) extra.push(h("button", { type: "button", class: "btn blk-btn", "data-k": "less", onclick: () => rep(-1) }, t("rep_less")), h("button", { type: "button", class: "btn blk-btn", "data-k": "more", onclick: () => rep(1) }, t("rep_more")));
+    if (MK.has("robotics")) extra.push(h("button", { type: "button", class: "btn blk-btn", "data-k": "wall", onclick: wall }, t("blk_wall_btn")));
     ui.body.replaceChildren(
       h("div", { class: "sheet with-speak" }, h("span", {}, words), MK.speakBtn(() => words)),
       meter,
-      h("div", { class: "prog-box" }, h("div", { class: "prog-head" }, h("b", {}, t("prog_title")), h("span", { class: "prog-count" }, t("prog_count", { n: o.prog.length }))), prog),
-      pad, extra.length ? h("div", { class: "blk-row" }, extra) : "");
-    const runBtn = h("button", { type: "button", class: "btn primary big", disabled: !o.prog.length, onclick: run }, t("run_btn"));
-    ui.acts.replaceChildren(...[loanLine(), runBtn,
+      h("div", { class: "prog-box" }, h("div", { class: "prog-head" }, h("b", {}, t("prog_title")), h("span", { class: "prog-count" }, t("prog_count", { n: o.prog.length }))), prog));
+    const runBtn = h("button", { type: "button", class: "btn primary big", "data-k": "run", disabled: !o.prog.length, onclick: run }, t("run_btn"));
+    /* The code buttons sit with Run, below the part that scrolls, so a long order or program never hides them */
+    ui.acts.replaceChildren(...[pad, extra.length ? h("div", { class: "blk-row" }, extra) : null, loanLine(), runBtn,
       o.own ? h("button", { type: "button", class: "btn", onclick: () => { if (running) return; sfx.tap(); g.order = g.saved; g.saved = null; MK.save(); show(); } }, t("own_back")) : null].filter(Boolean));
   }
   const target = () => { const o = B().order; return sel >= 0 && sel < o.prog.length ? sel : o.prog.length - 1; };
@@ -414,7 +419,8 @@
     const o = B().order;
     if (running || !o || o.battery >= cap()) return;
     if (!MK.spend(CHARGE, "charge")) {
-      return MK.say(t("broke", { n: CHARGE, loan: LOAN }), { more: [t("loan_take", { n: LOAN }), () => { MK.loan(LOAN); sfx.good(); MK.toast(t("loan_got", { n: LOAN }), "good"); charge(); }] });
+      const n = MK.loanFor(CHARGE, LOAN);
+      return MK.say(t("broke", { n: CHARGE, loan: n }), { more: [t("loan_take", { n }), () => { MK.loan(n); sfx.good(); MK.toast(t("loan_got", { n }), "good"); charge(); }] });
     }
     sfx.good(); o.battery = cap(); MK.save(); MK.hush(true); codePanel(); hud(); MK.toast(t("charge_done"), "good");
   }
@@ -448,10 +454,11 @@
       MK.earn(o.pay, "delivery");
       if (short) MK.earn(SHORT, "short");
       if (power) MK.earn(power, "power");
-      MK.repay(o.pay);
+      const back = MK.repay(o.pay);
       lines.push(h("li", {}, t("del_pay"), " ", MK.price(o.pay)));
       lines.push(short ? h("li", { class: "good" }, t("del_short", { n: blocks }), " ", MK.price(SHORT)) : h("li", {}, t("del_long", { n: blocks, par: o.par })));
       lines.push(h("li", { class: power ? "good" : "" }, t("del_power", { n: res.bat, per: PER }), power ? [" ", MK.price(power)] : null));
+      if (back) lines.push(h("li", {}, t("del_loan"), " − ", MK.price(back)));
       if (!o.tries) lines.push(h("li", { class: "good" }, "★ " + t("del_first")));
     }
     MK.save(); hud();

@@ -81,7 +81,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .btn.huge { font-size: 30px; padding: 14px 56px; border-radius: 18px; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .btn-row .btn { flex: 1; }
-.link { background: none; border: 0; color: var(--blue-dark); text-decoration: underline; font-weight: 800; font-size: 16px; padding: 8px; }
+.link { min-height: 44px; background: none; border: 0; color: var(--blue-dark); text-decoration: underline; font-weight: 800; font-size: 16px; padding: 8px; }
 
 /* ---------- Title ---------- */
 .title { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -228,6 +228,20 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 @keyframes fadeIn { from { opacity: 0; } }
 .modal-box { background: var(--paper); border: 4px solid var(--ink); border-radius: 24px; padding: 22px 28px; max-width: 640px; width: 100%;
   max-height: 100%; overflow: auto; box-shadow: 0 10px 0 rgba(31,42,68,.3); animation: popIn .25s ease-out; }
+/* The round X that closes a window (KIT.modal). Its row takes no height and sticks to the top while the window scrolls.
+   Once the window has scrolled, a strip of the window's own color sits behind it, so it never covers words. */
+.modal-x-row { position: sticky; top: -14px; z-index: 6; height: 0; margin: -14px -20px 14px 0; display: flex; justify-content: flex-end; align-items: flex-start; }
+.modal-x { position: relative; flex: none; box-sizing: border-box; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 3px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(31,42,68,.3); }
+.modal-x svg { width: 24px; height: 24px; display: block; }
+.modal-x:hover { background: #FFE9A8; }
+.modal-x:active { transform: translateY(2px); box-shadow: none; }
+.modal-x:focus-visible { border-radius: 50%; }
+.modal-x-row::before { content: ""; position: absolute; top: -30px; left: -28px; right: -8px; height: 87px; background: inherit; opacity: 0; pointer-events: none; }
+.modal-box.has-x > .modal-x-row { background: inherit; }
+.modal-box.scrolled > .modal-x-row::before { opacity: 1; box-shadow: 0 2px 0 var(--line); }
+/* The window's title leaves room for the X */
+.has-x > * > h2:first-child, .has-x > * > :first-child:is(.shop-head, .lesson-head) { padding-right: 50px; }
 .finish { text-align: center; }
 .finish h2 { font-size: 40px; margin: 0 0 6px; font-weight: 900; }
 .finish .star { font-size: 54px; animation: starIn .4s backwards; display: inline-block; }
@@ -289,7 +303,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .brand-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* No transitions at all, not very short ones. "transition-duration: .01ms" gives every property on every element a
+     transition, so a size read right after a class change is the old size, and fitPanel (ui.js) jumped back and forth
+     on every frame (2026-12-24). The Rush order clock sets its own "important" transition and still moves. */
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
 
 /* Link back to the game chooser */
@@ -422,7 +439,8 @@ a.tb-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ex-ans { display: inline-block; min-width: 1.6em; text-align: center; background: var(--yellow); border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; color: var(--ink) !important; }
 .guide-ask { margin-top: 8px; font-size: 18px; color: #145C34; }
 .guide.example .guide-ask { color: var(--ink); }
-.ex-pic { display: block; width: 230px; height: 190px; margin: 0 auto 6px; }
+/* The picture sits beside its words, so the help stays short and the student's own shape stays in view */
+.ex-pic { float: left; width: 158px; height: 130px; margin: 0 14px 0 0; } .ex-steps:has(.ex-pic) { overflow: hidden; }
 .guide-btns { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .guide-btns:empty { display: none; }
 .guide-btns .speak { position: static; width: 44px; height: 44px; margin-right: auto; flex-shrink: 0; }

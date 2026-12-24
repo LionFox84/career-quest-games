@@ -47,7 +47,7 @@
       const v = { w, h: hh, p };
       let f;
       return { std: ["4MDA3"], secs: 45, unit: t("u_ft"), answer: p,
-        prompt: t("f2_prompt", v), hints: [t("f2_h1", v), t("f2_h2", v)], reveal: t("f2_reveal", v), good: t("f2_good", v), example: () => KIT.bicEx.perim(),
+        prompt: t("f2_prompt", v), hints: [t(w === hh ? "f2_h1_sq" : "f2_h1", v), t("f2_h2", v)], reveal: t("f2_reveal", v), good: t("f2_good", v), example: () => KIT.bicEx.perim(),
         draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.grass(), plot(f), sides(f, ft(w), ft(hh), { bottom: true, left: true })); },
         after(svg) { svg.append(art.fenceAround(f)); } };
     } },

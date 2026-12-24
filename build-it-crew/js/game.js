@@ -31,7 +31,7 @@ window.GAME = {
   titleScene: () => KIT.art.titleScene(),
   /* Crew Boss, the career mini game (crew.html, js/crew.js, ../shared/mini.js). It opens with the first career person
      met. tools: the tool each career hands over, which opens that career's kind of job. */
-  mini: { id: "crew", url: "crew.html", back: "index.html#board", icon: () => KIT.art.icon.boss(), tools: { carpenter: "tape", designer: "blueprint", engineer: "shake", welder: "torch" } },
+  mini: { id: "crew", url: "crew.html", back: "index.html#board", startCoins: 30, icon: () => KIT.art.icon.boss(), tools: { carpenter: "tape", designer: "blueprint", engineer: "shake", welder: "torch" } },
   /* Endless Shift "lives": hard hats (js/art-bic.js) */
   lifeIcon: () => KIT.art.life()
 };

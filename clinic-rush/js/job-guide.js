@@ -60,7 +60,7 @@
       sfx.pop();
       const dept = order[helped], level = Math.min(3, KIT.adapt.level("roots"));
       const others = KIT.crShuffle(DEPTS.filter((d) => d !== dept)).slice(0, 2);
-      cur = { dept, level, name: names[helped], wrong: 0, three: [dept].concat(others) };
+      cur = { dept, level, name: names[helped], wrong: 0, tried: {}, three: [dept].concat(others) };
       const v = { name: cur.name, say: t((level >= 2 ? "note_" : "say_") + dept) };
       sh.setStandards(["L44b"]);
       sh.setTrack("roots");
@@ -70,8 +70,16 @@
       cur.clue = sh.root.querySelector(".prompt").innerHTML;
       sh.setWork(chartFor(), h("button", { type: "button", class: "btn primary big", onclick: () => { sfx.tap(); lead(); } }, t("af_go", v)));
     }
+    /* Walking needs the map, so in 3D the word roots move to the bottom of the scene and the map gets the panel */
+    let onScene = null;
+    function clearRoots() { if (onScene) onScene.remove(); onScene = null; }
+    function walkWith() {
+      const c = chartFor(), up = world.is3D && c.classList.contains("cr-roots");
+      clearRoots();
+      if (up) { c.classList.add("on-scene"); sh.stage.append(c); onScene = c; stage.walkWork("af_tip"); } else stage.walkWork("af_tip", c);
+    }
     function lead() {
-      stage.walkWork("af_tip", chartFor());
+      walkWith();
       world.follow();
     }
 
@@ -79,15 +87,17 @@
     function enter(room) {
       const v = { name: cur.name, room: stage.roomName(room), root: t("root_" + room.type), mean: t("mean_" + room.type) };
       if (room.type !== cur.dept) {
-        cur.wrong++;
+        /* Walking into the same wrong department again is not a second mistake */
+        if (!cur.tried[room.type]) { cur.tried[room.type] = true; cur.wrong++; }
         sfx.bad();
         let msg = t("af_wrong", v);
         if (cur.wrong >= 2) { world.beacon(clinic.rooms.find((r) => r.type === cur.dept)); msg += " " + t("af_star"); }
         sh.setFeedback(msg, "hint");
-        stage.walkWork("af_tip", chartFor());
+        walkWith();
         return;
       }
       sfx.good();
+      clearRoots();
       if (cur.wrong === 0) firstTry++;
       /* Record the word root result for adaptive difficulty (2 wrong doors counts as "shown") */
       const change = KIT.adapt.record("roots", cur.wrong >= 2 ? 3 : cur.wrong);

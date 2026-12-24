@@ -295,7 +295,7 @@
       g.attach(clayMesh((b) => b.at(0, BRIM + 0.012, 0, 0, 1, () => {
         b.put(K.surf(32, prof.length - 1, (u, v) => { const [r, y] = prof[prof.length - 1 - Math.round(v * (prof.length - 1))], a = u * TAU; return [Math.cos(a) * r, y, -Math.sin(a) * r * 1.035]; }, true), col);
         b.put(K.surf(18, lip.length - 1, (u, v) => {
-          const [out, y] = lip[Math.round(v * (lip.length - 1))], a = (0.5 - u) * 2.1, long = 0.42 * Math.pow(Math.max(0, Math.cos(a * 1.49)), 0.6), x = Math.sin(a) * (R - 0.03 + long * out * 0.25), z = Math.cos(a) * (R - 0.02) * 1.035 + long * out;
+          const [out, y] = lip[Math.round(v * (lip.length - 1))], a = (u - 0.5) * 2.1, long = 0.42 * Math.pow(Math.max(0, Math.cos(a * 1.49)), 0.6), x = Math.sin(a) * (R - 0.03 + long * out * 0.25), z = Math.cos(a) * (R - 0.02) * 1.035 + long * out;
           return [x, y - 0.012 - Math.pow(x / 0.5, 2) * 0.05 * out - 0.04 * out, z];
         }), shade(col, 0.88));
         b.put(K.bit(), shade(col, 0.85), 0, H + 0.02, 0, 0, 0, 0, 0.055, 0.035, 0.055);
@@ -305,7 +305,9 @@
     sunhat(g) {
       const K = V.clay, straw = K.rgb("#EDCB82"), rows = [[0.52, 0.07], [0.61, 0.035], [0.7, 0.022], [0.8, 0.014], [0.9, 0.0], [0.98, -0.018], [1.03, -0.04], [1.035, -0.056], [1.0, -0.062], [0.85, -0.03], [0.62, -0.012], [0.5, 0]];
       const brim = clayMesh((b) => b.put(K.surf(44, rows.length - 1, (u, v) => { const [r, y] = rows[Math.round(v * (rows.length - 1))], a = u * TAU, wave = Math.pow(Math.max(0, r - 0.6) / 0.43, 2) * 0.022 * Math.sin(a * 3 + 0.7); return [Math.cos(a) * r, BRIM + 0.01 + y + wave, -Math.sin(a) * r]; }, true, (u, v) => K.times(straw, Math.round(v * (rows.length - 1)) % 2 ? 0.93 : 1.0)), null)
-        .put(K.turn([[0.565, 0.12], [0.6, 0.115], [0.612, 0.09], [0.612, 0.05], [0.6, 0.02], [0.56, 0.01]], 36), "#C9503F", 0, BRIM + 0.02, 0, 0, 0, 0, 1, 1, 1.035));
+        .put(K.turn([[0.565, 0.12], [0.6, 0.115], [0.612, 0.09], [0.612, 0.05], [0.6, 0.02], [0.56, 0.01]], 36), "#C9503F", 0, BRIM + 0.02, 0, 0, 0, 0, 1, 1, 1.035)
+        /* The inside of the crown, in shaded straw. Without it, anyone looking up under the brim sees straight through the hat. */
+        .put(K.surf(36, 8, (u, v) => { const t = v * Q, a = u * TAU, r = Math.cos(t) * 0.555; return [Math.cos(a) * r, BRIM + 0.02 + Math.sin(t) * 0.385, -Math.sin(a) * r * 1.035]; }, true, (u, v) => K.times(straw, 0.62 - 0.1 * v)), null));
       g.attach(group(dome("#EDCB82", 1.17, 0.42, 1.21, BRIM + 0.02), brim), "head");
     },
     /* A knit cap: soft ribs, a rolled cuff, and a pom-pom */
@@ -454,6 +456,17 @@
     }
     g.attach(o, "head").name = "face, on head";
   }
+  /* A wide sun hat worn level hides the whole face from a camera that looks down, so games push it back (Chris, 2026-12-13).
+     It turns around the middle of the head, so it stays on the hair all the way round, front and back (2026-12-24).
+     Caps and hard hats are small enough to show the face, so they sit level (Chris, 2026-12-16). */
+  KIT.kkHatBack = function (k) {
+    const TIP = -0.62, Y = 1.72, Z = 0;
+    k.children.forEach((holder) => {
+      if ((holder.name || "").indexOf("sunhat") !== 0 || !holder.children[0]) return;
+      const hat = holder.children[0]; hat.rotation.x = TIP;
+      hat.position.set(0, Y - (Y * Math.cos(TIP) - Z * Math.sin(TIP)), Z - (Y * Math.sin(TIP) + Z * Math.cos(TIP)));
+    });
+  };
   /* opt.skip: names of extras to leave off (for example hand tools in a head-and-shoulders picture). opt.fast: see kk-rig.js. */
   function build(c, pose, opt) {
     opt = opt || {};

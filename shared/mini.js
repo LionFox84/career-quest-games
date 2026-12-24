@@ -33,8 +33,11 @@
   const speakIf = (text) => { if (store.s.settings.autoRead) KIT.speak(KIT.plain(text)); };
 
   /* ---------- Coins ---------- */
+  let guessing = false;   // the ledger is asking how many coins there are, so no count on the page may show it
+  const shown = () => (guessing ? "?" : S().coins);
   function refresh() {
-    document.querySelectorAll(".coin-count").forEach((el) => { el.textContent = S().coins; });
+    document.querySelectorAll(".coin-count").forEach((el) => { el.textContent = shown(); });
+    document.querySelectorAll(".coin-pill[role=status]").forEach((el) => { el.setAttribute("aria-label", t("mini_coins_n", { n: shown() })); });
     if (mini.onChange) mini.onChange();
   }
   function bump() {
@@ -52,17 +55,19 @@
     if (n) { m.coins -= n; m.ledger.out[key] = (m.ledger.out[key] || 0) + n; save(); refresh(); }
     return true;
   }
-  const coinPill = (live) => h("span", { class: "coin-pill" + (live ? " live" : ""), role: "status", "aria-label": t("mini_coins_n", { n: S().coins }) },
-    KIT.coinIcon(), h("b", { class: "coin-count" }, S().coins));
+  const coinPill = (live) => h("span", { class: "coin-pill" + (live ? " live" : ""), role: "status", "aria-label": t("mini_coins_n", { n: shown() }) },
+    KIT.coinIcon(), h("b", { class: "coin-count" }, shown()));
   /* "5 coins" with the coin picture, for prices */
   const price = (n) => h("span", { class: "price" }, KIT.coinIcon(), h("b", {}, n));
 
   /* ---------- The coach (or a career person) talks over the scene ----------
      o: { who: a picture maker, title, button, onClose, more: [label, fn], quiet: do not read aloud, keep: stay open } */
-  let sayEl = null, sayDone = null;
+  let sayEl = null, sayDone = null, sayFrom = null;
   function hush(silent) {
     if (!sayEl) return;
-    sayEl.remove(); sayEl = null;
+    const had = sayEl.contains(document.activeElement), back = sayFrom;
+    sayEl.remove(); sayEl = null; sayFrom = null;
+    if (had && back && back.isConnected) back.focus({ preventScroll: true });
     const fn = sayDone; sayDone = null;
     KIT.stopSpeaking();
     if (fn && !silent) fn();
@@ -86,6 +91,11 @@
           ok, more)));
     sayDone = o.onClose || null;
     stage.append(sayEl);
+    /* The keyboard goes to the message's own button, so a student who uses Tab does not have to go through the whole
+       scene to reach it, and back to where it was afterward. Not while a window is open on top. */
+    const el = sayEl, from = document.activeElement;
+    sayFrom = from && from !== document.body ? from : null;
+    setTimeout(() => { if (sayEl === el && !document.querySelector(".modal")) (more || ok).focus({ preventScroll: true }); }, 60);
     KIT.announce(text.innerHTML);
     if (!o.quiet && store.s.settings.autoRead) words();
     return sayEl;
@@ -128,16 +138,19 @@
       }));
     };
     draw();
+    const leave = () => { m.close(); if (o.onClose) o.onClose(); };
     m = KIT.modal(h("div", { class: "shop" },
       h("div", { class: "shop-head" }, h("h2", {}, o.title), coinPill(true)),
       o.intro ? h("p", { class: "shop-intro" }, o.intro) : null,
       list,
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => { m.close(); if (o.onClose) o.onClose(); } }, t("mini_done")))), { cls: "mini-box" });
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: leave }, t("mini_done")))), { cls: "mini-box", exit: leave });
     return m;
   }
 
   /* ---------- Loan: a player can never be stuck ----------
      No interest. It is paid back from what the next sales bring in (repay). */
+  /* How much to lend: enough for what they are buying, in steps of the game's usual loan, so one loan is always enough */
+  const loanFor = (need, step) => Math.max(1, Math.ceil((need - S().coins) / step)) * step;
   function loan(n) {
     const m = S();
     m.loan += n;
@@ -151,10 +164,13 @@
 
   /* ---------- Ledger: earned, spent, left ----------
      o: { title, bonus: coins for a right guess, onClose }. Shows every amount since newLedger() was last called.
-     The player may guess the coins they have now (start + earned - spent) before looking. It is never required. */
+     The player may guess the coins they have now (start + earned - spent) before looking. It is never required.
+     While they can still guess, every coin count on the page shows "?". One ledger gives one guess: opening the
+     same ledger again (after a refresh, when the count was in view) has no guess, so the bonus is paid once at most. */
   function newLedger() { const m = S(); m.ledger = { start: m.coins, in: {}, out: {} }; save(); }
   function ledger(o) {
-    const m = S(), L = m.ledger, now = m.coins, bonus = o.bonus || 0;
+    const m = S(), L = m.ledger, now = m.coins, bonus = L.asked ? 0 : o.bonus || 0;
+    L.asked = true; save();
     const sum = (x) => Object.keys(x).reduce((a, k) => a + x[k], 0);
     const rows = (x, sign) => Object.keys(x).filter((k) => x[k]).map((k) => h("tr", { class: sign > 0 ? "in" : "out" }, h("th", { scope: "row" }, t("led_" + k)), h("td", {}, (sign > 0 ? "+ " : "− ") + x[k])));
     const total = h("td", { class: "led-now" }, "?");
@@ -163,11 +179,12 @@
     let m2, np = null, tries = 0;
     const close = () => { if (np) np.disable(); m2.close(); if (o.onClose) o.onClose(); };
     const reveal = (won) => {
+      guessing = false;
       total.textContent = now; total.classList.add("shown");
       if (np) { np.disable(); np = null; }
       const steps = t("led_steps", { start: L.start, earned: sum(L.in), spent: sum(L.out), now });
       msg.innerHTML = (won ? `<b>${t("led_right", { n: bonus })}</b> ` : "") + steps;
-      if (won) { sfx.win(); earn(bonus, "bonus"); } else sfx.tap();
+      if (won) { sfx.win(); earn(bonus, "bonus"); } else { sfx.tap(); refresh(); }
       KIT.announce(msg.innerHTML);
       work.replaceChildren(h("button", { type: "button", class: "btn primary big", onclick: close }, o.next || t("continue")));
       setTimeout(() => { const b = work.querySelector("button"); if (b) b.focus({ preventScroll: true }); }, 40);
@@ -196,6 +213,7 @@
             h("tr", { class: "now" }, h("th", { scope: "row" }, t("led_now")), total))),
         h("div", { class: "led-side" }, msg, work))), { cls: "mini-box ledger-box", noEscape: true });
     if (!bonus) reveal(false);
+    else { guessing = true; refresh(); KIT.onLeave(() => { guessing = false; }); }
     return m2;
   }
 
@@ -294,12 +312,13 @@
       return h("div", { class: "closet-slot" }, h("h3", {}, t("closet_" + sl.id)), rowEl);
     });
     draw();
+    const leave = () => { m.close(); if (after) after(); };
     m = KIT.modal(h("div", { class: "closet" },
       h("h2", {}, t("closet_title")),
       h("div", { class: "closet-cols" },
         pic,
         h("div", { class: "closet-side" }, h("div", { class: "closet-slot" }, h("h3", {}, t("closet_look")), looks), slots)),
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => { m.close(); if (after) after(); } }, t("mini_done")))), { cls: "mini-box closet-box", noEscape: !!(after && m0.look === undefined) });
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: leave }, t("mini_done")))), { cls: "mini-box closet-box", exit: leave, noEscape: !!(after && m0.look === undefined) });
     if (m0.look === undefined) { m0.look = 0; changed(); }
     return m;
   }
@@ -329,6 +348,7 @@
     document.title = t("mini_title") + " · " + t("app_title");
     KIT.buildTopbar = topbar;
     KIT.updateTopbar = () => {};
+    KIT.midRound = () => true;
     KIT.onSaveChanged = refresh;   // another tab saved (shared/core.js): show the new coins and crates
     KIT.screens = Object.assign(KIT.screens || {}, { locked: lockedScreen });
     S();
@@ -341,7 +361,7 @@
     cfg: M, S, save, stage: null,
     earn, spend, refresh, coinPill, price,
     say, hush, toast,
-    shop, loan, repay, ledger, newLedger,
+    shop, loan, loanFor, repay, ledger, newLedger,
     has, gifts, lessonMenu, lessonDone: done, owns, closet,
     reward, start
   };

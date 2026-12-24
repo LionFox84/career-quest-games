@@ -112,7 +112,8 @@
       s("circle", { cx: 500, cy: 225, r: 34, fill: "#E53935", stroke: "#B71C1C", "stroke-width": 3 }),
       s("path", { d: "M488 195 L500 205 L512 195 M500 205 L500 190", stroke: "#2E7D32", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }),
       s("ellipse", { cx: 488, cy: 214, rx: 8, ry: 5, fill: "rgba(255,255,255,.5)" }));
-    g.append(roots, stem, leaves, flower, fruit);
+    /* The stem goes over the leaves, which start at its middle. Under them, choosing the stem picked a leaf. */
+    g.append(roots, leaves, stem, flower, fruit);
     const labelAt = { roots: [540, 470], stem: [300, 300], leaves: [560, 310], flower: [220, 110], fruit: [610, 225] };
     return { g, parts: { roots, stem, leaves, flower, fruit }, labelAt };
   };

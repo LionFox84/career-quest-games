@@ -76,7 +76,7 @@
       sh.setFeedback("");
       KIT.crFace(sh, room.look);
       sh.setPrompt(t("cr_feel_p", v));
-      const kind = h("button", { type: "button", class: "btn cr-say", onclick: () => { sfx.good(); job(room); sh.setFeedback(t("cr_kind_fb", v), "good"); } }, "“" + t("kind_" + room.type) + "”");
+      const kind = h("button", { type: "button", class: "btn cr-say", onclick: () => { sfx.good(); job(room); sh.setFeedback(t("cr_kind_fb", v), "good", { calm: true }); } }, "“" + t("kind_" + room.type) + "”");
       const rude = h("button", { type: "button", class: "btn cr-say", onclick: () => { sfx.bad(); rude.disabled = true; sh.setFeedback(t("cr_rude_fb", v), "hint"); } }, "“" + t("rude_" + room.type) + "”");
       sh.setWork(...(Math.random() < 0.5 ? [kind, rude] : [rude, kind]));
     }

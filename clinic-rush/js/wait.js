@@ -39,7 +39,6 @@
   const NAMES = MK.NEIGHBORS.length;                      // the patients are the ten neighbors the mini games share (p.nm)
   const ROOM_OF = { pharmtech: "pharm", labsci: "lab", pt: "rehab", doctor: "spec" };
   const RATE = { 1: 1, 2: 2, 3: 3 };                      // turns of waiting before comfort drops one step
-  M.startCoins = 0;
 
   /* ---------- Saved state ---------- */
   function C() {
@@ -58,18 +57,23 @@
   const inRoom = (id) => C().pts.find((p) => p.at === "room" && p.room === id) || null;
   const byId = (id) => C().pts.find((p) => p.id === id) || null;
   const kindNow = (p) => (p.lab === 2 ? "lab" : CONDS[p.cond].kind);
+  /* A refill patient's order: which medicine (their words say it, and the Pharmacy Counter asks for the same one), how many
+     tablets a day, and for how many days. It is set once, so leaving the counter and coming back keeps the order. */
+  const rxOf = (p) => p.rx || (p.rx = { med: p.id % 2 ? 1 : 2, a: ri(1, 3), d: ri(3, 7) });
+  const cardOf = (p) => t(p.cond === "refill" && rxOf(p).med === 2 ? "card_refill_2" : "card_" + p.cond);
   const rate = (p) => RATE[p.urg] + (C().up.cooler ? 1 : 0);
 
   function newShift() {
     const g = C(), n = g.shift === 1 ? FIRST : g.up.chairs ? MORE : NORMAL;
     const pool = Object.keys(CONDS).filter((k) => !CONDS[k].amb && (!CONDS[k].from || MK.has(CONDS[k].from)));
     const fresh = pool.filter((k) => CONDS[k].from && !MK.S().seen["cond_" + k]);
-    const picks = ["fever", "checkup", "cough"];
-    fresh.forEach((k) => { picks.push(k); MK.S().seen["cond_" + k] = true; });
-    while (picks.length < n) picks.push(pool[ri(0, pool.length - 1)]);
-    picks.length = n;
+    /* One patient of each kind of urgency, then the patients of careers met since the last shift. A short shift may not
+       have room for all of them, so only the ones who came are marked, and the others come next time. */
+    const amb = MK.has("emt") ? 1 : 0, picks = ["fever", "checkup", "cough"].concat(fresh).slice(0, n - amb);
+    fresh.filter((k) => picks.includes(k)).forEach((k) => { MK.S().seen["cond_" + k] = true; });
+    while (picks.length < n - amb) picks.push(pool[ri(0, pool.length - 1)]);
     for (let i = picks.length - 1; i > 0; i--) { const j = ri(0, i); [picks[i], picks[j]] = [picks[j], picks[i]]; }
-    if (MK.has("emt")) picks.splice(Math.min(picks.length - 1, 3), 1, "fall");
+    if (amb) picks.splice(Math.min(picks.length, 3), 0, "fall");
     const names = []; for (let i = 0; i < NAMES; i++) names.push(i);
     names.sort(() => Math.random() - 0.5);
     g.coming = picks.map((cond, i) => ({ id: g.next++, cond, urg: CONDS[cond].urg, nm: names[i % NAMES], lab: CONDS[cond].lab && MK.has("labsci") ? 1 : 0 }));
@@ -229,7 +233,7 @@
       if (p.amb) grp.append(s("text", { class: "lbl amb", x, y: y - 66, "text-anchor": "middle" }, t("amb_tag")));
       const tap = () => { sfx.tap(); MK.hush(true); sel = sel === p.id ? null : p.id; overlay(); panel(); };
       grp.addEventListener("click", tap);
-      KIT.keyActivate(grp, t("seat_label", { name: nm, what: t("card_" + p.cond), tag: t("tag_" + p.tag), comfort: t("comfort_" + Math.max(0, Math.min(3, p.comfort))) }), tap);
+      KIT.keyActivate(grp, t("seat_label", { name: nm, what: cardOf(p), tag: t("tag_" + p.tag), comfort: t("comfort_" + Math.max(0, Math.min(3, p.comfort))) }), tap);
       svg.append(grp);
     }
   }
@@ -247,7 +251,7 @@
 
   /* ---------- The side panel: everyone waiting, or one patient's card ---------- */
   const head = () => { const g = C(); ui.head.replaceChildren(h("h2", {}, t("shift_n", { n: g.shift })), h("div", { class: "panel-meta" }, h("span", { class: "round-text" }, t("turn_n", { n: g.turn + 1 })), h("span", { class: "happy-pill" }, t("helped_n", { n: g.helped })))); };
-  const tagBtn = (p, n) => h("button", { type: "button", class: "tag-btn", "aria-pressed": String(p.tag === n), disabled: p.amb, onclick: () => tag(p, n) }, tagIcon(n), h("span", {}, t("tag_" + n)));
+  const tagBtn = (p, n) => h("button", { type: "button", class: "tag-btn", onclick: () => tag(p, n) }, tagIcon(n), h("span", {}, t("tag_" + n)));
   function panel() {
     const g = C(), p = sel ? byId(sel) : null, rs = rooms();
     head();
@@ -257,7 +261,7 @@
         ...list.map((q) => h("button", { type: "button", class: "pt-row", onclick: () => { sfx.tap(); sel = q.id; overlay(); panel(); } },
           h("span", { class: "pt-pic" }, face(q)), h("span", { class: "pt-txt" }, h("b", {}, t("nb_" + q.nm)), h("span", {}, t("short_" + q.cond))), comfortIcon(q.comfort), tagIcon(q.tag))));
     } else if (p.at === "room") {
-      const r = rs.find((x) => x.id === p.room), words = t("card_" + p.cond);
+      const r = rs.find((x) => x.id === p.room), words = cardOf(p);
       fill(ui.body,
         h("div", { class: "pt-card" }, h("span", { class: "pt-pic big" }, face(p)), h("div", {}, h("b", {}, t("nb_" + p.nm)), h("p", {}, words))),
         h("p", { class: "pick-label" }, t(p.left === 1 ? "in_care_1" : "in_care", { room: t("room_" + r.type), n: p.left })),
@@ -265,16 +269,17 @@
         r.type === "pharm" ? h("p", { class: "pick-label" }, t("rx_note")) : null,
         h("button", { type: "button", class: "btn", onclick: () => { sfx.tap(); sel = null; overlay(); panel(); } }, t("list_back")));
     } else {
-      const words = t("card_" + p.cond), cond = CONDS[p.cond];
+      const words = cardOf(p), cond = CONDS[p.cond];
       const sendRow = rs.map((r, i) => { const busy = !!inRoom(r.id); return h("button", { type: "button", class: "send-btn", disabled: busy, onclick: () => send(p, r) }, h("span", { class: "send-ico" }, roomIcon(r.type)), h("span", {}, t("room_" + r.type) + (r.id === "exam2" ? " 2" : r.id === "exam1" && g.up.exam2 ? " 1" : "")), busy ? h("small", {}, t("room_busy_short")) : null); });
       const back = h("button", { type: "button", class: "btn back-btn", onclick: () => { sfx.tap(); sel = null; overlay(); panel(); } }, t("list_back"));
       fill(ui.body,
         h("div", { class: "pt-card" }, h("span", { class: "pt-pic big" }, face(p)), h("div", { class: "with-speak" }, h("span", {}, h("b", {}, t("nb_" + p.nm)), h("p", {}, words)), MK.speakBtn(() => t("nb_" + p.nm) + ". " + words))),
-        h("div", { class: "pt-line" }, comfortIcon(p.comfort), h("span", {}, t("comfort_" + Math.max(0, Math.min(3, p.comfort)))), back),
+        /* How they feel, and their tag once it is right. A right tag stays, so the three choices close up and every room fits below. */
+        h("div", { class: "pt-line" }, h("div", { class: "pt-facts" }, h("span", {}, comfortIcon(p.comfort), t("comfort_" + Math.max(0, Math.min(3, p.comfort)))), p.tag ? h("span", {}, tagIcon(p.tag), h("b", {}, t("tag_" + p.tag))) : null), back),
         p.lab === 2 ? h("b", { class: "need" }, t("need_lab")) : cond.dept ? h("b", { class: "need" }, t("need_" + cond.dept)) : null,
         p.vit ? h("p", { class: "vit" }, h("b", {}, t("vit_title") + " "), t("vit_" + p.cond) + " ", h("b", {}, t("vit_says", { tag: t("tag_" + p.urg) }))) : null,
-        h("p", { class: "pick-label" }, t(p.amb ? "tri_amb" : "tri_ask")),
-        h("div", { class: "tag-row", role: "group", "aria-label": t("tri_ask") }, tagBtn(p, 1), tagBtn(p, 2), tagBtn(p, 3)),
+        p.amb ? h("p", { class: "pick-label" }, t("tri_amb")) : p.tag ? null : h("p", { class: "pick-label" }, t("tri_ask")),
+        p.tag ? null : h("div", { class: "tag-row", role: "group", "aria-label": t("tri_ask") }, tagBtn(p, 1), tagBtn(p, 2), tagBtn(p, 3)),
         MK.has("nurse") && !p.vit && !p.tag ? h("button", { type: "button", class: "btn vit-btn", onclick: () => { sfx.tap(); p.vit = true; MK.save(); panel(); KIT.announce(t("vit_" + p.cond)); } }, h("span", { class: "btn-ico" }, toolIcon.vitals(false)), t("vit_btn")) : null,
         p.tag ? h("p", { class: "pick-label" }, t("send_ask")) : null,
         p.tag ? h("div", { class: "send-row" }, sendRow) : null);
@@ -378,7 +383,7 @@
 
   /* ---------- The Pharmacy Counter (Pharmacy Technician): fill one order exactly right ---------- */
   function counter(p) {
-    const g = C(), med = ri(0, 2), a = ri(1, 3), d = ri(3, 7), unit = t(med === 0 ? "u_tsp" : "u_tablets"), name = t("rx_m" + med);
+    const g = C(), { med, a, d } = rxOf(p), unit = t("u_tablets"), name = t("rx_m" + med);
     sfx.tap(); MK.hush(true);
     MK.steps({ who: G.careers.find((c) => c.id === "pharmtech").art, title: t("rx_title"), intro: t("rx_intro", { name: t("nb_" + p.nm), med: name, a, d, unit }),
       steps: [

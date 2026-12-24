@@ -27,7 +27,6 @@
     oranges: { seed: 14, days: 4, water: 1, market: 19, packing: 15, tree: 1, from: "farmer" }
   };
   const KINDS = Object.keys(CROPS);
-  M.startCoins = 30;
 
   /* ---------- The player's looks and the closet ---------- */
   const LOOKS = [
@@ -275,6 +274,9 @@
 
   function panelDraw() {
     if (!ui.head || !ui.head.isConnected) return;
+    KIT.keepFocus(ui.head.parentNode, panelParts);
+  }
+  function panelParts() {
     const f = F(), m = MK.S();
     ui.head.replaceChildren(
       h("h2", {}, t("season_n", { n: f.season })),
@@ -283,7 +285,7 @@
           h("span", { class: "round-text" }, f.over ? t("season_over") : t("day_of", { n: f.day, total: DAYS })))));
     ui.seeds.replaceChildren(...KINDS.filter(canGrow).map((k) => {
       const c = CROPS[k], free = f.seeds[k] || 0;
-      return h("button", { type: "button", class: "seed-btn", "aria-pressed": String(f.pick === k), "aria-label": seedWords(k),
+      return h("button", { type: "button", class: "seed-btn", "data-k": "seed-" + k, "aria-pressed": String(f.pick === k), "aria-label": seedWords(k),
         onclick: () => { sfx.tap(); f.pick = k; MK.save(); if (soilMode) setSoilMode(false); else panelDraw(); } },
         cropIcon(k), h("span", { class: "seed-name" }, cropName(k)),
         free ? h("span", { class: "seed-free" }, t("seed_free", { n: free })) : MK.price(c.seed));
@@ -298,11 +300,11 @@
     if (f.over) {
       const ready = f.plots.filter(ripe).length;
       if (ready) acts.push(h("p", { class: "farm-tip" }, t(ready === 1 ? "over_pick_1" : "over_pick", { n: ready })));
-      acts.push(h("button", { type: "button", class: "btn primary big", onclick: () => { sfx.tap(); market(); } }, total ? t("go_market") : t("end_season")));
+      acts.push(h("button", { type: "button", class: "btn primary big", "data-k": "go", onclick: () => { sfx.tap(); market(); } }, total ? t("go_market") : t("end_season")));
     } else {
-      acts.push(h("button", { type: "button", class: "btn water-all", disabled: !dry.length, onclick: waterAll }, dropIcon(), " " + t("water_all"), dry.length ? [" ", MK.price(cost)] : null));
+      acts.push(h("button", { type: "button", class: "btn water-all", "data-k": "water", disabled: !dry.length, onclick: waterAll }, dropIcon(), " " + t("water_all"), dry.length ? [" ", MK.price(cost)] : null));
       if (dry.length) acts.push(h("p", { class: "farm-tip" }, t(dry.length === 1 ? "thirsty_1" : "thirsty_n", { n: dry.length })));
-      acts.push(h("button", { type: "button", class: "btn primary big", onclick: nextDay }, sunIcon(), " " + (f.day >= DAYS ? t("end_day_last") : t("next_day"))));
+      acts.push(h("button", { type: "button", class: "btn primary big", "data-k": "go", onclick: nextDay }, sunIcon(), " " + (f.day >= DAYS ? t("end_day_last") : t("next_day"))));
     }
     ui.acts.replaceChildren(...acts);
   }
@@ -330,7 +332,8 @@
   /* Out of coins is never the end: the coach offers a seed loan, paid back from the next sale */
   function broke(need) {
     sfx.bad();
-    MK.say(t("broke", { n: need, loan: LOAN }), { more: [t("loan_take", { n: LOAN }), () => { MK.loan(LOAN); sfx.good(); MK.toast(t("loan_got", { n: LOAN }), "good"); draw(); }], button: t("mini_later") });
+    const n = MK.loanFor(need, LOAN);
+    MK.say(t("broke", { n: need, loan: n }), { more: [t("loan_take", { n }), () => { MK.loan(n); sfx.good(); MK.toast(t("loan_got", { n }), "good"); draw(); }], button: t("mini_later") });
   }
 
   function plant(i) {
@@ -341,8 +344,9 @@
     p.crop = k; p.stage = 0; p.wet = false; p.rest = false;
     if (c.tree) p.young = c.tree; else delete p.young;
     sfx.place(); MK.save(); draw();
-    if (once("planted")) MK.say(t(c.tree ? "tut_tree" : "tut_water"));
-    else if (c.tree && once("tree")) MK.say(t("tut_tree"));
+    /* A young tree needs no water yet, so the water lesson waits for the first crop */
+    if (c.tree) { if (once("tree")) MK.say(t("tut_tree")); }
+    else if (once("planted")) MK.say(t("tut_water"));
   }
 
   function water(i) {
@@ -409,14 +413,15 @@
     const sumM = () => kinds.reduce((n, k) => n + toMarket[k] * mPrice(k), 0), sumP = () => kinds.reduce((n, k) => n + (f.bin[k] - toMarket[k]) * pPrice(k), 0);
     const rows = h("div", { class: "sell-rows" }), totals = h("div", { class: "sell-totals", role: "status" });
     let m;
-    const drawSell = () => {
+    const drawSell = () => KIT.keepFocus(rows, sellRows);
+    const sellRows = () => {
       rows.replaceChildren(h("div", { class: "sell-row head" }, h("span", {}, t("sell_crop")), h("span", {}, t("sell_market")), h("span", {}, t("sell_packing"))),
         ...kinds.map((k) => h("div", { class: "sell-row" },
           h("span", { class: "sell-crop" }, cropIcon(k), h("b", {}, cropName(k)), h("span", {}, t("sell_have", { n: f.bin[k] }))),
           h("span", { class: "sell-step" },
-            h("button", { type: "button", class: "step", "aria-label": t("sell_less", { crop: cropName(k) }), disabled: toMarket[k] <= 0, onclick: () => { sfx.tap(); toMarket[k]--; drawSell(); } }, "−"),
+            h("button", { type: "button", class: "step", "data-k": "less-" + k, "aria-label": t("sell_less", { crop: cropName(k) }), disabled: toMarket[k] <= 0, onclick: () => { sfx.tap(); toMarket[k]--; drawSell(); } }, "−"),
             h("b", { class: "sell-n" }, toMarket[k]),
-            h("button", { type: "button", class: "step", "aria-label": t("sell_more", { crop: cropName(k) }), disabled: toMarket[k] >= f.bin[k] || used() >= holds, onclick: () => { sfx.tap(); toMarket[k]++; drawSell(); } }, "+"),
+            h("button", { type: "button", class: "step", "data-k": "more-" + k, "aria-label": t("sell_more", { crop: cropName(k) }), disabled: toMarket[k] >= f.bin[k] || used() >= holds, onclick: () => { sfx.tap(); toMarket[k]++; drawSell(); } }, "+"),
             h("span", { class: "sell-each" }, t("sell_each"), " ", MK.price(mPrice(k)))),
           h("span", { class: "sell-pack" }, h("b", { class: "sell-n" }, f.bin[k] - toMarket[k]), h("span", { class: "sell-each" }, t("sell_each"), " ", MK.price(pPrice(k)))))));
       totals.replaceChildren(
