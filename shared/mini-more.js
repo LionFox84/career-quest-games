@@ -192,6 +192,7 @@
     }
     function show() {
       const st = o.steps[at];
+      m.box.querySelector(".steps").dataset.at = at;      // a short window closes up the introduction after the first step (mini-more.css)
       dots.replaceChildren(...o.steps.map((_, i) => h("i", { class: i < at ? "done" : i === at ? "now" : "" })));
       pic.replaceChildren(); pic.hidden = !st.pic;
       if (st.pic) pic.append(st.pic());

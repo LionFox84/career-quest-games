@@ -212,7 +212,7 @@
       h("div", { class: "cq-head" }, h("h2", {}, t("hp_badges")), h("p", {}, t("hp_badges_sub"))),
       h("div", { class: "bd-rows" }, rows.map((r) => h("section", { class: "bd-row", style: "--c:" + r.color },
         h("h3", {}, r.name),
-        h("div", { class: "bd-items" }, r.items.map((b) => h("div", { class: "bd-item" + (b.ready ? " ready" : "") },
+        h("div", { class: "bd-items" }, r.items.map((b) => h("div", { class: "bd-item" + (b.ready ? " ready" : ""), "data-badge": b.id, tabindex: "-1" },
           patch(b), h("span", { class: "bd-name" }, b.name),
           b.ready ? h("button", { type: "button", class: "cq-btn primary small", "aria-label": t("hp_claim") + ": " + b.name, onclick: () => claim(b) }, t("hp_claim"))
             : b.claimed ? h("span", { class: "bd-got" }, ICON.check(), t("hp_claimed")) : count(b))))))));
@@ -221,7 +221,14 @@
   /* The claim moment */
   function claim(b) {
     let m;
-    const add = () => { hub.claimed[b.id] = true; saveHub(); m.close(); render(); KIT.announce(t("hp_claimed") + ": " + b.name); };
+    const add = () => { hub.claimed[b.id] = true; saveHub(); m.close();
+      /* The list stays where it was, and the keyboard goes to the badge that was just claimed */
+      const at = document.querySelector(".cq-panel").scrollTop, y = window.scrollY;
+      render(null, true);
+      document.querySelector(".cq-panel").scrollTop = at; window.scrollTo(0, y);
+      const mine = document.querySelector(`[data-badge="${b.id}"]`);
+      if (mine) { mine.focus({ preventScroll: true }); mine.scrollIntoView({ block: "nearest" }); }
+      KIT.announce(t("hp_claimed") + ": " + b.name); };
     sfx.win(); KIT.confetti();
     m = KIT.modal(h("div", { class: "cq-claim" },
       patch(b, true),

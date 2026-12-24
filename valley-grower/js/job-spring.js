@@ -8,6 +8,8 @@
      answer, and does one together with the student after a second (see askNumber in shared/ui.js).
      Most reuse the words of the real problems. The ones that need a picture have their own words (ex_ in strings.js). */
   const frac = (d) => t("u_frac", { d });
+  /* A friendly first guess for the division hint: a number of rows the water is really enough for, never the answer */
+  KIT.vgTry = (e, r) => { const g = r > 10 ? 10 : r > 5 ? 5 : 2; return { g, eg: e * g }; };
   const EX = KIT.vgEx = {
     rest() { const d = pick([4, 6, 8]), a = ri(1, d - 3), b = ri(1, d - a - 2); return KIT.example(t("rv_rest_prompt", { a, b, d }), "sp1_reveal", { a, b, d }, "g", d - a - b, { unit: frac(d) }); },
     add(three) {
@@ -79,15 +81,19 @@
       const done = h("button", { type: "button", class: "btn primary big", onclick: check }, t("done_planting"));
       sh.setPrompt(t("sp1_prompt", { a, b, d }));
       sh.setWork(picker.el, done);
+      let misses = 0;
 
       function check() {
         const count = (c) => field.rows.filter((r) => r.crop === c).length;
         if (field.rows.some((r) => !r.crop)) { sfx.bad(); sh.setFeedback(t("sp1_fill_all"), "hint"); return; }
         const pa = count("almonds"), pb = count("tomatoes");
-        if (pa !== a || pb !== b) { sfx.bad(); sh.setFeedback(t("sp1_wrong", { a, b, d, pa, pb }), "hint"); return; }
-        sfx.good(); sh.setFeedback("");
+        const planned = pa === a && pb === b;
+        if (!planned && ++misses < 3) { sfx.bad(); sh.setFeedback(t("sp1_wrong", { a, b, d, pa, pb }), "hint"); return; }
+        /* A third miss: Rosa plants the plan, so nobody is stuck here. The star comes from the question after it. */
+        if (planned) { sfx.good(); sh.setFeedback(""); }
+        else { sfx.tap(); for (let i = 0; i < d; i++) field.plant(i, i < a ? "almonds" : i < a + b ? "tomatoes" : "grapes"); sh.setFeedback(t("sp1_shown", { a, b, d }), "reveal"); }
         field.rows.forEach((r) => { r.g.removeAttribute("data-paint"); r.g.removeAttribute("tabindex"); });
-        sh.setPrompt(t("sp1_ask"));
+        sh.setPrompt(t(planned ? "sp1_ask" : "sp1_ask_shown"));
         sh.askNumber({
           unit: t("u_frac", { d }), answer: g, track: "frac",
           hints: [t("sp1_h1", { d }), t("sp1_h2", { d, a, b })],
@@ -128,7 +134,7 @@
           stars[1] = star ? 1 : 0;
           brackets.forEach((b) => b.remove());
           sh.svg.append(art.fracBracket(f, 0, sum, sum + "/" + d, "#2E7D32"));
-          setTimeout(() => offerReduce({ f, n: sum, d, what: t("what_veg"), next: round3 }), 800);
+          setTimeout(() => offerReduce({ f, n: sum, d, what: t(r ? "what_veg3" : "what_veg"), next: round3 }), 800);
         }
       });
     }
@@ -137,8 +143,8 @@
        denominator, offer a bonus question, or just show the equivalent fraction. */
     function offerReduce(o) {
       const k = gcd(o.n, o.d);
-      if (k === 1) { sh.nextButton(t("next"), o.next); return; }
       const rn = o.n / k, rd = o.d / k;
+      if (k === 1 || rd === 1) { sh.nextButton(t("next"), o.next); return; }   // nothing to reduce, or the whole field (4/4)
       const vars = { n: o.n, d: o.d, rn, rd, k, what: o.what };
       const extras = [];
       const showVisual = () => {
@@ -197,11 +203,14 @@
       const done = h("button", { type: "button", class: "btn primary big", onclick: check }, t("done_planting"));
       sh.setPrompt(t("sp3_prompt", { n, m }));
       sh.setWork(h("div", { class: "crop-pick single" }, art.cropIcon("oranges"), h("span", {}, t("crop_oranges"))), done);
+      let misses = 0;
 
       function check() {
         const have = field.rows.filter((r) => r.crop).length;
-        if (have !== k) { sfx.bad(); sh.setFeedback(t("sp3_wrong", { n, m, k: have }), "hint"); return; }
-        sfx.good(); sh.setFeedback("");
+        const planned = have === k;
+        if (!planned && ++misses < 3) { sfx.bad(); sh.setFeedback(t("sp3_wrong", { n, m, k: have }), "hint"); return; }
+        if (planned) { sfx.good(); sh.setFeedback(""); }
+        else { sfx.tap(); for (let i = 0; i < d; i++) field.plant(i, i < k ? "oranges" : null); sh.setFeedback(t("sp3_shown", { n, m }), "reveal"); }
         field.rows.forEach((r) => { r.g.removeAttribute("data-paint"); r.g.removeAttribute("tabindex"); });
         sh.setPrompt(t("sp3_ask", { n, m, d }));
         sh.askNumber({

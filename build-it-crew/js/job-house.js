@@ -53,12 +53,14 @@
         example: () => { const l = KIT.ri(3, 6), w = KIT.ri(2, 4); return KIT.example(t("rb_area_prompt", { w: l, h: w }), "h_area_reveal", { l, w }, "a", l * w, { unit: t("u_sqft") }); },
         done: (star) => {
           areaStar = star ? 1 : 0;
-          setTimeout(() => {
+          const go = () => {
             if (A < MIN_AREA) { sfx.bad(); design(); sh.setFeedback(t("h_too_small", { a: A }), "hint"); return; }
             const base = P * WALL + A * FLOOR;
             if (base > BUDGET) { sfx.bad(); design(); sh.setFeedback(t("h_over_design", { t: base }), "hint"); return; }
             braceStep();
-          }, 900);
+          };
+          /* After a shown answer the student reads it for as long as they like. A right answer goes on by itself. */
+          if (star) setTimeout(go, 900); else setTimeout(() => sh.nextButton(t("next"), go), 700);
         }
       });
     }
@@ -173,7 +175,9 @@
       if (c.total > BUDGET) {
         sfx.bad();
         sh.setPrompt(t("h_brace_prompt"));
-        sh.setFeedback(t("h_strong_over", { t: c.total, o: c.total - BUDGET }), "hint");
+        /* Extra braces to take off, or a size that costs too much even with just enough braces */
+        const extra = c.n > walls().reduce((n, w) => n + needFor(w.len), 0);
+        sh.setFeedback(t(extra ? "h_strong_over" : "h_strong_size", { t: c.total, o: c.total - BUDGET }), "hint");
         return;
       }
       sfx.good();

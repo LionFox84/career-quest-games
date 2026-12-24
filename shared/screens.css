@@ -69,7 +69,7 @@ button, input, select { font-family: inherit; }
 
 /* The crate note sits in the top bar */
 .tb-spacer { display: flex; justify-content: center; min-width: 0; }
-.tb-spacer .crate-note { position: static; transform: none; translate: none; animation: none; max-width: none; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; padding: 6px 16px; }
+.tb-spacer .crate-note { position: static; transform: none; translate: none; animation: none; max-width: none; margin: 0; white-space: normal; text-wrap: balance; line-height: 1.1; font-size: 16px; padding: 4px 14px; }
 
 /* Short windows: the pad in two rows */
 @media (max-height: 620px) {

@@ -62,6 +62,9 @@ KIT_addStrings({
     role_checkin: "Medical assistant job:", role_exam: "Nurse job:", role_pharmacy: "Pharmacy technician job:", role_lab: "Lab scientist job:", role_rehab: "Physical therapist job:",
 
     tm_p: "<b>{name}</b>'s visit starts at <b>{s}</b> and ends at <b>{e}</b>. <b>How many minutes long is the visit?</b>",
+    tm0_h1: "The visit starts right on the hour, so look at the minutes in the end time.",
+    tm0_h2: "Count up by 5s from {s} to {e}.",
+    tm0_r: "From {s} to {e} is <b>{ans}</b> minutes.",
     tmA_h1: "Both times are in the same hour, so look at the minutes.",
     tmA_h2: "Count up from {sm} minutes to {em} minutes: {em} − {sm}.",
     tmA_r: "{em} − {sm} = <b>{ans}</b> minutes.",
@@ -218,6 +221,9 @@ KIT_addStrings({
     role_checkin: "Trabajo de asistente médico:", role_exam: "Trabajo de enfermería:", role_pharmacy: "Trabajo de técnico de farmacia:", role_lab: "Trabajo de laboratorio:", role_rehab: "Trabajo de fisioterapia:",
 
     tm_p: "La cita de <b>{name}</b> empieza a las <b>{s}</b> y termina a las <b>{e}</b>. <b>¿Cuántos minutos dura la cita?</b>",
+    tm0_h1: "La cita empieza a la hora en punto, así que fíjate en los minutos de la hora en que termina.",
+    tm0_h2: "Cuenta de 5 en 5 desde {s} hasta {e}.",
+    tm0_r: "De {s} a {e} son <b>{ans}</b> minutos.",
     tmA_h1: "Las dos horas están dentro de la misma hora, así que fíjate en los minutos.",
     tmA_h2: "Cuenta desde {sm} minutos hasta {em} minutos: {em} − {sm}.",
     tmA_r: "{em} − {sm} = <b>{ans}</b> minutos.",

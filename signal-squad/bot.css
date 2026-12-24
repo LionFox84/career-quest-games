@@ -18,7 +18,10 @@
 
 /* The side panel */
 .bot-panel .panel-head h2 { font-size: 26px; }
-.bot-body { display: flex; flex-direction: column; gap: 8px; }
+/* The order, the battery, and the program scroll when they are long. The code buttons and Run never do. */
+.bot-panel { overflow: hidden; }
+.bot-body { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.bot-panel .bot-body > * { flex-shrink: 0; }
 .bot-body .sheet { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 10px; }
 .happy-pill { font-weight: 900; font-size: 15px; background: #FFE9A8; border: 2px solid var(--yellow-dark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
 .bat { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 10px 8px; }

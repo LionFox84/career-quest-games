@@ -189,6 +189,7 @@
         if (e.target.closest && e.target.closest(".modal")) return;
         const d = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key];
         if (d) { e.preventDefault(); add(d); } else if (e.key === "Backspace") { e.preventDefault(); del(); }
+        else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); go(); }
       };
 
       /* Play the program one step at a time, then call then(result) */
@@ -233,7 +234,8 @@
       function finish(result) {
         over = true; onKey = null; runBtn.disabled = true;
         const ok = result !== "shown";
-        if (ok) { sfx.good(); sh.setFeedback(t(debug ? "rb2_good" : (prog.length <= m.path.length ? "rb1_good_best" : "rb1_good"), { n: prog.length, k: m.path.length }), "good"); }
+        /* The coach's bubble goes back to the job, so an old hint does not stay beside the good news */
+        if (ok) { sfx.good(); sh.setPrompt(t(debug ? "rb2_prompt" : "rb1_prompt")); sh.setFeedback(t(debug ? "rb2_good" : (prog.length <= m.path.length ? "rb1_good_best" : "rb1_good"), { n: prog.length, k: m.path.length }), "good"); }
         AD.report(sh, "robot", result);
         stars[debug ? 1 : 0] = ok ? 1 : 0;
         pad.remove();

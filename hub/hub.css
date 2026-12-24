@@ -171,7 +171,8 @@ body.hub-page {
 /* Skills and standards, and the For teachers page */
 .cq-skills h2 { margin: 0 0 4px; font-size: 30px; font-weight: 900; }
 .cq-skills h3 { margin: 12px 0 6px; font-size: 16px; font-weight: 900; }
-.cq-skills .por-pills { justify-content: flex-start; }
+.cq-skills .por-pills { justify-content: flex-start; } .cq-skills .btn-row { margin-top: 16px; }
+.bd-item:focus:not(:focus-visible) { outline: none; } .bd-item:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; border-radius: 14px; }
 .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .skills li { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
 .sk-check { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
@@ -193,7 +194,7 @@ body.hub-page {
   .cq { max-height: 860px; }
   .hub-page #topbar { left: 422px; width: auto; flex-wrap: nowrap; gap: 6px; }
   .hub-page .tb-btn { padding: 6px 9px; font-size: 14px; white-space: nowrap; }
-  .cq-top { padding: 54px 0 0; min-height: 0; }
+  .cq-top { padding: 64px 0 0; min-height: 0; }   /* clear of the buttons, with room for Kristen's name tag */
   .cq-guide { width: 72px; height: 72px; }
   /* One column, in this order: scene, name and description, the buttons, progress, careers */
   .cq-game { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }

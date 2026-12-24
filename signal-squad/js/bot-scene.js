@@ -200,8 +200,10 @@
       [-1, 1].forEach((s) => { const x = x0 + s * W / 2; q.at(x + s * 0.002, 0, z0, s * HALF, 1, () => { q.box(TRIM, 0.13, 0.19, 0.02, 0, 0.115, 0).box("#2E8C8A", 0.1, 0.17, 0.022, 0, 0.105, 0.005).put(K.bit(), C.gold, 0.03, 0.1, 0.018, 0, 0, 0, 0.009); }); round(x + s * 0.012, H + 0.1, z0, s * HALF); q.box(STONE, 0.1, 0.022, 0.14, x + s * 0.06, 0.011, z0); });
       q.box("#B9603F", 0.075, 0.22, 0.075, -0.27, 0.52, -0.37, 0, 0, 0, 0.018).box("#8A4630", 0.1, 0.026, 0.1, -0.27, 0.63, -0.37);
       q.box(STONE, 0.16, 0.022, 0.13, x0, 0.011, -0.055);
-      /* The flag: a tall pole and a yellow flag that ripples */
-      q.put(K.tube([[0.37, 0, -0.22], [0.37, 0.76, -0.22]], 0.014, 7), "#EEF2F4").put(K.bit(), C.gold, 0.37, 0.775, -0.22, 0, 0, 0, 0.026).put(K.surf(8, 2, (u, v) => [0.36 - u * 0.22, 0.735 - v * 0.14 - Math.sin(u * 5) * 0.008, -0.215 + Math.sin(u * 6.5) * 0.018]), C.yellow).put(K.surf(8, 2, (u, v) => [0.14 + u * 0.22, 0.735 - v * 0.14 - Math.sin((1 - u) * 5) * 0.008, -0.217 + Math.sin((1 - u) * 6.5) * 0.018]), C.gold);
+      /* The flag: a tall pole and a yellow flag that ripples. It flies out over the front corner of the yard, clear of the
+         roof, so it shows from the front and from the side, whichever way the house is turned. */
+      const flagAt = (u, v, back) => { const out = u * 0.31, r = back + Math.sin(u * 6.5) * 0.018, c = Math.SQRT1_2; return [0.375 + (out - r) * c, 0.825 - v * 0.2 - Math.sin(u * 5) * 0.008, -0.215 + (out + r) * c]; };
+      q.put(K.tube([[0.37, 0, -0.22], [0.37, 0.85, -0.22]], 0.014, 7), "#EEF2F4").put(K.bit(), C.gold, 0.37, 0.865, -0.22, 0, 0, 0, 0.026).put(K.surf(8, 2, (u, v) => flagAt(u, v, 0)), C.yellow).put(K.surf(8, 2, (u, v) => flagAt(1 - u, v, -0.002)), C.gold);
       shrub(q, -0.42, 0, -0.2, 0.2, 1); shrub(q, 0.41, 0, -0.07, 0.15, 3); blooms(q, 0.15, 0.03, -0.09, 0.16, 4, ["#F58BA4", TRIM]);
     }),
     /* A charging pad the bot drives over */

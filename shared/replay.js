@@ -37,7 +37,7 @@
   }
   function niceDate() {
     const [y, m, d] = today().split("-").map(Number);
-    try { return new Date(y, m - 1, d).toLocaleDateString(store.s.settings.lang === "es" ? "es-US" : "en-US", { weekday: "long", month: "long", day: "numeric" }); }
+    try { return new Date(y, m - 1, d).toLocaleDateString(KIT.lang() === "es" ? "es-US" : "en-US", { weekday: "long", month: "long", day: "numeric" }); }
     catch (e) { return today(); }
   }
   KIT.replay = { rng, hash, today };
@@ -130,7 +130,7 @@
     const total = daily ? plan.length : 0;
     let n = 0, right = 0, speed = 0, lives = LIVES, lastGen = null;
     let lv = 0, streak = 0, wrongNow = 0;
-    const practiced = new Set();
+    const practiced = new Set(), bestBefore = store.s.replay.best || 0;
 
     const first = makeNext();
     const sh = KIT.JobShell({ id: mode, title: t(mode + "_title"), rounds: total || 1, standards: first.std, allStandards: [] });
@@ -165,7 +165,7 @@
       meta();
       p.draw(sh.svg);
       sh.setPrompt(p.prompt);
-      if (rush) timer = startTimer(p.secs + (store.s.settings.autoRead || store.s.settings.lang !== "en" ? 15 : 0));
+      if (rush) timer = startTimer(p.secs + (store.s.settings.autoRead || KIT.lang() !== "en" ? 15 : 0));
       sh.askNumber({
         unit: p.unit, answer: p.answer, hints: p.hints, reveal: p.reveal, good: p.good, example: p.example,
         tries: daily ? 3 : 2,
@@ -173,6 +173,8 @@
         done: (ok) => {
           const fast = timer ? timer.stop() : false;
           if (ok) right++;
+          /* A new best counts right away, so a student who leaves in the middle of a shift keeps it. The crate waits for the end. */
+          if (!daily && right > (store.s.replay.best || 0)) { store.s.replay.best = right; store.save(); }
           let note = "";
           if (!daily) {
             if (ok && wrongNow === 0) { streak++; if (streak >= SHIFT_STREAK && lv < 2) { lv++; streak = 0; note = ` <span class="lvl-msg up">${t("lvl_up_shift")}</span>`; } }
@@ -222,8 +224,7 @@
         if (!prev) rp.days = (rp.days || 0) + 1;
         rp.daily = { date: today(), score: Math.max(right, prev ? prev.score : 0), speed: Math.max(speed, prev ? prev.speed || 0 : 0) };
       } else {
-        isBest = right > (rp.best || 0);
-        if (isBest) rp.best = right;
+        isBest = right > bestBefore;
       }
       store.save();
       /* A finished Endless Shift, or the first Daily Job of the day, drops a supply crate into the career mini game */

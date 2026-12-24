@@ -23,7 +23,7 @@ window.GAME = {
     { id: "agbiz", job: "fall", art: () => KIT.art.growers.agbiz(),
       schools: [["Patiño School of Entrepreneurship", "Business, Entrepreneurship, & Technology"], ["CART", "Business and Finance"], ["Bullard High", "Business, Marketing, & Media Design"]] }
   ],
-  teacherKeys: ["teach_who", "teach_std", "teach_std_ingame", "teach_careers", "teach_portrait", "teach_adapt", "teach_modes", "teach_privacy", "teach_access"],
+  teacherKeys: ["teach_who", "teach_std", "teach_std_ingame", "teach_careers", "teach_portrait_vg", "teach_adapt", "teach_modes", "teach_privacy", "teach_access"],
   coach: () => KIT.art.farmer(),
   coachName: "Rosa",   // shown on the speech bubble's name tab in the warm look
   brandIcon: () => KIT.art.icon.vg(),
@@ -31,7 +31,7 @@ window.GAME = {
   titleScene: () => KIT.art.vgTitle(),
   /* My Farm, the career mini game (farm.html, js/farm.js, ../shared/mini.js). It opens with the first career person
      met. tools: the tool each career hands over. Only the Agriscientist's part is built so far. */
-  mini: { id: "farm", url: "farm.html", back: "index.html#board", icon: () => KIT.art.icon.farm(), tools: { farmer: "soil" } },
+  mini: { id: "farm", url: "farm.html", back: "index.html#board", startCoins: 30, icon: () => KIT.art.icon.farm(), tools: { farmer: "soil" } },
   /* Endless Shift "lives": seed packets (js/art-vg.js) */
   lifeIcon: () => KIT.art.life()
 };

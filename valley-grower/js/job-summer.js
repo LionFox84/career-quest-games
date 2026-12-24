@@ -27,7 +27,7 @@
             el.classList.add("found"); sfx.good();
             const [x, y] = pd.labelAt[name];
             labels.append(art.label(x, y, t("p_" + name), { size: 20, fill: "#C8F7C5" }));
-            sh.setFeedback(t("su1_good", { part: t("p_" + name) }), "good");
+            sh.setFeedback(t("su1_good", { part: t("su1_is_" + name) }), "good");
             step++;
             /* A student who taps the next part before the words change may already be past the last one */
             if (step < order.length) setTimeout(() => { if (step < order.length) ask(); }, 700);
@@ -35,7 +35,7 @@
           } else {
             mistakes++; sfx.bad();
             el.classList.remove("nope"); void el.getBoundingClientRect(); el.classList.add("nope");
-            sh.setFeedback(t("su1_try", { part: t("p_" + name) }), "hint");
+            sh.setFeedback(t("su1_try", { part: t("su1_is_" + name) }), "hint");
           }
         };
         el.addEventListener("click", choose);
@@ -75,7 +75,9 @@
         if (b.classList.contains("done")) return;
         if (n === next + 1) {
           sfx.good();
+          const onIt = document.activeElement === b;
           b.classList.add("done"); b.disabled = true;
+          if (onIt) { const left = list.querySelector("button:not(:disabled)"); if (left) left.focus({ preventScroll: true }); }   // keep the keyboard's place
           b.querySelector(".step-num").textContent = n;
           map.water[next].classList.add("show");
           const [x, y] = map.spots[next];
@@ -107,7 +109,7 @@
       sh.setPrompt(t("su3_prompt", { t: total, e }));
       sh.askNumber({
         unit: t("u_rows"), answer: r, track: "div",
-        hints: [t("su3_h1", { t: total, e }), t("su3_h2", { e, t: total, e10: e * 10 })],
+        hints: [t("su3_h1", { t: total, e }), t("su3_h2", { e, t: total, ...KIT.vgTry(e, r) })],
         reveal: t("su3_reveal", { t: total, e, r }), example: () => KIT.vgEx.share(),
         good: t("su3_good", { t: total, e, r }),
         done: (star) => {

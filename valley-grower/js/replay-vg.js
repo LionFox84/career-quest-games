@@ -67,7 +67,11 @@
           for (let i = 0; i < k; i++) marks.append(s("rect", { x: sc.f.X(i) + 2, y: sc.f.Y(0) + 2, width: sc.f.u - 4, height: sc.f.H * sc.f.u - 4, rx: 6, fill: "rgba(255,248,225,.72)", stroke: "#F9A825", "stroke-width": 3 }));
           svg.append(marks, art.fracBracket(sc.f, 0, k, t("rv_picked") + " " + k + "/" + d, "#F9A825"));
         },
-        after() { for (let i = k; i < nn; i++) sc.fl.plant(i, null); } };
+        /* The picked rows are bare soil now, and the rows with tomatoes left are the answer */
+        after() {
+          for (let i = 0; i < k; i++) sc.fl.plant(i, null);
+          marks.querySelectorAll("rect").forEach((r) => r.setAttribute("fill", "none"));
+        } };
     } },
 
     /* Equivalent fractions */
@@ -86,7 +90,7 @@
     /* Share water equally between rows */
     { id: "water", min: 0, make(R, L) {
       const e = R.int(...pick(L, [[2, 5], [3, 9], [4, 9]])), r = R.int(...pick(L, [[6, 12], [8, 15], [12, 40]])), tt = e * r;
-      const v = { t: tt, e, r, e10: e * 10 };
+      const v = { t: tt, e, r, ...KIT.vgTry(e, r) };
       let wr;
       return { std: ["4NBT6"], secs: 60, unit: t("u_rows"), answer: r,
         prompt: t("su3_prompt", v), hints: [t("su3_h1", v), t("su3_h2", v)], reveal: t("su3_reveal", v), good: t("su3_good", v), example: () => KIT.vgEx.share(),

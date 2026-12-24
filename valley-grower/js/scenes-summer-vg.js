@@ -108,7 +108,7 @@
       flower: part("flower", s("circle", Object.assign({ cx: 320, cy: 145, r: 40 }, clear))),
       fruit: part("fruit", s("circle", Object.assign({ cx: 500, cy: 225, r: 42 }, clear)))
     };
-    g.append(parts.roots, parts.stem, parts.leaves, parts.flower, parts.fruit);
+    g.append(parts.roots, parts.leaves, parts.stem, parts.flower, parts.fruit);
     const state = {};
     Object.keys(parts).forEach((name) => {
       const el = parts[name], m = mesh[name], q = state[name] = { hot: false, nope: -9 };

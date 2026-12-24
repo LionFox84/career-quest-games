@@ -127,6 +127,11 @@
     if (at && at !== "title" && at !== "mini" && at !== "locked" && !/^#scene/.test(location.hash)) history.replaceState(null, "", "#board");
     location.reload();
   };
+  /* The language chosen in another tab waits while a round is open here, so one question never mixes two languages.
+     KIT.lang() is the language on this page. KIT.freeLang() lets the new one in (the next screen, or the language button). */
+  let held = null;
+  KIT.lang = () => held || state.settings.lang;
+  KIT.freeLang = () => { held = null; };
   window.addEventListener("storage", (e) => {
     if (stale || e.key !== null && e.key !== SETTINGS_KEY && e.key !== KEY) return;
     if (raw(SETTINGS_KEY) === seen.set && (!KEY || raw(KEY) === seen.game)) return;
@@ -134,7 +139,9 @@
     const onMini = document.body && document.body.classList.contains("mini");
     const played = JSON.stringify(state.mini.game) !== JSON.stringify(next.mini.game);
     if (!!next.settings.demo !== KIT.demo || (onMini && played)) { restart(); return; }
+    const lang = KIT.lang();
     patch(state, next);
+    if (KIT.midRound && KIT.midRound()) held = lang;
     markSeen();
     if (KIT.onSaveChanged) KIT.onSaveChanged();
   });
@@ -142,11 +149,14 @@
     if (e.persisted && (!KEY || raw(SETTINGS_KEY) !== seen.set || raw(KEY) !== seen.game)) restart();
   });
 
-  /* ---------- Translation ---------- */
+  /* ---------- Translation ----------
+     {n} puts in the number. {n|row|rows} puts in the first word when the number is 1 and the second one when it is not. */
   KIT.t = function (key, vars) {
-    const lang = state.settings.lang;
+    const lang = KIT.lang();
     let str = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.en[key] ?? key;
-    if (vars) str = str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+    if (vars) str = str
+      .replace(/\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g, (m, k, one, many) => (Number(vars[k]) === 1 ? one : many))
+      .replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
     return str;
   };
 
@@ -203,7 +213,7 @@
     if (!KIT.canSpeak) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const lang = state.settings.lang === "es" ? "es-US" : "en-US";
+    const lang = KIT.lang() === "es" ? "es-US" : "en-US";
     u.lang = lang;
     /* A voice installed on the device comes first. Chrome's own voices work only online, and the words are sent to Google
        to be spoken, so one of those is used only when the device has no voice for the language. */
@@ -263,6 +273,20 @@
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
     KIT.onLeave(() => { window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); });
+  };
+
+  /* Draw part of the screen again without losing the keyboard's place. draw() replaces the buttons inside box, so a
+     student who moves with Tab would be sent back to the top of the page. Focus goes to the same button (data-k), or the
+     one in the same position, or the nearest one that can be used. */
+  KIT.keepFocus = function (box, draw) {
+    const a = document.activeElement, stops = () => [...box.querySelectorAll('button, a[href], [tabindex="0"]')];
+    const had = !!a && a !== document.body && box.contains(a) && a.matches(":focus-visible"), at = had ? stops().indexOf(a) : -1, key = had && a.getAttribute("data-k");
+    draw();
+    const now = document.activeElement;
+    if (!had || (now && now !== document.body && now !== a) || (a.isConnected && !a.disabled)) return;
+    const all = stops(), same = key && all.find((x) => x.getAttribute("data-k") === key), from = same ? all.indexOf(same) : Math.min(at, all.length - 1);
+    const next = [...all.slice(from), ...all.slice(0, Math.max(0, from)).reverse()].find((x) => !x.disabled && x.getClientRects().length);
+    if (next) next.focus({ preventScroll: true });
   };
 
   /* Make an SVG element act like a button for keyboard users */

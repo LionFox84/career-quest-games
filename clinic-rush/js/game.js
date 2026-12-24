@@ -37,7 +37,7 @@ window.GAME = {
       schools: [["Roosevelt High", "Public Service: EMT"]] }
   ],
   /* The career mini game (wait.html). Each career person brings a part of the clinic to it. */
-  mini: { id: "wait", url: "wait.html", back: "index.html#board", icon: () => KIT.art.icon.wait(),
+  mini: { id: "wait", url: "wait.html", back: "index.html#board", startCoins: 0, icon: () => KIT.art.icon.wait(),
     tools: { medassist: "desk", nurse: "vitals", pharmtech: "pharm", labsci: "lab", pt: "rehab", doctor: "spec", emt: "amb" } },
   teacherKeys: ["teach_who", "teach_std", "teach_std_ingame", "teach_adapt_cr", "teach_3d", "teach_careers", "teach_portrait_cr", "teach_modes", "teach_privacy", "teach_access"],
   coach: () => KIT.art.crCoach(),

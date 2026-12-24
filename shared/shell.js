@@ -12,6 +12,8 @@
     KIT.stopSpeaking();
     document.querySelectorAll(".confetti").forEach((c) => c.remove());
     current = { name, arg };
+    KIT.freeLang();
+    document.documentElement.lang = KIT.lang();
     const el = screenEl();
     el.replaceChildren();
     el.scrollTop = 0;
@@ -28,9 +30,11 @@
     if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
   };
   KIT.rerender = () => KIT.go(current.name, current.arg);
+  const quiet = () => ["title", "board", "crew"].includes(current.name) && !document.querySelector(".modal");
+  KIT.midRound = () => !quiet();
   /* Another tab saved (shared/core.js): show the new stars. A round or an open box is left alone. */
   KIT.onSaveChanged = () => {
-    if (["title", "board", "crew"].includes(current.name) && !document.querySelector(".modal")) { KIT.buildTopbar(); KIT.rerender(); }
+    if (quiet()) { KIT.buildTopbar(); KIT.rerender(); }
     else KIT.updateTopbar();
   };
 
@@ -51,8 +55,9 @@
     KIT.updateTopbar();
   };
   KIT.langButton = function () {
-    return h("button", { type: "button", class: "tb-btn lang-btn", lang: store.s.settings.lang === "en" ? "es" : "en", onclick: () => {
-      store.s.settings.lang = store.s.settings.lang === "en" ? "es" : "en";
+    return h("button", { type: "button", class: "tb-btn lang-btn", lang: KIT.lang() === "en" ? "es" : "en", onclick: () => {
+      store.s.settings.lang = KIT.lang() === "en" ? "es" : "en";
+      KIT.freeLang();
       document.documentElement.lang = store.s.settings.lang;
       store.save(); KIT.buildTopbar(); KIT.rerender();
     } }, t("other_lang"));
@@ -94,10 +99,10 @@
     let m;
     m = KIT.modal(h("div", { class: "teacher" },
       h("h2", {}, t("reset_progress")),
-      h("p", {}, t("reset_confirm")),
+      h("p", {}, t(G.mini ? "reset_confirm" : "reset_confirm_short", { mini: t("mini_title") })),
       h("div", { class: "btn-row" },
-        h("button", { type: "button", class: "btn", onclick: () => m.close() }, t("close")),
-        h("button", { type: "button", class: "btn primary", onclick: () => { store.reset(); KIT.updateTopbar(); m.close(); } }, t("reset_progress")))));
+        h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("reset_keep")),
+        h("button", { type: "button", class: "btn", onclick: () => { store.reset(); KIT.updateTopbar(); m.close(); } }, t("reset_erase")))));
   }
 
   function teacherInfo() {
@@ -161,7 +166,7 @@
         h("b", {}, t("mini_title")),
         h("span", {}, open ? t("mini_kicker") : t("jb_mini_locked")),
         open ? h("span", { class: "jb-pills" },
-          h("span", { class: "coin-pill" }, KIT.coinIcon(), " " + (ms.coins || 0), h("span", { class: "sr-only" }, " " + t("mini_coins_unit"))),
+          h("span", { class: "coin-pill" }, KIT.coinIcon(), " " + (ms.coins ?? M.startCoins ?? 0), h("span", { class: "sr-only" }, " " + t("mini_coins_unit"))),
           ms.crates ? h("span", { class: "crate-pill" }, KIT.crateIcon(), " " + ms.crates, h("span", { class: "sr-only" }, " " + t("mini_crates_n", { n: ms.crates }))) : null) : null)
     ];
     return open ? h("a", { class: "jb-tile mini", href: M.url, onclick: () => sfx.tap() }, body, ms.crates ? h("span", { class: "badge" }, t("mini_new_crate")) : null)

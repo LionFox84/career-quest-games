@@ -81,7 +81,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .btn.huge { font-size: 30px; padding: 14px 56px; border-radius: 18px; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .btn-row .btn { flex: 1; }
-.link { background: none; border: 0; color: var(--blue-dark); text-decoration: underline; font-weight: 800; font-size: 16px; padding: 8px; }
+.link { min-height: 44px; background: none; border: 0; color: var(--blue-dark); text-decoration: underline; font-weight: 800; font-size: 16px; padding: 8px; }
 
 /* ---------- Title ---------- */
 .title { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -303,7 +303,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .brand-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* No transitions at all, not very short ones. "transition-duration: .01ms" gives every property on every element a
+     transition, so a size read right after a class change is the old size, and fitPanel (ui.js) jumped back and forth
+     on every frame (2026-12-24). The Rush order clock sets its own "important" transition and still moves. */
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
 
 /* Link back to the game chooser */
@@ -436,7 +439,8 @@ a.tb-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ex-ans { display: inline-block; min-width: 1.6em; text-align: center; background: var(--yellow); border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; color: var(--ink) !important; }
 .guide-ask { margin-top: 8px; font-size: 18px; color: #145C34; }
 .guide.example .guide-ask { color: var(--ink); }
-.ex-pic { display: block; width: 230px; height: 190px; margin: 0 auto 6px; }
+/* The picture sits beside its words, so the help stays short and the student's own shape stays in view */
+.ex-pic { float: left; width: 158px; height: 130px; margin: 0 14px 0 0; } .ex-steps:has(.ex-pic) { overflow: hidden; }
 .guide-btns { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .guide-btns:empty { display: none; }
 .guide-btns .speak { position: static; width: 44px; height: 44px; margin-right: auto; flex-shrink: 0; }
