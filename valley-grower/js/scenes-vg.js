@@ -278,19 +278,7 @@
   /* ---------- A career person standing in a scene, from the shared character kit ----------
      o: { size, turn, y, hat, lean }. The game's people are about 2.3 units tall before size. Returns null when the kit is not
      loaded. show(clip, dt) plays idle, walk, wave, or cheer, and does nothing when reduce motion is on. */
-  V.hatBack = function (k) {
-    /* The camera looks down on the farm, so the wide sun hat worn level hides the whole face. On the farm, the sun
-       hat is pushed back: it tips up at the front, hinged at the back of the head (Chris, 2026-12-13). Caps and
-       hard hats are small enough to show the face, so they sit level on the head (Chris, 2026-12-16). */
-    const BRIM = 1.88, tip = -0.62, py = BRIM, pz = -0.34;
-    k.children.forEach((holder) => {
-      const inner = holder.children && holder.children[0], dome = inner && inner.children && inner.children[0];
-      if ((holder.name || "").indexOf("sunhat") !== 0) return;
-      if (!dome || !dome.geometry || dome.geometry.type !== "SphereGeometry" || Math.abs(dome.position.y - BRIM) > 0.08 || dome.scale.x < 1.1) return;
-      inner.rotation.x = tip;
-      inner.position.set(0, py - (py * Math.cos(tip) - pz * Math.sin(tip)), pz - (py * Math.sin(tip) + pz * Math.cos(tip)));
-    });
-  };
+  V.hatBack = (k) => KIT.kkHatBack(k);   // the sun hat is pushed back so the face shows from above (shared/kk/kk-gear.js)
   V.person = function (st, id, x, z, o) {
     o = o || {};
     const entry = (window.CAST || []).find((c) => c.id === id);

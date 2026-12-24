@@ -37,10 +37,6 @@
   <script src="clinic-rush/js/portraits.js"></script>
   <script src="clinic-rush/js/art-cr.js"></script>
   <script src="shared/strings-screens.js"></script>
-  <script src="build-it-crew/js/places-bic.js"></script>
-  <script src="valley-grower/js/places-vg.js"></script>
-  <script src="signal-squad/js/places-ss.js"></script>
-  <script src="clinic-rush/js/places-cr.js"></script>
   <script src="shared/places.js"></script>
   <script src="shared/ui.js"></script>
   <script src="shared/shell.js"></script>
@@ -48,5 +44,9 @@
   <script src="hub/logo.js"></script>
   <script src="hub/hub.js"></script>
   <script src="shared/demo.js"></script>
+  <!-- The career town behind the page comes last, so the phone shows first -->
+  <script src="hub/town-pics.js"></script>
+  <script src="hub/town.js"></script>
+  <script>if (KIT.town) KIT.town.start(KIT.hubPlace());</script>
 </body>
 </html>

@@ -142,12 +142,16 @@
       KIT.canSpeak ? KIT.toggleBtn("autoRead", t("read_auto")) : "");
   };
   KIT.rerender = () => render();
+  KIT.hubPlace = () => sel;
 
-  /* ---------- A game's page: its place and its people, one line, stars so far, and Play ---------- */
+  /* ---------- A game's page: an open view of its place in the career town (hub/town.js), and a card with one line,
+     stars so far, and Play. The view is a link to the game too. ---------- */
   function gamePage(g, p) {
     const name = t("g_" + g.id), metN = p.careers.filter((c) => c.met).length;
     return h("div", { class: "gp" },
-      h("a", { class: "gp-pic", href: g.url, tabindex: "-1", "aria-hidden": "true" }, KIT.poster(g.id, p.careers.slice(g.id === "cr" ? 1 : 0).map((c) => c.id).slice(0, 5)), h("span", { class: "cq-tag" }, t(g.path))),
+      h("a", { class: "gp-pic", href: g.url, tabindex: "-1", "aria-hidden": "true" }),
+      h("div", { class: "gp-card" },
+      h("span", { class: "cq-tag" }, t(g.path)),
       h("div", { class: "gp-body" },
         h("div", { class: "gp-words" },
           h("h2", {}, name),
@@ -159,7 +163,7 @@
             h("span", {}, t("met_count", { n: metN, total: p.careers.length }))))),
       h("div", { class: "cq-actions" },
         h("button", { type: "button", class: "cq-btn", onclick: () => skillsInfo(g) }, t("hp_skills_btn")),
-        h("a", { class: "cq-btn primary cq-play", href: g.url, onclick: () => sfx.good() }, t("play_game") + " " + name)));
+        h("a", { class: "cq-btn primary cq-play", href: g.url, onclick: () => sfx.good() }, t("play_game") + " " + name))));
   }
 
   /* Skills, standards, and Portrait of a Learner for one game. One tap away so the page stays short. */
@@ -324,8 +328,9 @@
             h("span", { class: "cq-who" }, t("hp_guide")),
             h("p", {}, line),
             KIT.canSpeak ? h("button", { type: "button", class: "cq-speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: () => KIT.speak(line) }, KIT.speakerIcon()) : null)),
-        h("div", { class: "cq-panel", role: "region", "aria-label": app.name() },
+        h("div", { class: "cq-panel" + (app.game ? " open" : ""), role: "region", "aria-label": app.name() },
           app.game ? gamePage(app.game, all[GAMES.indexOf(app.game)]) : sel === "badges" ? badgesPage(list) : passportPage(all, list)))));
+    if (KIT.town && KIT.town.go) KIT.town.go(sel);
     if (typeof keepFocus === "string") { const b = el.querySelector(`[data-app="${keepFocus}"]`); if (b) b.focus({ preventScroll: true }); }
     if (store.s.settings.autoRead && !quiet) KIT.speak(app.name() + ". " + line);
   }
@@ -334,8 +339,6 @@
   KIT.onSaveChanged = caughtUp;
   window.addEventListener("storage", (e) => { if (e.key === null || e.key === demoKey(HUB_KEY) || GAMES.some((g) => demoKey(g.key) === e.key)) caughtUp(); });
 
-  /* The backdrop is a stand-in until there is a town: Clinic Rush's title picture under a cream wash */
-  if (KIT.crPics && KIT.crPics.title) document.body.style.setProperty("--cq-bg", `url("${KIT.crPics.title}")`);
   KIT.buildTopbar();
   render();
 })();
