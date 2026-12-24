@@ -224,7 +224,7 @@
       h("h2", {}, t("hp_earned")),
       h("p", { class: "cq-claim-name" }, t("hp_badge_named", { name: b.name })),
       h("p", { class: "cq-claim-why" }, b.why),
-      h("button", { type: "button", class: "cq-btn primary", onclick: add }, t("hp_add"))), { cls: "cq-claim-box" });
+      h("button", { type: "button", class: "cq-btn primary", onclick: add }, t("hp_add"))), { cls: "cq-claim-box", noX: true });
     if (store.s.settings.autoRead) KIT.speak(t("hp_earned") + " " + t("hp_badge_named", { name: b.name }) + ". " + b.why);
   }
 

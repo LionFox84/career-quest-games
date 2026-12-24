@@ -156,11 +156,12 @@
         !open ? h("span", { class: "shop-tag locked" }, t("locked"))
           : h("button", { type: "button", class: "btn" + (gifts ? " primary" : ""), onclick: () => { sfx.tap(); m.close(); MK.lessonMenu(c.id, after); } }, gifts ? t("careers_gift", { n: gifts }) : t("careers_visit")));
     });
+    const leave = () => { m.close(); if (after) after(); };
     m = KIT.modal(h("div", { class: "shop crew-list" },
       h("div", { class: "shop-head" }, h("h2", {}, t("careers_title"))),
       h("p", { class: "shop-intro" }, t("careers_intro")),
       h("div", { class: "shop-list" }, rows),
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => { m.close(); if (after) after(); } }, t("mini_done")))), { cls: "mini-box" });
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: leave }, t("mini_done")))), { cls: "mini-box", exit: leave });
     return m;
   };
   /* How many gifts the whole crew still has to give */

@@ -26,7 +26,8 @@ button, input, select { font-family: inherit; }
 /* The Standard note opens beside the panel, over the scene, with its own Close. It pushes nothing. */
 .job > .std-pop { position: absolute; z-index: 9; right: calc(var(--w-panel, 420px) + 34px); bottom: 26px; width: min(480px, calc(100% - var(--w-panel, 420px) - 60px)); max-height: calc(100% - 150px); overflow-y: auto; margin: 0;
   padding: 16px 60px 16px 20px; border: 4px solid #3F8F3A; border-radius: 26px; background: #FFFEF8; box-shadow: 0 8px 0 var(--s-shadow); }
-.std-close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--s-sand); color: var(--s-ink); font-size: 28px; line-height: 1; font-weight: 900; padding: 0 0 3px; }
+.std-close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--s-wood); background: var(--s-paper); color: var(--s-ink); box-shadow: 0 3px 0 var(--s-shadow); display: grid; place-items: center; padding: 0; }
+.std-close svg { width: 22px; height: 22px; } .std-close:hover { background: #FFE9A8; }
 .job > .std-pop .std-item, .job > .std-pop .por-item { font-size: 18px; line-height: 1.35; }
 
 /* A fact about the scene, pinned to its bottom corner */
@@ -169,6 +170,8 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
 .cw-body { padding: 20px 26px 22px; overflow-y: auto; }
 .cw-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .cw-title h2 { margin: 0; font-size: 32px; font-weight: 900; line-height: 1.1; }
 .warm .cw .speak { position: static; margin: 0; flex: none; }
+/* The words scroll beside the picture here, not the whole window, so the X holds to the window's corner */
+.modal-box.cw-box { position: relative; } .cw-box > .modal-x-row { position: absolute; top: 16px; right: 16px; margin: 0; } .cw-box .cw-title { padding-right: 58px; }
 .cw p, .cw li { font-size: 18px; font-weight: 700; line-height: 1.35; margin: 4px 0; } .cw ul { margin: 0 0 14px; padding-left: 22px; } .cw li b { font-weight: 900; }
 .cw .crew-stamp { color: #1F5A24; }
 

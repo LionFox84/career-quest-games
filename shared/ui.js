@@ -67,7 +67,7 @@
       codes.map((c) => h("div", { class: "std-item" }, h("b", {}, t("std_" + c + "_code")), h("span", {}, t("std_" + c)))),
       portrait.length ? [h("div", { class: "std-pop-title por-title" }, t("por_title")), KIT.portraitItems(portrait)] : null);
     /* The note opens beside the panel, so the number pad always stays in full view (shared/screens.css) */
-    pop.prepend(h("button", { type: "button", class: "std-close", "aria-label": t("close_note"), onclick: () => { toggle(false); btn.focus(); } }, "×"));
+    pop.prepend(h("button", { type: "button", class: "std-close", "aria-label": t("close_note"), onclick: () => { toggle(false); btn.focus(); } }, xIcon()));
     const toggle = (open) => {
       const isOpen = open ?? pop.hidden;
       pop.hidden = !isOpen;
@@ -399,18 +399,29 @@
   }
   KIT.speakerIcon = speakerIcon;
 
-  /* ---------- Modal ---------- */
+  function xIcon() {
+    return s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d: "M6 6 18 18M18 6 6 18", fill: "none", stroke: "currentColor", "stroke-width": 3.6, "stroke-linecap": "round" }));
+  }
+
+  /* ---------- Modal ----------
+     A window a student can leave has a round X at the top right, which stays there while the window scrolls
+     (Chris, 2026-12-23). The X and the Escape key do the same thing: opts.exit, or just close.
+     opts.noEscape: the student has to finish or choose here, so there is no X and Escape does nothing.
+     opts.noX: Escape closes it but there is no X, for a moment with one button that matters (claiming a badge). */
   KIT.modal = function (content, opts) {
     opts = opts || {};
     const prevFocus = document.activeElement;
-    const box = h("div", { class: "modal-box " + (opts.cls || ""), role: "dialog", "aria-modal": "true" }, content);
+    const leave = () => { if (opts.exit) opts.exit(); else close(); };
+    const x = opts.noEscape || opts.noX ? null : h("button", { type: "button", class: "modal-x", "aria-label": t("close"), title: t("close"), onclick: () => { sfx.tap(); leave(); } }, xIcon());
+    const box = h("div", { class: "modal-box " + (x ? "has-x " : "") + (opts.cls || ""), role: "dialog", "aria-modal": "true" }, x ? h("div", { class: "modal-x-row" }, x) : null, content);
+    if (x) box.addEventListener("scroll", () => box.classList.toggle("scrolled", box.scrollTop > 6), { passive: true });
     const back = h("div", { class: "modal" }, box);
     const close = () => { back.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
     /* Keys belong to the window on top. Tab goes around inside it and never reaches the page behind. */
     const onKey = (e) => {
       const all = document.querySelectorAll(".modal");
       if (all[all.length - 1] !== back) return;
-      if (e.key === "Escape" && !opts.noEscape) { close(); return; }
+      if (e.key === "Escape" && !opts.noEscape) { leave(); return; }
       if (e.key !== "Tab") return;
       const stops = [...box.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")].filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length);
       const at = stops.indexOf(document.activeElement), inside = box.contains(document.activeElement);
@@ -420,8 +431,12 @@
     document.addEventListener("keydown", onKey);
     document.body.append(back);
     KIT.onLeave(close);
-    const first = box.querySelector("button");
-    if (first) setTimeout(() => { first.focus({ preventScroll: true }); box.scrollTop = 0; }, 30);
+    /* Start on the first button of the window itself, or on the X when that button is too far down to see */
+    const first = [...box.querySelectorAll("button")].find((b) => b !== x) || x;
+    if (first) setTimeout(() => {
+      const low = x && first.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom;
+      (low ? x : first).focus({ preventScroll: true }); box.scrollTop = 0;
+    }, 30);
     return { close, box };
   };
 

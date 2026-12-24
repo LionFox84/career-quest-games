@@ -128,11 +128,12 @@
       }));
     };
     draw();
+    const leave = () => { m.close(); if (o.onClose) o.onClose(); };
     m = KIT.modal(h("div", { class: "shop" },
       h("div", { class: "shop-head" }, h("h2", {}, o.title), coinPill(true)),
       o.intro ? h("p", { class: "shop-intro" }, o.intro) : null,
       list,
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => { m.close(); if (o.onClose) o.onClose(); } }, t("mini_done")))), { cls: "mini-box" });
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: leave }, t("mini_done")))), { cls: "mini-box", exit: leave });
     return m;
   }
 
@@ -294,12 +295,13 @@
       return h("div", { class: "closet-slot" }, h("h3", {}, t("closet_" + sl.id)), rowEl);
     });
     draw();
+    const leave = () => { m.close(); if (after) after(); };
     m = KIT.modal(h("div", { class: "closet" },
       h("h2", {}, t("closet_title")),
       h("div", { class: "closet-cols" },
         pic,
         h("div", { class: "closet-side" }, h("div", { class: "closet-slot" }, h("h3", {}, t("closet_look")), looks), slots)),
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => { m.close(); if (after) after(); } }, t("mini_done")))), { cls: "mini-box closet-box", noEscape: !!(after && m0.look === undefined) });
+      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: leave }, t("mini_done")))), { cls: "mini-box closet-box", exit: leave, noEscape: !!(after && m0.look === undefined) });
     if (m0.look === undefined) { m0.look = 0; changed(); }
     return m;
   }
