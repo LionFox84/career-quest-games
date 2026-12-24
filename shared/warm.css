@@ -113,7 +113,7 @@ body.warm {
 
 /* Help over the scene */
 .warm .guide-bubble { background: var(--w-cream); border: 0; border-radius: 30px; padding: 16px 20px; box-shadow: 0 6px 0 var(--w-shadow); }
-.warm .guide.reveal .guide-bubble { background: #E8F3E0; }
+.warm .guide.reveal .guide-bubble { background: #EAF1FB; }
 .warm .guide.example .guide-bubble, .warm .guide.together .guide-bubble { background: var(--paper); }
 .warm .guide-title { border: 0; background: #F7A23B; color: #3A2413; }
 .warm .guide.reveal .guide-title { background: #fff; }
@@ -125,8 +125,8 @@ body.warm {
 /* Answers */
 .warm .feedback { border-radius: 18px; }
 .warm .feedback.hint { background: var(--w-sand); color: var(--w-wood-dark); border-color: var(--w-edge); }
-.warm .feedback.reveal { background: #E8F3E0; color: #1F5A24; border-color: #A9CFA0; }
 .warm .np-display { background: var(--w-cream); border-width: 4px; border-radius: 20px; }
+.warm .numpad.shown .np-display { border-width: 4px; background: #EAF1FB; }
 .warm .np-display.empty .np-value { color: #D2BF94; }
 .warm .np-key { background: var(--paper); border-color: var(--w-wood); border-radius: 16px; box-shadow: 0 4px 0 var(--w-wood); }
 .warm .np-key:active { box-shadow: 0 1px 0 var(--w-wood); }
@@ -156,7 +156,7 @@ body.warm {
 
 /* The speech bubble stands out from the cream page: near-white, with a wood-brown outline and a deeper shadow (Chris, 2026-12-13) */
 .warm .bubble, .warm .guide-bubble { background: #FFFEF8; border: 4px solid var(--w-wood); box-shadow: 0 6px 0 rgba(74, 47, 27, .4); }
-.warm .guide.reveal .guide-bubble { background: #F1F8EC; }
+.warm .guide.reveal .guide-bubble { background: #EEF4FC; }
 .warm .coach-name { border: 3px solid var(--w-wood-dark); top: -18px; }
 @media (min-width: 1181px) { .warm .job:not(.has-guide) .coach-name { top: -22px; } }
 

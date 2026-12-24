@@ -1,6 +1,8 @@
 /* My Farm (farm.html): the farm's own pieces. The kit's pieces are in ../shared/mini.css. */
 .farm-stage.flat { background: #A5D46A; }
 .farm-svg { position: relative; }
+.farm-weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.farm-weather[hidden] { display: none; }
 .plot { cursor: pointer; }
 .plot:focus { outline: none; }
 .plot-hit { fill: transparent; stroke: transparent; stroke-width: 4; stroke-linejoin: round; }

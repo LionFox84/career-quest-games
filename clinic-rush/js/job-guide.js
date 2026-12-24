@@ -32,11 +32,13 @@
       return h("div", { class: "cr-roots" },
         h("div", { class: "cr-roots-title" }, t("af_roots")),
         h("div", { class: "cr-roots-list" }, types.map((d) =>
-          h("span", { class: "cr-root", style: `--c:${KIT.crRoomStyle(d).tag}` }, h("b", {}, t("root_" + d)), " = " + t("mean_" + d)))));
+          h("span", { class: "cr-root", style: `--c:${KIT.crRoomStyle(d).tag}` }, KIT.crRootPic.icon(d), h("b", {}, t("root_" + d)), " = " + t("mean_" + d)))));
     }
     const chartFor = () => {
+      const hidden = cur.level === 3 && cur.wrong === 0;
+      world.rootPics(!hidden);
       if (cur.level === 0) return chart(DEPTS.filter((d) => cur.three.includes(d)));
-      if (cur.level === 3 && cur.wrong === 0) return h("p", { class: "cr-tip" }, t("af_roots_hidden"));
+      if (hidden) return h("p", { class: "cr-tip" }, t("af_roots_hidden"));
       return chart(DEPTS);
     };
 
@@ -46,6 +48,7 @@
       sh.setStandards(ALL);
       sh.setTrack("roots");
       sh.setFeedback("");
+      world.rootPics(KIT.adapt.level("roots") < 3);
       world.spawnGuest(helped, names[helped]);
       const left = 5 - helped;
       KIT.crFace(sh);

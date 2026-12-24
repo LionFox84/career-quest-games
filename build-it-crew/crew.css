@@ -49,11 +49,19 @@
 .stock-row.out { border-color: var(--red); background: #FDF0F0; }
 .stock-n { margin-left: auto; font-weight: 900; font-size: 19px; white-space: nowrap; }
 .tape-btn { background: #FFE9A8; }
+/* The walk-through, in the side panel */
+.walk-say { background: #fff; border: 3px solid var(--line); border-radius: 14px; padding: 6px 10px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+.walk-say > span:nth-child(2) { flex: 1; min-width: 0; }
+.with-speak.walk-say > .cust-pic { flex: none; }
 .walk-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 18px; font-weight: 800; }
 .walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .walk-list li.good { border-color: var(--green); background: #F2FBF5; }
 
 @media (max-height: 720px) {
+  .walk-say { font-size: 16px; padding: 4px 8px; }
+  .walk-say .cust-pic { width: 44px; height: 44px; }
+  .crew-panel .walk-list { gap: 5px; font-size: 16px; line-height: 1.25; }
+  .crew-panel .walk-list li { padding: 4px 9px; }
   .crew-panel .panel-head h2 { font-size: 22px; }
   .offer { min-height: 78px; padding: 5px 8px; }
   .offer-pic { width: 50px; height: 50px; }

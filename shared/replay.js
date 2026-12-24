@@ -169,7 +169,7 @@
       sh.askNumber({
         unit: p.unit, answer: p.answer, hints: p.hints, reveal: p.reveal, good: p.good, example: p.example,
         tries: daily ? 3 : 2,
-        onWrong: daily ? null : () => { wrongNow++; lives--; meta(); return lives <= 0; },
+        onWrong: (n) => { if (p.miss) p.miss(n, sh.svg); if (daily) return false; wrongNow++; lives--; meta(); return lives <= 0; },
         done: (ok) => {
           const fast = timer ? timer.stop() : false;
           if (ok) right++;

@@ -1,6 +1,6 @@
 /* Valley Grower art, drawn as SVG in code. */
 (function () {
-  const { s } = KIT;
+  const { s, t } = KIT;
   const A = KIT.art;
 
   /* Sky, Sierra Nevada, and farmland behind every scene */
@@ -31,7 +31,10 @@
         s("circle", { cx: cx - r * 0.25, cy: cy + r * 0.05, r: r * 0.2, fill: "#E53935" }), s("circle", { cx: cx + r * 0.3, cy: cy - r * 0.2, r: r * 0.2, fill: "#E53935" }), s("circle", { cx: cx + r * 0.05, cy: cy + r * 0.3, r: r * 0.18, fill: "#EF5350" }));
     } else if (kind === "peppers") {
       g.append(s("circle", { cx: cx - r * 0.3, cy, r: r * 0.48, fill: "#558B2F" }), s("circle", { cx: cx + r * 0.3, cy, r: r * 0.48, fill: "#689F38" }), s("circle", { cx, cy: cy - r * 0.35, r: r * 0.45, fill: "#7CB342" }),
-        s("ellipse", { cx: cx - r * 0.25, cy: cy + r * 0.12, rx: r * 0.12, ry: r * 0.3, fill: "#C62828" }), s("ellipse", { cx: cx + r * 0.25, cy: cy + r * 0.05, rx: r * 0.12, ry: r * 0.3, fill: "#2E7D32", stroke: "#1B5E20", "stroke-width": 1 }));
+        ...[[-0.28, 0.12], [0.28, 0.05], [0.02, 0.3]].map(([dx, dy]) => s("ellipse", { cx: cx + dx * r, cy: cy + dy * r, rx: r * 0.17, ry: r * 0.3, fill: "#FFD21F", stroke: "#8A6A00", "stroke-width": 1 })));
+    } else if (kind === "squash") {
+      g.append(s("ellipse", { cx: cx - r * 0.35, cy: cy - r * 0.3, rx: r * 0.5, ry: r * 0.32, fill: "#558B2F" }), s("ellipse", { cx: cx + r * 0.35, cy: cy - r * 0.3, rx: r * 0.5, ry: r * 0.32, fill: "#7CB342" }),
+        ...[[-0.25, 0.28, -25], [0.3, 0.12, 20]].map(([dx, dy, a]) => s("ellipse", { cx: cx + dx * r, cy: cy + dy * r, rx: r * 0.42, ry: r * 0.2, fill: "#F28A1E", stroke: "#A8500A", "stroke-width": 1, transform: `rotate(${a} ${cx + dx * r} ${cy + dy * r})` })));
     } else if (kind === "grapes") {
       g.append(s("line", { x1: cx, y1: cy - r * 0.8, x2: cx, y2: cy + r * 0.9, stroke: "#6D4C41", "stroke-width": r * 0.12 }),
         s("ellipse", { cx: cx - r * 0.35, cy: cy - r * 0.45, rx: r * 0.4, ry: r * 0.28, fill: "#7CB342" }),
@@ -89,6 +92,26 @@
       A.label((x0 + x1) / 2, y + 26, text, { size: 20, fill: "#fff" }));
   };
 
+  /* Big tags under groups of rows: each names its crop and its fraction, in a color that goes with the crop. list holds
+     { i0, i1, crop, text }, from left to right. When two groups are narrow their tags slide apart, and stay on the picture. */
+  const TAG = { tomatoes: "#C62828", peppers: "#A07800", squash: "#C25A08", almonds: "#7A5236", grapes: "#7B1FA2" };
+  A.cropTags = function (f, list) {
+    const y = f.Y(f.H) + 22, g = s("g", { class: "bracket" });
+    const tags = list.map((o) => { const name = t("crop_" + o.crop), w = Math.max(name.length * 11 + 22, o.text.length * 17 + 24), x0 = f.X(o.i0) + 4, x1 = f.X(o.i1) - 4; return { o, name, w, x0, x1, mid: (x0 + x1) / 2, x: (x0 + x1) / 2 }; });
+    for (let n = 0; n < 40; n++) {
+      for (let i = 1; i < tags.length; i++) { const a = tags[i - 1], b = tags[i], over = a.x + a.w / 2 + 8 - (b.x - b.w / 2); if (over > 0) { a.x -= over / 2; b.x += over / 2; } }
+      tags.forEach((q) => { q.x = Math.max(q.w / 2 + 6, Math.min(794 - q.w / 2, q.x)); });
+    }
+    tags.forEach((q) => {
+      const c = TAG[q.o.crop] || "#1F2A44";
+      g.append(s("path", { d: `M${q.x0} ${y - 10} V${y} H${q.x1} V${y - 10} M${q.mid} ${y} L${q.x} ${y + 12}`, stroke: c, "stroke-width": 6, fill: "none", "stroke-linejoin": "round" }),
+        s("rect", { x: q.x - q.w / 2, y: y + 9, width: q.w, height: 60, rx: 13, fill: "#fff", stroke: c, "stroke-width": 4 }),
+        s("text", { x: q.x, y: y + 30, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "#1F2A44" }, q.name),
+        s("text", { x: q.x, y: y + 58, "text-anchor": "middle", "font-size": 28, "font-weight": 900, fill: "#1F2A44" }, q.o.text));
+    });
+    return g;
+  };
+
   /* Plant diagram for the plant-parts round */
   A.plantDiagram = function () {
     const g = s("g", { class: "plant-diagram" });
@@ -114,8 +137,14 @@
       s("ellipse", { cx: 488, cy: 214, rx: 8, ry: 5, fill: "rgba(255,255,255,.5)" }));
     /* The stem goes over the leaves, which start at its middle. Under them, choosing the stem picked a leaf. */
     g.append(roots, leaves, stem, flower, fruit);
-    const labelAt = { roots: [540, 470], stem: [300, 300], leaves: [560, 310], flower: [220, 110], fruit: [610, 225] };
-    return { g, parts: { roots, stem, leaves, flower, fruit }, labelAt };
+    return { g, parts: { roots, stem, leaves, flower, fruit } };
+  };
+  /* A part's name, with a line that ends on the part itself. Both plants (flat and 3D) have their parts in the same places. */
+  const NAME_AT = { roots: [590, 470], stem: [215, 330], leaves: [610, 330], flower: [190, 100], fruit: [640, 200] };
+  const PART_AT = { roots: [418, 440], stem: [401, 335], leaves: [432, 268], flower: [318, 140], fruit: [500, 228] };
+  A.partName = function (name) {
+    const [x, y] = NAME_AT[name], [px, py] = PART_AT[name], line = (stroke, w) => s("line", { x1: x, y1: y, x2: px, y2: py, stroke, "stroke-width": w, "stroke-linecap": "round" });
+    return s("g", { class: "part-name" }, line("#fff", 9), line("#1F2A44", 4), s("circle", { cx: px, cy: py, r: 8, fill: "#FFC83D", stroke: "#1F2A44", "stroke-width": 3.5 }), A.label(x, y, t("p_" + name), { size: 24, fill: "#C8F7C5" }));
   };
 
   /* Water map: Sierra snow → river → dam/reservoir → canal → farm */

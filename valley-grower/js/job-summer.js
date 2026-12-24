@@ -25,8 +25,7 @@
           if (step >= order.length || el.classList.contains("found")) return;
           if (name === order[step]) {
             el.classList.add("found"); sfx.good();
-            const [x, y] = pd.labelAt[name];
-            labels.append(art.label(x, y, t("p_" + name), { size: 20, fill: "#C8F7C5" }));
+            labels.append(art.partName(name));
             sh.setFeedback(t("su1_good", { part: t("su1_is_" + name) }), "good");
             step++;
             /* A student who taps the next part before the words change may already be past the last one */

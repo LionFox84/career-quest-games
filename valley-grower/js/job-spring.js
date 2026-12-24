@@ -119,9 +119,9 @@
       const p = ri(q0, q1), q = ri(q0, q1), r = lv === 3 ? ri(1, 3) : 0, sum = p + q + r;
       const { f, field } = setup(d);
       for (let i = 0; i < d; i++) field.plant(i, i < p ? "tomatoes" : i < p + q ? "peppers" : i < sum ? "squash" : "almonds");
-      const brackets = [art.fracBracket(f, 0, p, p + "/" + d), art.fracBracket(f, p, p + q, q + "/" + d)];
-      if (r) brackets.push(art.fracBracket(f, p + q, sum, r + "/" + d));
-      sh.svg.append(...brackets);
+      const tag = (i0, i1, crop) => ({ i0, i1, crop, text: i1 - i0 + "/" + d });
+      const tags = art.cropTags(f, [tag(0, p, "tomatoes"), tag(p, p + q, "peppers")].concat(r ? [tag(p + q, sum, "squash")] : []));
+      sh.svg.append(tags);
       const v = { p, q, r, d, s: sum };
       const k3 = r ? "sp2c" : "sp2";
       sh.setPrompt(t(k3 + "_prompt", v));
@@ -132,7 +132,7 @@
         good: t(k3 + "_good", v),
         done: (star) => {
           stars[1] = star ? 1 : 0;
-          brackets.forEach((b) => b.remove());
+          tags.remove();
           sh.svg.append(art.fracBracket(f, 0, sum, sum + "/" + d, "#2E7D32"));
           setTimeout(() => offerReduce({ f, n: sum, d, what: t(r ? "what_veg3" : "what_veg"), next: round3 }), 800);
         }
@@ -165,7 +165,7 @@
 
       function show() {
         sfx.tap(); showVisual();
-        sh.setFeedback(t("dyk_explain", vars), "reveal");
+        sh.setFeedback(t("dyk_explain", vars), "reveal", { told: true });
         explain();
       }
       function bonus() {

@@ -118,6 +118,8 @@
       s("rect", { x, y, width: w, height: hh, fill: "none", stroke: "#5D4037", "stroke-width": wallW, "stroke-linejoin": "miter", class: "walls" }));
   };
   /* A brace at grid point (gx, gy) on a wall. The piece it returns may carry _off(), which the job calls before removing it. */
+  /* An empty spot for a brace: a dark circle with a plus, so it is easy to see where to choose */
+  A.braceSpot = (cx, cy, r) => s("g", { class: "slot-dot" }, s("circle", { cx, cy, r }), s("path", { d: `M${cx - r * 0.5} ${cy}h${r}M${cx} ${cy - r * 0.5}v${r}` }));
   A.brace = function (f, gx, gy, r) {
     const [cx, cy] = f.P(gx, gy, true);
     return s("g", { class: "brace" },

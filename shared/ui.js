@@ -292,12 +292,14 @@
       },
       /* o.quiet keeps the words in the side panel only (askNumber shows its own help over the scene).
          o.calm: kind words that are not an answer to a problem, so no cheer over the question and no count in a row.
+         "reveal" means the answer was shown. It gets its own look and an "Answer shown" label, so nobody takes it for a right
+         answer (Chris, 2026-12-24). o.told leaves the label off, for an explanation that shows no answer.
          o.again adds words about an answer that was already cheered, so it is not counted a second time. */
       setFeedback(html, kind, o) {
         fb.className = "feedback" + (kind ? " " + kind : "");
-        fb.innerHTML = html || "";
+        fb.innerHTML = (html && kind === "reveal" && !(o && o.told) ? `<b class="shown-tag">${t("answer_shown")}</b> ` : "") + (html || "");
         root.classList.toggle("has-fb", !!html);
-        if (html) KIT.announce(html);
+        if (html) KIT.announce(fb.innerHTML);
         if (!(o && o.quiet)) closeGuide(true);
         if (!html) return;
         if (kind === "hint" || kind === "reveal") {
@@ -376,7 +378,7 @@
               wrong++; sfx.bad(); np.shake(); np.clear();
               const stop = q.onWrong ? q.onWrong(wrong) : false;
               if (wrong >= tries || stop) {
-                np.disable(); np.setValue(q.answer);
+                np.disable(); np.setValue(q.answer); np.el.classList.add("shown");
                 api.setFeedback(q.reveal + levelNote(wrong), "reveal");
                 q.done(false);
               } else {

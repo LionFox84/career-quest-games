@@ -227,10 +227,10 @@
       const grp = s("g", { class: "seat" + (sel === p.id ? " sel" : "") + (g.must === p.id ? " must" : "") });
       if (flat) grp.append(face(p, [x - 30, y - 36, 60, 60]));
       const nm = t("nb_" + p.nm), w = nm.length * 7.6 + 18;
-      grp.append(s("rect", { class: "seat-hit", x: x - 44, y: y - 62, width: 88, height: 124, rx: 14 }),
-        tagShape(p.tag, x + 30, y - 46, 11), comfortFace(p.comfort, x - 30, y - 46, 11),
+      grp.append(s("rect", { class: "seat-hit", x: x - 50, y: y - 94, width: 100, height: 156, rx: 14 }),
+        s("rect", { class: "seat-tag", x: x - 45, y: y - 92, width: 90, height: 46, rx: 23 }), tagShape(p.tag, x + 21, y - 69, 18), comfortFace(p.comfort, x - 21, y - 69, 17),
         s("rect", { class: "lbl-bg", x: x - w / 2, y: y + 40, width: w, height: 22, rx: 11 }), s("text", { class: "lbl small", x, y: y + 56, "text-anchor": "middle" }, nm));
-      if (p.amb) grp.append(s("text", { class: "lbl amb", x, y: y - 66, "text-anchor": "middle" }, t("amb_tag")));
+      if (p.amb) grp.append(s("text", { class: "lbl amb", x, y: y - 98, "text-anchor": "middle" }, t("amb_tag")));
       const tap = () => { sfx.tap(); MK.hush(true); sel = sel === p.id ? null : p.id; overlay(); panel(); };
       grp.addEventListener("click", tap);
       KIT.keyActivate(grp, t("seat_label", { name: nm, what: cardOf(p), tag: t("tag_" + p.tag), comfort: t("comfort_" + Math.max(0, Math.min(3, p.comfort))) }), tap);

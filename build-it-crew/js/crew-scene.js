@@ -88,9 +88,11 @@
     st.job = "crew";
     V.stage = st;                       // the grid maker in scenes-bic.js lays its grid on this stage
     const CAM = { pos: [0, 19.6, 17.1], look: [0, 0, 0.1], fov: 22, sky: "#8DB56B" };
-    const BOX = { x: 170, y: 176, w: 460, h: 300 };
     const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), P3 = new T.Vector3(), S3 = new T.Vector3();
-    const PL = { player: [-5.4, 3.0], customer: [5.3, 1.5], helper: [4.9, 4.3] };
+    /* While a job is open the camera moves in, so its lot fills more of the picture, and the people stand closer (Chris, 2026-12-24) */
+    const NEAR = Object.assign({}, CAM, { look: [0, 0, 0.35], fov: 17.2 }), NEAR_BOX = { x: 140, y: 120, w: 520, h: 360 };
+    const SPOT = { wide: { player: [-5.4, 3.0], customer: [5.3, 1.5], helper: [4.9, 4.3] }, near: { player: [-4.5, 4.3], customer: [4.75, 0.35], helper: [4.45, 4.55] } };
+    let PL = SPOT.wide;
     let f = null, pools = {}, ppl = null, who = {}, wallTop = 0;
 
     function pool(name, cap) {
@@ -237,12 +239,13 @@
         st.reset();
         pools = {}; who = {}; f = null;
         ppl = KIT.mini.people3d(st, { size: 0.62 });
-        st.view(CAM);
+        st.view(job ? NEAR : CAM);
+        PL = job ? SPOT.near : SPOT.wide;
         B.look(st, "lot");
         const shade = street(list || []);
         let keep = { x0: -4.6, x1: 4.9, z0: LOW + 0.15, z1: 3.5 };
         if (job) {
-          f = A.fit(job.W, job.H, BOX);
+          f = A.fit(job.W, job.H, NEAR_BOX);
           if (job.cw) f.cut = [job.cw, job.ch];      // the corner missing from an L-shaped job
           A.lot(f);
           keep = { x0: f.wx0 - 0.8, x1: f.wx0 + f.W * f.c + 0.8, z0: f.wz0 - 0.8, z1: f.wz0 + f.H * f.c + 0.8 };

@@ -450,15 +450,20 @@
       if (pay) { MK.earn(OWN_PAY, "own"); g.ownDay = g.day; }
       lines.push(h("li", { class: "good" }, t("own_done")), pay ? h("li", {}, t("own_pay"), " ", MK.price(OWN_PAY)) : h("li", {}, t("own_pay_done")));
     } else {
-      const short = blocks <= o.par, power = Math.floor(res.bat / PER);
+      /* The coins add up like a receipt, from what the student had to what they have now, so the sum can be checked (Chris, 2026-12-24) */
+      const short = blocks <= o.par, power = Math.floor(res.bat / PER), had = MK.S().coins;
+      const row = (sign, words, n, cls) => lines.push(h("li", { class: "sum" + (cls ? " " + cls : "") }, h("span", {}, words), h("b", {}, sign ? sign + " " : null, MK.price(n))));
       MK.earn(o.pay, "delivery");
       if (short) MK.earn(SHORT, "short");
       if (power) MK.earn(power, "power");
       const back = MK.repay(o.pay);
-      lines.push(h("li", {}, t("del_pay"), " ", MK.price(o.pay)));
-      lines.push(short ? h("li", { class: "good" }, t("del_short", { n: blocks }), " ", MK.price(SHORT)) : h("li", {}, t("del_long", { n: blocks, par: o.par })));
-      lines.push(h("li", { class: power ? "good" : "" }, t("del_power", { n: res.bat, per: PER }), power ? [" ", MK.price(power)] : null));
-      if (back) lines.push(h("li", {}, t("del_loan"), " − ", MK.price(back)));
+      row("", t("del_had"), had);
+      row("+", t("del_pay"), o.pay);
+      if (short) row("+", t("del_short", { n: blocks }), SHORT);
+      row("+", t("del_power", { n: res.bat, per: PER }), power);
+      if (back) row("−", t("del_loan"), back);
+      row("=", t("del_now"), MK.S().coins, "total");
+      if (!short) lines.push(h("li", {}, t("del_long", { n: blocks, par: o.par })));
       if (!o.tries) lines.push(h("li", { class: "good" }, "★ " + t("del_first")));
     }
     MK.save(); hud();

@@ -124,8 +124,7 @@
         m.scale.x += (pop - m.scale.x) * 0.2;
       });
     });
-    const labelAt = { roots: [540, 470], stem: [300, 300], leaves: [560, 310], flower: [220, 110], fruit: [610, 225] };
-    return { g, parts, labelAt };
+    return { g, parts };
   });
 
   /* Round 2, the water's trip, is in scene-water.js. */

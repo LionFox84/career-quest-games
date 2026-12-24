@@ -93,7 +93,7 @@
       tagsG.replaceChildren();
       overlayG.replaceChildren();
       const hx = Math.floor((LOT_W - L) / 2), hy = Math.floor((LOT_H - W) / 2);
-      const mid = { top: [hx + L / 2, hy, 0, -69], bottom: [hx + L / 2, hy + W, 0, 40], left: [hx, hy + W / 2, -1, 36], right: [hx + L, hy + W / 2, 1, 0] };
+      const mid = { top: [hx + L / 2, hy, 0, -38], bottom: [hx + L / 2, hy + W, 0, 40], left: [hx, hy + W / 2, -1, 0], right: [hx + L, hy + W / 2, 1, 0] };
       walls().forEach((w) => {
         const have = haveOn(w), more = shortBy(w);
         let text, o;
@@ -101,14 +101,21 @@
         else if (tested) { text = t("tag_ok"); o = { cls: "wall-tag strong", fill: "#DDF5E5", stroke: "#2E9E5B", color: "#145C34" }; }
         else if (!have) { text = t("tag_none"); o = { cls: "wall-tag none", fill: "#FFF3C4", stroke: "#F28C28", color: "#6B4B00" }; }
         else { text = t(have === 1 ? "tag_n1" : "tag_n", { n: have }); o = { cls: "wall-tag" }; }
-        o.size = 18;
-        /* A tag at the side stands clear of its wall by half its own width (see the width in art.label), and stays on the picture */
-        const m = mid[w.id], [x, y] = f.P(m[0], m[1], true), half = text.length * o.size * 0.28 + 11;
-        const tag = art.label(Math.max(half + 6, Math.min(794 - half, x + m[2] * (half + 12))), y + m[3], text, o);
+        /* One tag holds the wall's length and its braces: on one line above and below the house, on two lines at the sides.
+           A tag at the side stands clear of its wall by half its own width, and stays on the picture. */
+        const m = mid[w.id], [x, y] = f.P(m[0], m[1], true), tag = wallTag(w.len + " " + t("u_ft"), text, !!m[2], o), half = tag._half;
+        tag.setAttribute("transform", `translate(${Math.max(half + 6, Math.min(794 - half, x + m[2] * (half + 22)))},${y + m[3]})`);
         tag.setAttribute("aria-hidden", "true");
         tagsG.append(tag);
         if (tested && more) drawCrack(w, fresh);   // the red line shows right after a test, the crack stays until the wall has enough braces
       });
+    }
+    function wallTag(len, state, tall, o) {
+      if (!tall) { const text = len + ": " + state.charAt(0).toLowerCase() + state.slice(1), g = art.label(0, 0, text, Object.assign({ size: 20 }, o)); g._half = text.length * 5.6 + 11; return g; }
+      const half = Math.max(len.length * 6.2, state.length * 4.9) + 12, word = (y, size, fill, text) => s("text", { x: 0, y, "text-anchor": "middle", "font-size": size, "font-weight": 900, fill }, text);
+      const g = s("g", { class: "lbl " + o.cls }, s("rect", { x: -half, y: -29, width: 2 * half, height: 58, rx: 11, fill: o.fill || "#fff", stroke: o.stroke || "#1F2A44", "stroke-width": 2 }), word(-5, 22, "#1F2A44", len), word(18, 17, o.color || "#1F2A44", state));
+      g._half = half;
+      return g;
     }
     const spotLabel = (w) => {
       const more = shortBy(w), have = haveOn(w);
@@ -214,7 +221,7 @@
       slotsG = s("g", { class: "slots" });
       tagsG = withSlots ? s("g", { class: "wall-tags" }) : null;
       houseG.append(overlayG, bracesG, slotsG);
-      houseG.append(
+      if (!withSlots) houseG.append(   // once there are braces, the wall tags say the lengths
         art.label(top[0], top[1] - 36, L + " " + t("u_ft"), { size: 20 }),
         art.label(side[0] - 50, side[1], W + " " + t("u_ft"), { size: 20 }));
       if (!withSlots) return;
@@ -226,7 +233,7 @@
           const r = Math.max(11, f.u * 0.3);
           const slot = s("g", { class: "slot" },
             s("circle", { cx, cy, r: Math.max(r + 4, f.u * 0.48), class: "slot-hit" }),   // as big a tap target as fits between neighbors
-            s("circle", { cx, cy, r: r * 0.55, class: "slot-dot" }));
+            art.braceSpot(cx, cy, r * 1.12));
           const toggle = () => {
             if (slotsG.classList.contains("locked")) return;
             if (braces[key]) { delete braces[key]; if (slot._brace._off) slot._brace._off(); slot._brace.remove(); slot.classList.remove("on"); sfx.tap(); }

@@ -112,7 +112,7 @@
   const once = (key) => { const m = MK.S(); if (m.seen[key]) return false; m.seen[key] = true; MK.save(); return true; };
 
   /* ---------- The screen ---------- */
-  let view = null, spots = [], svg = null, plotEls = [], ui = {}, soilMode = false, helperBtn = null;
+  let view = null, sky = null, spots = [], svg = null, plotEls = [], ui = {}, soilMode = false, helperBtn = null;
 
   function screen(mount) {
     const stage = h("div", { class: "stage farm-stage" });
@@ -132,7 +132,8 @@
     MK.stage = stage;
     view = KIT.farmScene ? KIT.farmScene(stage) : null;
     if (!view) stage.classList.add("flat");
-    KIT.onLeave(() => { MK.hush(true); if (view) view.destroy(); view = null; MK.stage = null; MK.onChange = null; });
+    sky = KIT.farmWeather(stage, view ? svg : ui.news, view ? () => [] : puddles);        // over the 3D farm and under its tags, or over the flat farm
+    KIT.onLeave(() => { MK.hush(true); if (view) view.destroy(); view = null; sky.destroy(); MK.stage = null; MK.onChange = null; });
     MK.onChange = panelDraw;
     MK.onLook = people;
     MK.onMeet = () => { rebuild(); hello("farmer"); };
@@ -205,9 +206,15 @@
   }
 
   /* ---------- Drawing ---------- */
+  /* On the flat farm, puddles form on the paths between the beds, never on a crop. The 3D farm has its own (farm-scene.js). */
+  function puddles() {
+    const low = (i) => { const [, , a, b] = spots[i].pts; return [(a[0] + b[0]) / 2, a[1]]; }, high = (i) => (spots[i].pts[0][1]);
+    return [0, 1, 2].map((i) => [low(i)[0] + [26, -34, 20][i], (low(i)[1] + high(i + 3)) / 2, [34, 42, 30][i]]).concat([3, 5].map((i) => [low(i)[0] - 30, low(i)[1] + 20, 38]));
+  }
   function draw() {
     const f = F();
-    if (view) view.sync(f, CROPS);
+    sky.set(todayIs("rain") ? "rain" : todayIs("dry") ? "dry" : null);
+    if (view) { view.sync(f, CROPS); view.rain(todayIs("rain")); }
     plotEls.forEach((g, i) => {
       const p = f.plots[i], sp = spots[i], c = p.crop ? CROPS[p.crop] : null;
       const state = !p.crop ? "empty" : ripe(p) ? "ripe" : thirsty(p) ? "thirsty" : p.young ? "young" : p.rest ? "rest" : "wet";

@@ -47,7 +47,7 @@
     const jobs = cfg.jobs.map((j) => ({ id: j.id, stars: Math.min(3, sum((d.stars || {})[j.id])) }));
     const met = (id) => !!((d.met || {})[id] && (d.careers || {})[id]);
     return { jobs, stars: sum(jobs.map((j) => j.stars)), total: jobs.length * 3,
-      careers: g.careers.map(([id, pic]) => ({ id, pic, met: met(id), schools: ((cfg.careers || []).find((c) => c.id === id) || {}).schools || [] })),
+      careers: g.careers.map(([id, pic]) => ({ id, pic, met: met(id), open: !!(d.careers || {})[id], job: ((cfg.careers || []).find((c) => c.id === id) || {}).job, schools: ((cfg.careers || []).find((c) => c.id === id) || {}).schools || [] })),
       best: (d.replay || {}).best || 0, days: (d.replay || {}).days || 0 };
   }
 
@@ -58,8 +58,8 @@
     const out = [];
     GAMES.forEach((g, i) => {
       const p = all[i], game = t("g_" + g.id);
-      p.jobs.forEach((j, k) => out.push({ order: k, pic: (((CFG[g.key] || {}).jobs || []).find((x) => x.id === j.id) || {}).icon, id: g.id + ".job." + j.id, name: t("hb_job_" + j.id), where: game, n: j.stars, total: 3, color: g.ring, why: t("hp_why_job", { name: t("hb_job_" + j.id) }) }));
-      out.push({ order: 9, kind: "crew", pic: () => KIT[p.careers.every((c) => c.met) ? "cutout" : "shadowOf"](g.careers[g.id === "cr" ? 1 : 0][0], g.id), id: g.id + ".crew", name: t("hp_b_crew"), where: game, n: p.careers.filter((c) => c.met).length, total: p.careers.length, color: g.ring, why: t("hp_why_crew", { game }) });
+      p.jobs.forEach((j, k) => out.push({ order: k, pic: (((CFG[g.key] || {}).jobs || []).find((x) => x.id === j.id) || {}).icon, game: g, job: j.id, id: g.id + ".job." + j.id, name: t("hb_job_" + j.id), where: game, n: j.stars, total: 3, color: g.ring, why: t("hp_why_job", { name: t("hb_job_" + j.id) }) }));
+      out.push({ order: 9, kind: "crew", pic: () => KIT[p.careers.every((c) => c.met) ? "cutout" : "shadowOf"](g.careers[g.id === "cr" ? 1 : 0][0], g.id), game: g, next: p.careers.find((c) => !c.met), id: g.id + ".crew", name: t("hp_b_crew"), where: game, n: p.careers.filter((c) => c.met).length, total: p.careers.length, color: g.ring, why: t("hp_why_crew", { game }) });
     });
     out.push({ kind: "mode", id: "daily", name: t("hp_b_daily", { n: DAILY_GOAL }), where: t("hub_daily"), n: Math.min(DAILY_GOAL, sum(all.map((p) => p.days))), total: DAILY_GOAL, color: "#2D7FC4", why: t("hp_why_daily", { n: DAILY_GOAL }) });
     out.push({ kind: "mode", id: "shift", name: t("hp_b_shift", { n: SHIFT_GOAL }), where: t("hub_shift"), n: Math.min(SHIFT_GOAL, Math.max(0, ...all.map((p) => p.best))), total: SHIFT_GOAL, color: "#8A5BC9", why: t("hp_why_shift", { n: SHIFT_GOAL }) });
@@ -155,7 +155,8 @@
       h("div", { class: "gp-body" },
         h("div", { class: "gp-words" },
           h("h2", {}, name),
-          h("p", { class: "cq-desc" }, t("g_" + g.id + "_desc"))),
+          h("p", { class: "cq-desc" }, t("g_" + g.id + "_desc")),
+          h("ul", { class: "gp-jobs" }, p.jobs.map((j) => h("li", {}, h("span", {}, t("hb_job_" + j.id)), pips(j.stars, 3), h("span", { class: "sr-only" }, t("progress", { n: j.stars, total: 3 })))))),
         h("div", { class: "gp-side" },
           h("div", { class: "gp-stars" }, h("span", { class: "gp-star", "aria-hidden": "true" }, "★"), h("b", {}, t("progress", { n: p.stars, total: p.total }))),
           h("div", { class: "gp-met" },
@@ -202,20 +203,45 @@
       s("svg", { viewBox: "0 0 120 120", "aria-hidden": "true" }, s("path", { d, class: "cloth" }), s("path", { d, class: "stitch", transform: "translate(60 60) scale(.86) translate(-60 -60)" }), kind === "mode" ? MODE_ICON[b.id]() : null),
       kind === "mode" ? null : h("span", { class: "patch-pic" }, b.pic()));
   }
+  const pips = (n, total, big) => h("span", { class: "pips" + (big ? " big" : ""), "aria-hidden": "true" }, Array.from({ length: total }, (_, i) => h("i", { class: i < n ? "on" : "" }, i < n ? "★" : "☆")));
   function badgesPage(list) {
     const rows = GAMES.map((g) => ({ name: t("g_" + g.id), color: g.ring, items: list.filter((b) => b.id.startsWith(g.id + ".")).sort((a, b) => a.order - b.order) }));
     rows.push({ name: t("hp_every"), color: "#2D7FC4", items: list.filter((b) => b.kind === "mode") });
     /* A row with a badge to claim comes first */
     rows.sort((a, b) => b.items.some((x) => x.ready) - a.items.some((x) => x.ready));
-    const count = (b) => b.total <= 3 ? h("span", { class: "pips", "aria-hidden": "true" }, Array.from({ length: b.total }, (_, i) => h("i", { class: i < b.n ? "on" : "" }, "★"))) : h("span", { class: "patch-n", "aria-hidden": "true" }, t("hp_n_of", { n: b.n, total: b.total }));
+    const count = (b) => b.job ? pips(b.n, b.total) : h("span", { class: "patch-n", "aria-hidden": "true" }, t("hp_n_of", { n: b.n, total: b.total }));
     return h("div", { class: "bd" },
       h("div", { class: "cq-head" }, h("h2", {}, t("hp_badges")), h("p", {}, t("hp_badges_sub"))),
       h("div", { class: "bd-rows" }, rows.map((r) => h("section", { class: "bd-row", style: "--c:" + r.color },
         h("h3", {}, r.name),
-        h("div", { class: "bd-items" }, r.items.map((b) => h("div", { class: "bd-item" + (b.ready ? " ready" : ""), "data-badge": b.id, tabindex: "-1" },
+        h("div", { class: "bd-items" }, r.items.map((b) => h(b.full ? "div" : "button", Object.assign({ class: "bd-item" + (b.ready ? " ready" : ""), "data-badge": b.id },
+          b.full ? { tabindex: "-1" } : { type: "button", "aria-haspopup": "dialog", onclick: () => { sfx.tap(); howTo(b); } }),
           patch(b), h("span", { class: "bd-name" }, b.name),
           b.ready ? h("button", { type: "button", class: "cq-btn primary small", "aria-label": t("hp_claim") + ": " + b.name, onclick: () => claim(b) }, t("hp_claim"))
             : b.claimed ? h("span", { class: "bd-got" }, ICON.check(), t("hp_claimed")) : count(b))))))));
+  }
+
+  /* A badge that is not earned yet: how far along it is, what is left, and a way straight to the job (Chris, 2026-12-24) */
+  function howTo(b) {
+    let m;
+    const left = b.total - b.n, next = b.next;
+    const how = b.job ? t("hp_how_job", { name: b.name, n: left })
+      : b.kind === "crew" ? t(next.open ? "hp_how_meet" : "hp_how_crew", { n: left, who: t("c_" + next.id), job: t("hb_job_" + next.job) })
+        : t("hp_how_" + b.id, { n: b.id === "shift" ? b.total : left, best: b.n });
+    const go = (g, hash, label, cls) => h("a", { class: cls || "cq-btn primary", href: g.url + "#" + hash, onclick: () => sfx.good() }, label);
+    m = KIT.modal(h("div", { class: "cq-claim cq-how" },
+      patch(b, true),
+      h("h2", {}, b.name),
+      b.game ? h("p", { class: "cq-claim-name" }, b.where) : null,
+      b.job ? pips(b.n, b.total, true) : null,
+      h("p", { class: "cq-how-n" }, b.job ? t("progress", { n: b.n, total: b.total }) : b.id === "shift" ? t("hub_best", { n: b.n }) : t("hp_n_of", { n: b.n, total: b.total })),
+      h("p", { class: "cq-claim-why" }, how),
+      b.kind === "mode" ? h("div", { class: "cq-how-games" }, GAMES.map((g) => go(g, b.id, [GAME_ICON[g.id](), h("span", {}, t("g_" + g.id))], "cq-how-game"))) : null,
+      h("div", { class: "cq-how-row" },
+        h("button", { type: "button", class: "cq-btn", onclick: () => m.close() }, t("hp_not_now")),
+        b.job ? go(b.game, "job=" + b.job, t("play_game") + " " + b.name)
+          : b.kind === "crew" ? go(b.game, next.open ? "crew" : "job=" + next.job, next.open ? t("hp_go_meet") : t("play_game") + " " + t("hb_job_" + next.job)) : null)), { cls: "cq-claim-box" });
+    if (store.s.settings.autoRead) KIT.speak(b.name + ". " + how);
   }
 
   /* The claim moment */
@@ -291,6 +317,14 @@
       h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary", onclick: () => m.close() }, t("close")))), { cls: "wide" });
   }
 
+  /* What Kristen says on a game's page: the game, its next job, and the stars left there (Chris, 2026-12-24) */
+  function gameLine(g, p, all) {
+    const next = p.jobs.find((j) => j.stars < 3), game = t("g_" + g.id);
+    if (!next) return t("hp_line_done", { game, n: p.total });
+    const v = { game, job: t("hb_job_" + next.id), n: 3 - next.stars };
+    return (all.some((x) => x.stars) ? "" : t("hp_line_hi") + " ") + t(p.stars ? "hp_line_next" : "hp_line_start", v);
+  }
+
   /* ---------- The whole screen ---------- */
   function render(keepFocus, quiet) {
     KIT.runLeave();
@@ -298,7 +332,7 @@
     document.title = t("app_title");
     const all = GAMES.map(progress), list = badgeList(all), ready = list.filter((b) => b.ready).length;
     const app = APPS.find((a) => a.id === sel) || APPS[0];
-    const line = t(app.game ? "hp_line_home" : sel === "passport" ? "hp_line_passport" : ready ? "hp_line_ready" : "hp_line_badges");
+    const line = app.game ? gameLine(app.game, all[GAMES.indexOf(app.game)], all) : t(sel === "passport" ? "hp_line_passport" : ready ? "hp_line_ready" : "hp_line_badges");
     const open = (a) => () => {
       sfx.tap();
       if (a.run) return a.run();
@@ -333,13 +367,13 @@
           h("div", { class: "cq-guide", "aria-hidden": "true" }, kristen()),
           h("div", { class: "cq-bubble" },
             h("span", { class: "cq-who" }, t("hp_guide")),
-            h("p", {}, line),
-            KIT.canSpeak ? h("button", { type: "button", class: "cq-speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: () => KIT.speak(line) }, KIT.speakerIcon()) : null)),
+            h("p", { html: line }),
+            KIT.canSpeak ? h("button", { type: "button", class: "cq-speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: () => KIT.speak(KIT.plain(line)) }, KIT.speakerIcon()) : null)),
         h("div", { class: "cq-panel" + (app.game ? " open" : ""), role: "region", "aria-label": app.name() },
           app.game ? gamePage(app.game, all[GAMES.indexOf(app.game)]) : sel === "badges" ? badgesPage(list) : passportPage(all, list)))));
     if (KIT.town && KIT.town.go) KIT.town.go(sel);
     if (typeof keepFocus === "string") { const b = el.querySelector(`[data-app="${keepFocus}"]`); if (b) b.focus({ preventScroll: true }); }
-    if (store.s.settings.autoRead && !quiet) KIT.speak(app.name() + ". " + line);
+    if (store.s.settings.autoRead && !quiet) KIT.speak(app.name() + ". " + KIT.plain(line));
   }
   /* Another tab saved (see shared/core.js): show the new stars and badges, without reading the page aloud again */
   const caughtUp = () => { Object.assign(hub, load(HUB_KEY)); if (!document.querySelector(".modal")) { KIT.buildTopbar(); render(null, true); } };

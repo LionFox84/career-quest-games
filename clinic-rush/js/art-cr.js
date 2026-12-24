@@ -236,4 +236,19 @@
       clothes: (R) => fit === "coat" ? R.coat(FIT.coat, "#4E8FBF") : fit === "polo" ? R.polo(FIT.polo, "#F4F1EA") : fit === "jacket" ? R.jacket(FIT.jacket, "#7EC8E3", "#F4F1EA") : R.scrubs(FIT[fit]) };
   }
   A.waitRoom = { FIT, wear, itemIcon, cross, TAGC, tagShape, comfortFace, ROOMC, roomIcon, toolIcon, shopIcon, hatIcon };
+
+  /* A picture for each word root: heart, hand, lungs, brain, and tooth. The same picture is on the word root chart and over
+     that department's door (world.js). Each part is [path, fill, line color], 48 by 48. */
+  const ROOT = {
+    cardio: [["M24 42C6 29 5 18 9 12.5C13 7 21 8.5 24 15C27 8.5 35 7 39 12.5C43 18 42 29 24 42Z", "#E0483B"], ["M8 25H17L20 18L25 32L28 25H40", null, "#fff"]],
+    derm: [["M14 44V29L9 21C7.5 18 11 16 13 18.5L16 22.5V9C16 5.5 20.5 5.5 20.5 9V7C20.5 3.5 25 3.5 25 7V9C25 6 29.5 6 29.5 9V13C29.5 10.5 34 10.5 34 14V31C34 38 32 40 31 44Z", "#D99A6C"], ["M20.5 9V20M25 9V20M29.5 13V21", null, "#8A5A34"]],
+    pulmo: [["M24 5V20", null, "#2F6F78"], ["M21 17C15 15 7 24 6 36C5.7 42 10 43 15 40C19 38 21 36 21 31Z", "#EE8FA0"], ["M27 17C33 15 41 24 42 36C42.3 42 38 43 33 40C29 38 27 36 27 31Z", "#EE8FA0"]],
+    neuro: [["M23 8C17 4 10 8 10.5 14C5 16 4 23 8 27C5 33 10 39 16 38C18 42 23 42 23.5 38Z", "#E79BB8"], ["M25 8C31 4 38 8 37.5 14C43 16 44 23 40 27C43 33 38 39 32 38C30 42 25 42 24.5 38Z", "#E79BB8"], ["M12 20C16 18 18 22 16 26M36 20C32 18 30 22 32 26", null, "#8E3F62"]],
+    dent: [["M24 11C19 6 8 6 8 17C8 25 12 27 13 35C14 43 18 44 19.5 37C20.5 32 22 30 24 30C26 30 27.5 32 28.5 37C30 44 34 43 35 35C36 27 40 25 40 17C40 6 29 6 24 11Z", "#FFFFFF"], ["M14 15C15 12 17 11 19 11.5", null, "#9CC7D6"]]
+  };
+  KIT.crRootPic = {
+    has: (type) => !!ROOT[type],
+    icon: (type) => s("svg", { viewBox: "0 0 48 48", class: "root-ico", "aria-hidden": "true" }, ...ROOT[type].map(([d, fill, line]) => s("path", { d, fill: fill || "none", stroke: line || "#3B2A20", "stroke-width": line ? 3 : 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }))),
+    paint(g, type) { ROOT[type].forEach(([d, fill, line]) => { const q = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(q); } g.lineWidth = line ? 3 : 2.5; g.lineJoin = g.lineCap = "round"; g.strokeStyle = line || "#3B2A20"; g.stroke(q); }); }
+  };
 })();

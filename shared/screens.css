@@ -195,6 +195,8 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
 .gp-card { position: relative; display: flex; flex-direction: column; gap: 12px; background: var(--s-paper); border: 6px solid var(--s-edge); border-radius: 34px; box-shadow: 0 8px 0 var(--s-shadow); padding: 24px 22px 12px; }
 .gp-body { display: flex; justify-content: space-between; gap: 22px; }
 .gp-words { flex: 1; min-width: 0; } .gp-words h2 { font-size: 36px; margin: 0 0 4px; }
+/* Each job and its stars */
+.gp-jobs { list-style: none; margin: 8px 0 0; padding: 0; max-width: 430px; font-size: 17px; font-weight: 800; line-height: 1.2; } .gp-jobs li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0; }
 .gp-card > .cq-tag { position: absolute; left: 22px; top: -24px; border: 3px solid var(--s-dark); }
 .gp-side { flex: 0 0 300px; background: var(--s-cream); border-radius: 22px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .gp-stars { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; } .gp-star { font-size: 34px; line-height: 1; color: #FFB800; text-shadow: 0 2px 0 #B87700; }
@@ -212,6 +214,9 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
 .bd-item .cq-btn.small { min-height: 44px; padding: 2px 14px; border-radius: 15px; }
 .bd-got { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 900; color: #1F6B3A; } .bd-got svg { width: 16px; height: 16px; }
 .pips { display: flex; gap: 1px; } .pips i { font-style: normal; font-size: 21px; line-height: 1; color: #C9B27C; } .pips i.on { color: #FFB800; text-shadow: 0 1px 0 #B87700; }
+/* A badge not earned yet is a button that opens its card */
+button.bd-item { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; border-radius: 16px; cursor: pointer; } button.bd-item:hover { background: rgba(255, 255, 255, .6); } button.bd-item .bd-name { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, var(--c) 60%, #FFF6DC); text-underline-offset: 3px; }
+.pips.big { gap: 4px; } .pips.big i { font-size: 44px; }
 .patch-n { font-size: 16px; font-weight: 800; color: var(--s-soft); }
 .patch { position: relative; display: block; width: 92px; height: 92px; flex: none; }
 .patch > svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -249,9 +254,12 @@ button.jb-tile:hover, a.jb-tile:hover { transform: translateY(-3px); }
   .jb-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
   .bd-rows, .pp { grid-template-columns: minmax(0, 1fr); } .pp::before { display: none; } .pp-page:last-child, .pp-page:first-child { padding: 0 0 14px; }
-  .gp-body { flex-direction: column; gap: 10px; }
-  .gp-side { flex: none; flex-direction: row; align-items: center; justify-content: space-between; padding: 4px 14px; } .gp-stars { font-size: 20px; white-space: nowrap; } .gp-star { font-size: 28px; }
-  .gp-met { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; } .gp-met .cq-faces { margin: 0; padding-right: 12px; } .gp-met .cq-face { width: 34px; height: 34px; margin-right: -16px; }
+  /* Name and description across the card, then the jobs on the left and the totals on the right, so Play stays in view at 1024 by 600 */
+  .gp { gap: 6px; } .gp-pic { min-height: 64px; } .gp-card { gap: 8px; padding-top: 20px; }
+  .gp-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; } .gp-words { display: contents; } .gp-words h2, .gp-words .cq-desc { grid-column: 1 / -1; } .gp-words h2 { font-size: 32px; margin: 0; } .cq-panel .gp-words .cq-desc { font-size: 17px; line-height: 1.25; }
+  .gp-jobs { margin: 0; max-width: none; font-size: 16px; letter-spacing: -.3px; } .gp-jobs li { padding: 1px 0; gap: 6px; } .gp-jobs .pips i { font-size: 19px; }
+  .gp-side { padding: 6px 12px; gap: 3px; } .gp-stars { font-size: 20px; white-space: nowrap; } .gp-star { font-size: 26px; }
+  .gp-met { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; } .gp-met .cq-faces { margin: 0; padding-right: 16px; } .gp-met .cq-face { width: 32px; height: 32px; margin-right: -19px; }
   .hub-page .tb-btn { font-size: 16px; }
 }
 @media (max-width: 1100px) { .jb-desc { font-size: 16px; } .jb-name { font-size: 21px; } }
