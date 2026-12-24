@@ -54,6 +54,7 @@ body.cr .finish-std { font-size: 16px; padding: 5px 10px; margin: 6px 0; }
 .cr-roots-title { font-size: 13px; font-weight: 900; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
 .cr-roots-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .cr-root { border: 2px solid var(--c); border-left-width: 10px; border-radius: 8px; padding: 2px 8px; font-size: 15px; font-weight: 700; background: #fff; white-space: nowrap; }
+.root-ico { width: 26px; height: 26px; vertical-align: -7px; margin-right: 4px; }
 .cr-root b { font-weight: 900; }
 /* The word roots along the bottom of the 3D view while the student walks a patient. They never block a tap on the floor. */
 .cr-roots.on-scene { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; padding: 6px 10px 8px; background: rgba(255, 253, 247, .94); pointer-events: none; }

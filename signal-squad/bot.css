@@ -46,6 +46,10 @@
 .walk-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 700; }
 .walk-list li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; }
 .walk-list li.good { border-color: #2E9E5B; background: #EAF8EF; }
+/* The delivery's coins, as a sum: one line for each amount, then the total */
+.walk-list li.sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 2px dashed #E2C98F; border-radius: 0; background: none; padding: 3px 10px; }
+.walk-list li.sum b { display: inline-flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 900; white-space: nowrap; }
+.walk-list li.sum.total { border: 3px solid var(--w-wood, var(--ink)); border-radius: 12px; background: #FFE9A8; font-size: 19px; font-weight: 900; padding: 5px 10px; }
 /* On a student laptop's short window, the title and the order share a line and Run is a little shorter, so a student with
    a loan and a used battery still sees their whole code (2026-12-24) */
 @media (max-height: 760px) and (min-width: 1181px) {

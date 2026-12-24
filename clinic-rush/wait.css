@@ -9,6 +9,7 @@
 .wait-svg .seat.sel .seat-hit, .wait-svg .room.sel .room-hit { stroke: #FFC83D; fill: rgba(255, 200, 61, .22); stroke-dasharray: 9 6; }
 .wait-svg .seat.must .seat-hit { stroke: #E5484D; stroke-dasharray: 9 6; }
 .wait-svg .lbl-bg { fill: #FFFDF7; stroke: #1F2A44; stroke-width: 2; pointer-events: none; }
+.wait-svg .seat-tag { fill: #FFFEF8; stroke: #4A2F1B; stroke-width: 3; pointer-events: none; }
 .wait-svg .lbl-bg.care { fill: #FFF3C4; }
 .wait-svg .lbl { font-size: 15px; font-weight: 900; fill: #1F2A44; pointer-events: none; }
 .wait-svg .lbl.small { font-size: 13.5px; }

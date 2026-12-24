@@ -73,7 +73,7 @@
     const subs = [];
     /* Afternoon Shift: a patient ("guest") waits at the entrance, then follows the player's footsteps */
     const guests = [];
-    let guest = null, trail = [], inRoom = null, beaconRoom = null, enterDone = null;
+    let guest = null, trail = [], inRoom = null, beaconRoom = null, enterDone = null, rootPics = true;
 
     /* ---------- Moving around (shared by the 3D view and the flat map) ---------- */
     const solidAt = (tx, ty) => tx < 0 || ty < 0 || tx >= W || ty >= H || clinic.solid[ty * W + tx] === 1;
@@ -473,15 +473,20 @@
       clinic.rooms.forEach((r) => {
         const st = roomStyle(r.type), name = opts.roomName(r);
         const mark = KIT.crMark(r.type), wpx = Math.max(150, name.length * 23 + 50) + (mark ? 44 : 0);
-        const sp = sprite((g) => {
+        const sign = (pic) => sprite((g) => {
           pill(g, wpx, 64, st.tag, "#3B2A20");
           g.font = "900 34px Nunito, Roboto, 'Segoe UI', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = st.ink;
           g.fillText(name, wpx / 2 + (mark ? 20 : 0), 34);
-          if (mark) { g.translate(46, 32); g.scale(14, 14); g.fill(new Path2D(mark)); }
-        }, wpx, 64, wpx / 64 * 0.62, 0.62);
-        sp.position.set((r.door.x0 + r.door.x1 + 1) / 2, 2.05, r.door.y0 + 0.5);
-        scene.add(sp);
-        signs.push(sp);
+          if (pic) { g.fillStyle = "#fff"; g.beginPath(); g.arc(42, 32, 25, 0, 7); g.fill(); g.translate(22, 12); g.scale(40 / 48, 40 / 48); KIT.crRootPic.paint(g, r.type); }
+          else if (mark) { g.translate(46, 32); g.scale(14, 14); g.fill(new Path2D(mark)); }
+        }, wpx, 64, wpx / 64 * (pic ? 0.8 : 0.62), pic ? 0.8 : 0.62);
+        /* A department has two signs: with its shape, and with its word root picture (rootPics below). One shows at a time. */
+        [false].concat(clinic.plan === "afternoon" && KIT.crRootPic.has(r.type) ? [true] : []).forEach((pic) => {
+          const sp = sign(pic);
+          sp.position.set((r.door.x0 + r.door.x1 + 1) / 2, 2.05, r.door.y0 + 0.5);
+          scene.add(sp);
+          signs.push({ sp, show: () => (pic ? rootPics : !(rootPics && clinic.plan === "afternoon" && KIT.crRootPic.has(r.type))) });
+        });
       });
       const bang = (fill, mark, ink) => sprite((g) => {
         g.beginPath(); g.arc(48, 44, 38, 0, 7); g.fillStyle = fill; g.fill(); g.lineWidth = 7; g.strokeStyle = "#1F2A44"; g.stroke();
@@ -776,7 +781,7 @@
             const gs = g.moving ? Math.sin(clock * 11 + 1) * 0.7 : 0;
             if (!v.p.seated) { v.p.legs[0].rotation.x = gs; v.p.legs[1].rotation.x = -gs; }
             v.p.arms[0].rotation.x = -gs * 0.8; v.p.arms[1].rotation.x = gs * 0.8;
-            v.wait.visible = g.state === "wait"; v.ok.visible = g.state === "seated";
+            v.wait.visible = g.state === "wait" && mode !== "task"; v.ok.visible = g.state === "seated";
             v.wait.position.set(g.x, 2.35 + (calm ? 0 : Math.sin(clock * 3) * 0.12), g.z); v.ok.position.set(g.x, 2.35, g.z);
             if (g.hop > 0) { g.hop = Math.max(0, g.hop - dt); v.p.body.position.y = (v.p.baseY || 0) + (calm || v.p.seated || v.p.calm ? 0 : Math.abs(Math.sin(g.hop * 9)) * 0.3); v.p.arms[0].rotation.z = -2.4; v.p.arms[1].rotation.z = 2.4; }
             else if (g.state === "seated") { v.p.body.position.y = v.p.baseY || 0; v.p.arms[0].rotation.z = 0; v.p.arms[1].rotation.z = 2.6 + Math.sin(clock * 6) * 0.3; }
@@ -790,11 +795,12 @@
           star.visible = !!beaconRoom && mode !== "task";
           if (beaconRoom) star.position.set((beaconRoom.door.x0 + beaconRoom.door.x1 + 1) / 2, 3.1 + (calm ? 0 : Math.sin(clock * 4) * 0.15), beaconRoom.door.y0 + 0.5);
           if (ring.visible) { ringT -= dt * 1.2; ring.material.opacity = Math.max(0, ringT); ring.scale.setScalar(1 + (1 - ringT) * 0.6); if (ringT <= 0 || !path) ring.visible = false; }
-          /* Camera follows the player and moves in close during a patient's task */
-          if (mode === "task" && focus) { want.set((player.x + focus.x) / 2, 0.6, (player.z + focus.z) / 2); wantOff.set(0, 8.2, 6.6); }
+          /* Camera follows the player and moves in close during a patient's task. It steps to one side when the player would hide the patient. */
+          if (mode === "task" && focus) { want.set((player.x + focus.x) / 2, 0.75, (player.z + focus.z) / 2); wantOff.set(player.z > focus.z + 0.4 && Math.abs(player.x - focus.x) < 0.7 ? 2.6 : 0, 4.3, 4.6); }
           else { want.set(player.x, 0, player.z - 0.8); wantOff.set(0, 14.5, 9.6); }
           if (KIT.crCam) { want.set(KIT.crCam.at[0], KIT.crCam.at[2] || 0, KIT.crCam.at[1]); wantOff.set(KIT.crCam.off[2] || 0, KIT.crCam.off[0], KIT.crCam.off[1]); }
-          signs.forEach((sp) => { sp.visible = mode !== "task"; });
+          signs.forEach((q) => { q.sp.visible = mode !== "task" && q.show(); });
+          patients.forEach((r) => { r.view.wait.visible = mode !== "task" && !r.done; });   // no markers over the problem
           const k = first || calm ? 1 : 1 - Math.exp(-dt * 4.5);
           first = false;
           camAt.lerp(want, k); camOff.lerp(wantOff, k);
@@ -858,6 +864,8 @@
       /* ----- Afternoon Shift ----- */
       get guest() { return guest; },
       get beaconRoom() { return beaconRoom; },
+      /* Show or hide the word root pictures over the department doors. The Expert level hides them with the chart, or they would give the answer away. */
+      rootPics(on) { rootPics = !!on; },
       /* A new patient waits on the entrance mat, on the side away from the player */
       spawnGuest(n, name) {
         const x = clinic.start.x + 0.5, up = clinic.start.y - 0.5, down = clinic.start.y + 1.5;

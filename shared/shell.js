@@ -215,7 +215,12 @@
     document.documentElement.lang = store.s.settings.lang;
     document.title = t("app_title");
     KIT.buildTopbar();
-    KIT.go(location.hash === "#board" ? "board" : "title");
+    /* The Career Phone's badge cards open a game at one place: #job=tile, #daily, #shift, or #crew. After that the page
+       counts as the job board, so a reload goes there and not into a new round. */
+    const at = /^#(?:job=(\w+)|(daily|shift|crew))$/.exec(location.hash);
+    const open = at && (at[1] ? KIT.JOBS.includes(at[1]) && ["job", at[1]] : at[2] === "crew" ? ["crew"] : KIT.screens && KIT.screens.replay && ["replay", at[2]]);
+    if (open) { history.replaceState(null, "", "#board"); KIT.go(...open); }
+    else KIT.go(location.hash === "#board" ? "board" : "title");
     if ("speechSynthesis" in window) speechSynthesis.getVoices();
   };
 })();

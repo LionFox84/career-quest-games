@@ -62,6 +62,7 @@
   const INK = "#4A2F1B";
   /* The job, material, tool, shop, and hard hat pictures are in art-bic.js (A.crewBoss), so the reference viewer can show them */
   const { kindIcon, matIcon, toolIcon, shopIcon, hatIcon, itemIcon } = A.crewBoss;
+  const moreIcon = () => ico(s("g", { fill: "#8A5A34" }, ...[10, 20, 30].map((x) => s("circle", { cx: x, cy: 20, r: 4.2 }))));
   const crewIcon = () => MK.crewIcon("#F28C28");
   M.icons = toolIcon;
 
@@ -128,7 +129,7 @@
   }
 
   /* ---------- The screen ---------- */
-  let view = null, svg = null, f = null, ui = {}, spots = [], spotEls = [], helperBtn = null, flatPieces = null;
+  let view = null, svg = null, f = null, ui = {}, spots = [], spotEls = [], helperBtn = null, flatPieces = null, hudOpen = false, walking = false;
 
   function screen(mount) {
     const stage = h("div", { class: "stage crew-stage" });
@@ -155,6 +156,7 @@
   function show() {
     const g = B(), j = g.job;
     MK.hush(true);
+    walking = false;
     svg.replaceChildren();
     flatPieces = null; spots = []; spotEls = []; helperBtn = null;
     f = view ? view.begin(j, g.street) : j ? A.fit(j.W, j.H, { x: 170, y: 176, w: 460, h: 300 }) : null;
@@ -202,7 +204,7 @@
       let g;
       if (sp.type === "edge") { const [x1, y1] = f.P(sp.a, sp.b), [x2, y2] = f.P(sp.c, sp.d); g = s("g", { class: "spot", "data-paint": "1" }, s("line", { x1, y1, x2, y2, class: "spot-guide" }), s("line", { x1, y1, x2, y2, class: "spot-hit" })); }
       else if (sp.type === "cell") g = s("polygon", { class: "cell spot-cell", "data-paint": "1", points: [[sp.i, sp.j], [sp.i + 1, sp.j], [sp.i + 1, sp.j + 1], [sp.i, sp.j + 1]].map(([x, y]) => f.P(x, y).map((v) => v.toFixed(1)).join(",")).join(" ") });
-      else { const [cx, cy] = f.P(sp.x, sp.y, true); g = s("g", { class: "slot", "data-paint": "1" }, s("circle", { cx, cy, r: 22, class: "slot-hit" }), s("circle", { cx, cy, r: 11, class: "slot-dot" })); }
+      else { const [cx, cy] = f.P(sp.x, sp.y, true); g = s("g", { class: "slot", "data-paint": "1" }, s("circle", { cx, cy, r: 22, class: "slot-hit" }), A.braceSpot(cx, cy, 14)); }
       g._place = () => place(sp.n);
       KIT.keyActivate(g, t("spot_" + sp.mat), g._place);
       g.addEventListener("click", g._place);
@@ -260,7 +262,14 @@
     if (!ui.hud || !ui.hud.isConnected) return;
     const m = MK.S();
     const btn = (cls, icon, label, fn, extra) => h("button", { type: "button", class: "hud-btn " + cls, onclick: () => { sfx.tap(); fn(); } }, h("span", { class: "hud-ico" }, icon), h("span", {}, label), extra || null);
-    ui.hud.replaceChildren(...[
+    ui.hud.hidden = walking;
+    /* While a job is open the lot fills the picture, so the buttons fold into one. Its number adds up the gifts and crates inside. */
+    const busy = !!B().job, waiting = MK.allGifts() + (m.crates || 0);
+    if (!busy) hudOpen = false;
+    const more = busy ? btn("more", moreIcon(), t(hudOpen ? "hud_less" : "hud_more"), () => { hudOpen = !hudOpen; hud(); ui.hud.querySelector(".more").focus(); }, waiting && !hudOpen ? h("b", { class: "hud-n" }, waiting) : null) : null;
+    if (more) more.setAttribute("aria-expanded", String(hudOpen));
+    if (busy && !hudOpen) { ui.hud.replaceChildren(more); return; }
+    ui.hud.replaceChildren(...[more,
       btn("shop", shopIcon(), t("crew_shop"), shop),
       btn("closet", hatIcon(), t("closet_title"), () => MK.closet(() => hud())),
       G.careers.some((c) => store.s.careers[c.id] || KIT.demo) ? btn("crewb", crewIcon(), t("careers_title"), () => MK.crew(() => { people(); hud(); }), MK.allGifts() ? h("b", { class: "hud-n" }, MK.allGifts()) : null) : null,
@@ -409,6 +418,7 @@
   }
 
   /* ---------- 5. The walk-through, the pay, and the ledger ---------- */
+  /* It fills the side panel, so the finished build stays in view (Chris, 2026-12-24) */
   function walkThrough() {
     const g = B(), j = g.job, K = KINDS[j.kind], extra = Object.keys(g.stock).reduce((a, m) => a + (g.stock[m] || 0), 0);
     /* Leftovers from an earlier job do not count against this order. A job saved before 2026-12-22 has no j.exact. */
@@ -423,11 +433,15 @@
     if (j.mood === "great") lines.push(h("li", { class: "good" }, "★ " + t("walk_happy", { name: t("nb_" + j.who) })));
     if (j.mood === "low") lines.push(h("li", {}, t("walk_low")));
     const words = t("walk_say_" + j.kind);
-    let m;
-    m = KIT.modal(h("div", { class: "lesson walk" },
-      h("div", { class: "lesson-head" }, h("span", { class: "lesson-pic" }, neighborFace(j.who)), h("div", {}, h("h2", {}, t("walk_title")), h("p", {}, h("b", {}, t("nb_" + j.who) + ": "), words, MK.speakBtn(() => words)))),
-      h("ul", { class: "walk-list" }, lines),
-      h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn primary big", onclick: () => { m.close(); getPaid(exact, pass); } }, t("walk_ledger")))), { cls: "mini-box", noEscape: true });
+    const next = h("button", { type: "button", class: "btn primary big", onclick: () => { sfx.tap(); next.disabled = true; getPaid(exact, pass); } }, t("walk_ledger"));
+    walking = true; hud();
+    head(t("walk_title"), t("nb_" + j.who));
+    ui.body.replaceChildren(
+      h("div", { class: "walk-say with-speak" }, h("span", { class: "cust-pic" }, neighborFace(j.who)), h("span", {}, words), MK.speakBtn(() => words)),
+      h("ul", { class: "walk-list" }, lines));
+    ui.acts.replaceChildren(next);
+    ui.body.scrollTop = 0;
+    setTimeout(() => next.focus({ preventScroll: true }), 50);
     KIT.announce(t("walk_title") + " " + words); MK.speakIf(words);
   }
   function getPaid(exact, pass) {

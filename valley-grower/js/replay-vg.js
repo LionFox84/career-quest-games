@@ -33,7 +33,7 @@
           sc = fieldScene(svg, d);
           for (let i = 0; i < a; i++) sc.fl.plant(i, "almonds");
           for (let i = a; i < a + b; i++) sc.fl.plant(i, "tomatoes");
-          svg.append(art.fracBracket(sc.f, 0, a, a + "/" + d), art.fracBracket(sc.f, a, a + b, b + "/" + d));
+          svg.append(art.cropTags(sc.f, [{ i0: 0, i1: a, crop: "almonds", text: a + "/" + d }, { i0: a, i1: a + b, crop: "tomatoes", text: b + "/" + d }]));
         },
         after() { for (let i = a + b; i < d; i++) sc.fl.plant(i, "grapes"); } };
     } },

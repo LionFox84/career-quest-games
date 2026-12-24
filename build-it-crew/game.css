@@ -31,11 +31,16 @@
 .brace-work .btn-row .btn.big { width: auto; }
 .slot { cursor: pointer; }
 .slot-hit { fill: transparent; }
-.slot-dot { fill: #fff; stroke: var(--orange); stroke-width: 3; stroke-dasharray: 4 3; }
-.slot:hover .slot-dot, .slot:focus .slot-dot { fill: var(--yellow); }
+.slot-dot circle { fill: #6B3A12; stroke: #fff; stroke-width: 3; }
+.slot-dot path { stroke: #fff; stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+.slot:hover .slot-dot circle, .slot:focus .slot-dot circle { fill: var(--yellow); stroke: #6B3A12; }
+.slot:hover .slot-dot path, .slot:focus .slot-dot path { stroke: #6B3A12; }
 .slot.on .slot-dot { display: none; }
 .slots.locked .slot { pointer-events: none; }
 .brace { animation: popIn .2s ease-out; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+/* A hint's words in the color of the sides they light up (KIT.bicLight) */
+b.side-a, b.side-b, .warm .guide-text b.side-a, .warm .guide-text b.side-b { padding: 0 6px; border-radius: 8px; background: #F28C28; color: #1F1300; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+b.side-b, .warm .guide-text b.side-b { background: #2D6CDF; color: #fff; }
 .weak-wall { stroke: var(--red); stroke-width: 14; stroke-linecap: round; opacity: .85; animation: blink .5s 3; }
 @keyframes blink { 50% { opacity: .2; } }
 .wall-tag { pointer-events: none; }
@@ -61,7 +66,6 @@
 .stage.vg3d .cell:hover, .stage.vg3d .cell:focus { fill: rgba(255, 200, 61, .35); }
 .stage.vg3d .cell:focus, .stage.vg3d .spot:focus { outline: none; }
 .stage.vg3d .cell:focus-visible { stroke: var(--blue); stroke-width: 4; }
-.stage.vg3d .slot-dot { stroke-width: 3.5; }
 .stage.vg3d .house.passed .slots { display: none; }
 .stage.vg3d .weak-wall { stroke-width: 12; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
 .stage.vg3d .crack { stroke-width: 5; filter: drop-shadow(0 0 1.5px #fff); }

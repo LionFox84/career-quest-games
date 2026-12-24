@@ -6,6 +6,7 @@
      build(nPlots)        lay out the soil beds, the farmyard, and the truck. Returns where each plot is on the
                           800 by 560 picture, so farm.js can lay see-through buttons over them
      sync(farm, crops)    show the crops, wet soil, and crates as they are now
+     rain(on)             show or hide the puddles of a rainy day
      player(entry)        build the player's character (a cast entry made by farm.js)
      portrait(entry, small)  a picture of a character for the closet (a canvas)
      walk(i)              the player walks to plot i
@@ -27,6 +28,7 @@
     const bed = (i) => { const c = i % COLS, r = ROW[i], x0 = X0 + c * (BW + GAP), z0 = Z0 + r * (BD + GZ); return { x0, z0, x1: x0 + BW, z1: z0 + BD, cx: x0 + BW / 2, cz: z0 + BD / 2 }; };
     const TRUCK = { x: 4.35, z: -0.9 }, HELPER = [3.2, 2.0], HOME = [-0.6, 3.5];
     const SIZE = 0.62;                       // KayKit people are about 2.3 units tall
+    let pools = null, poolGeo = null, rainy = false;
     const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), P3 = new T.Vector3(), S3 = new T.Vector3();
     let nPlots = 0, batches = {}, beds = null, crates = null, people = { player: null, helper: null };
     let lastFarm = null, lastCrops = null;
@@ -113,6 +115,14 @@
         truck();
         const lanes = K.patch(X0 - 0.55, Z0 + (n > 6 ? 0 : BD + GZ) - 0.5, X0 + COLS * (BW + GAP) - GAP + 0.55, Z0 + 3 * (BD + GZ) - GZ + 0.62, 0.6), park = K.patch(TRUCK.x - 1.9, TRUCK.z - 1.25, TRUCK.x + 3.2, TRUCK.z + 1.5, 0.8), track = K.path([[1.6, 0.9], [HELPER[0], HELPER[1]], [TRUCK.x + 0.6, TRUCK.z + 1]], 0.5);
         V.farmyard(st, { x0: X0 - 1.0, x1: 7.4, z0: Z0 - 2.3, z1: 3.9 }, { seed: 31, dirt: (x, z) => Math.max(lanes(x, z), park(x, z), track(x, z)) });
+        /* Puddles for a rainy day, on the paths beside the beds, so nobody and no plant ever has one over them */
+        const wet = new T.MeshBasicMaterial({ color: "#A9CCE3", transparent: true, opacity: 0.72, depthWrite: false }), low = Z0 + 3 * (BD + GZ) - GZ;
+        pools = new T.Group(); pools.visible = rainy;
+        [[X0 + 0.7, Z0 + 2 * (BD + GZ) - GZ / 2, 0.55], [X0 + 3.1, Z0 + 2 * (BD + GZ) - GZ / 2 + 0.05, 0.75], [X0 + 5.6, Z0 + 2 * (BD + GZ) - GZ / 2, 0.5], [X0 + 1.5, low + 0.4, 0.7], [X0 + 5.4, low + 0.42, 0.6], [TRUCK.x - 1.5, TRUCK.z + 1.75, 0.6]].forEach(([x, z, r], i) => {
+          const p = new T.Mesh(poolGeo || (poolGeo = new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2)), wet);
+          p.position.set(x, 0.035 + i * 0.001, z); p.scale.set(r, 1, r * 0.42); p.renderOrder = 1; pools.add(p);
+        });
+        st.add(pools);
         lastFarm = null;
         return Array.from({ length: n }, (_, i) => {
           const b = bed(i), c = (x, z) => st.project(x, 0, z);
@@ -143,6 +153,7 @@
         Object.keys(farm.bin || {}).forEach((k) => { total += farm.bin[k]; });
         if (crates) crates.count = Math.min(12, total);
       },
+      rain(on) { rainy = on; if (pools) pools.visible = on; },
       player(entry) {
         const old = people.player, at = old ? [old.body.position.x, old.body.position.z] : HOME, turn = old ? old.body.rotation.y : 0;
         drop("player");

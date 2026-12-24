@@ -199,7 +199,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .feedback:not(:empty) { padding: 10px 12px; animation: fadeUp .25s ease-out; }
 .feedback.good { background: #DDF5E5; color: #145C34; border: 2px solid #8FD6A8; }
 .feedback.hint { background: #FFF3C4; color: #6B4B00; border: 2px solid #F0CF6B; }
-.feedback.reveal { background: #E8F0FE; color: var(--blue-dark); border: 2px solid #B9CCF5; }
+/* A shown answer is blue with a dashed edge and says "Answer shown." A right answer is green with a solid edge. */
+.feedback.reveal { background: #EAF1FB; color: #1F3F73; border: 3px dashed #5B83BF; }
+.shown-tag { display: inline-block; background: #1F4F8F; border-radius: 10px; padding: 1px 10px; margin-right: 4px; }
+.feedback .shown-tag { color: #fff; }
+.numpad.shown .np-display { border: 3px dashed #5B83BF; background: #EAF1FB; color: #1F3F73; }
 .feedback b { color: inherit; }
 
 /* Number pad */
@@ -426,7 +430,7 @@ a.tb-btn { text-decoration: none; display: inline-flex; align-items: center; }
   font-size: 20px; font-weight: 800; line-height: 1.35;
 }
 .stage > .guide { max-height: 100%; }
-.guide.reveal .guide-bubble { background: #E8F0FE; }
+.guide.reveal .guide-bubble { background: #EAF1FB; }
 .guide.example .guide-bubble, .guide.together .guide-bubble { background: var(--paper); }
 .guide-title { display: inline-block; font-size: 15px; font-weight: 900; letter-spacing: .3px; background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; margin-bottom: 6px; }
 .guide.reveal .guide-title { background: #fff; }

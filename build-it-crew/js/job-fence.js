@@ -15,6 +15,23 @@
     floorCost() { const w = ri(3, 5), h = ri(2, 3), c = ri(2, 3); return KIT.example(t("rb_floor_prompt", { w, h, c }), "rb_floor_reveal", { w, h, a: w * h, c }, "t", w * h * c, { unit: t("u_dollars") }); }
   };
 
+  /* When a hint names a pair of sides, the pair lights up in the scene in the same color as its words (.side-a and .side-b in
+     the hints). a and b are the lengths to show: a for the top and bottom, b for the left and right. A pair without a length
+     stays plain. Every call takes the last lights away first, and KIT.bicLight(svg) with no sides only does that. */
+  KIT.bicLight = function (svg, f, a, b) {
+    const old = svg.querySelector(".side-lights");
+    if (old) old.remove();
+    if (!f) return;
+    const g = s("g", { class: "side-lights", "aria-hidden": "true" }), { W, H } = f, A = { fill: "#F28C28", color: "#1F1300", size: 26 }, Z = a === b ? A : { fill: "#2D6CDF", color: "#FFFFFF", size: 26 };   // a square has one color
+    const bar = (i, j, k, l, c) => { const [x1, y1] = f.P(i, j), [x2, y2] = f.P(k, l); [["#FFFFFF", 20], [c, 13]].forEach(([stroke, w]) => g.append(s("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round" }))); };
+    const tag = (i, j, dx, dy, n, o) => { const p = f.P(i, j); g.append(art.label(p[0] + dx, p[1] + dy, n + " " + t("u_ft"), o)); };
+    if (b) { bar(0, 0, 0, H, Z.fill); bar(W, 0, W, H, Z.fill); }
+    if (a) { bar(0, 0, W, 0, A.fill); bar(0, H, W, H, A.fill); }
+    if (a) { tag(W / 2, 0, 0, -35, a, A); tag(W / 2, H, 0, 37, a, A); }
+    if (b) { tag(0, H / 2, -58, 0, b, Z); tag(W, H / 2, 58, 0, b, Z); }
+    svg.append(g);
+  };
+
   KIT.jobs.fence = function (mount) {
     const sh = KIT.JobShell({ id: "fence", title: t("job_fence"), rounds: 3, standards: ["4MDA3"], allStandards: ["4MDA3"] });
     mount(sh.root);
@@ -89,7 +106,9 @@
         hints: [t("f2_h1", { w: W, h: H }), t("f2_h2", { w: W, h: H })],
         reveal: t("f2_reveal", { w: W, h: H, p: P }), example: () => EX.perim(),
         good: t("f2_good", { p: P }),
+        onWrong: () => { KIT.bicLight(sh.svg, f, W, H); },
         done: (star) => {
+          KIT.bicLight(sh.svg);
           stars[1] = star ? 1 : 0;
           sh.svg.append(art.fenceAround(f)); sfx.place();
           setTimeout(() => sh.nextButton(t("next"), round3), 1500);
@@ -116,7 +135,9 @@
         hints: [t("f3_h1", { l: L, ll: 2 * L }), t("f3_h2", { p: P, ll: 2 * L, rest: P - 2 * L })],
         reveal: t("f3_reveal", { p: P, ll: 2 * L, rest: P - 2 * L, wd: Wd }), example: () => EX.side(),
         good: t("f3_good", { wd: Wd, p: P }),
+        onWrong: (n) => { KIT.bicLight(sh.svg, f, L, n > 1 ? "?" : null); },   // first the two long sides, then the two short ones
         done: (star) => {
+          KIT.bicLight(sh.svg);
           stars[2] = star ? 1 : 0;
           qLabel.replaceWith(lbl(f, L, Wd / 2, 56, 0, Wd + " " + t("u_ft"), { fill: "#C8F7C5" }));
           sh.svg.append(art.fenceAround(f)); sfx.place();

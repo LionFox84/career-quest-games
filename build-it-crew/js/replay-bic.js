@@ -49,7 +49,8 @@
       return { std: ["4MDA3"], secs: 45, unit: t("u_ft"), answer: p,
         prompt: t("f2_prompt", v), hints: [t(w === hh ? "f2_h1_sq" : "f2_h1", v), t("f2_h2", v)], reveal: t("f2_reveal", v), good: t("f2_good", v), example: () => KIT.bicEx.perim(),
         draw(svg) { f = art.fit(w, hh, BOX); svg.append(art.grass(), plot(f), sides(f, ft(w), ft(hh), { bottom: true, left: true })); },
-        after(svg) { svg.append(art.fenceAround(f)); } };
+        miss(n, svg) { KIT.bicLight(svg, f, w, hh); },
+        after(svg) { KIT.bicLight(svg); svg.append(art.fenceAround(f)); } };
     } },
 
     /* Area of a floor */
@@ -83,7 +84,8 @@
           q = lbl(f, l, wd / 2, 56, 0, "? " + t("u_ft"), { fill: "#FFF3C4" });
           svg.append(art.grass(), plot(f), lbl(f, l / 2, 0, 0, -32, ft(l)), lbl(f, l / 2, wd, 0, 34, ft(l)), q); sign(svg, t("fence_bought", { p }));
         },
-        after(svg) { q.replaceWith(lbl(f, l, wd / 2, 56, 0, ft(wd), { fill: "#C8F7C5" })); svg.append(art.fenceAround(f)); } };
+        miss(n, svg) { KIT.bicLight(svg, f, l, n > 1 ? "?" : null); },
+        after(svg) { KIT.bicLight(svg); q.replaceWith(lbl(f, l, wd / 2, 56, 0, ft(wd), { fill: "#C8F7C5" })); svg.append(art.fenceAround(f)); } };
     } },
 
     /* Missing length from the number of tiles */
