@@ -114,7 +114,8 @@
         done: (star) => {
           stars[2] = star ? 1 : 0;
           const fast = KIT.reducedMotion();
-          wr.rows.slice(0, r).forEach((row, i) => setTimeout(() => { row.classList.add("wet"); if (i % 3 === 0) sfx.pop(); }, fast ? 0 : i * 90));
+          wr.rows.slice(0, r).forEach((row, i) => setTimeout(() => { row.classList.add("wet"); }, fast ? 0 : i * 90));
+          setTimeout(() => sfx.water(Math.max(1.2, r * 0.09 + 0.5)), 450);   // after the right-answer chime
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["envsci", "agmech"], msg: t("su_done_msg") })), 1400);
         }
       });

@@ -1,6 +1,7 @@
 /* Signal Squad settings for the shared game shell. Loaded before shared/core.js. */
 window.GAME = {
   id: "signal-squad",
+  background: "computer",   // quiet sound behind the game (BACK in shared/sounds.js)
   storageKey: "signalSquad.v1",
   hubUrl: "../index.html",
   jobs: [

@@ -200,11 +200,11 @@
         let i = 0;
         clearInterval(timer);
         const tick = () => {
-          if (i < res.steps.length) { view.place(res.steps[i]); view.route(p.slice(0, i + 1), "run"); render(i); sfx.tap(); i++; return; }
+          if (i < res.steps.length) { view.place(res.steps[i]); view.route(p.slice(0, i + 1), "run"); render(i); sfx.step(i > 0 && p[i] !== p[i - 1]); i++; return; }
           clearInterval(timer);
-          if (res.end === "crash") { render(-1, res.at); view.bonk(res.bump); sfx.crack(); }
+          if (res.end === "crash") { render(-1, res.at); view.bonk(res.bump); sfx.bump(); }
           else render();
-          if (res.end === "goal") view.win();
+          if (res.end === "goal") { view.win(); sfx.arrive(); }
           setTimeout(() => { busy = false; runBtn.disabled = over; then(res); }, res.end === "crash" ? 500 : 250);
         };
         timer = setInterval(tick, 380);

@@ -390,9 +390,9 @@
       const fr = res.frames[n++];
       if (!fr) { timer = setTimeout(() => finish(res), 350); return; }
       cmds().forEach((c, i) => c.classList.toggle("now", i === fr.i));
-      if (fr.bump) { view.bonk(fr.bump); sfx.bad(); }
+      if (fr.bump) { view.bonk(fr.bump); sfx.bump(); }
       else {
-        view.place(fr.at); view.line(fr.at); setMeter(fr.bat);
+        view.place(fr.at); view.line(fr.at); setMeter(fr.bat); sfx.step();
         if (fr.ev === "pad") { sfx.pop(); if (view.charge) view.charge(fr.at); }
         if (fr.ev === "drop") { left--; view.carry(left); view.drop(fr.gi); sfx.place(); }
       }

@@ -237,7 +237,7 @@
           const toggle = () => {
             if (slotsG.classList.contains("locked")) return;
             if (braces[key]) { delete braces[key]; if (slot._brace._off) slot._brace._off(); slot._brace.remove(); slot.classList.remove("on"); sfx.tap(); }
-            else { braces[key] = true; slot._brace = art.brace(f, gx, gy, r); bracesG.append(slot._brace); slot.classList.add("on"); sfx.place(); }
+            else { braces[key] = true; slot._brace = art.brace(f, gx, gy, r); bracesG.append(slot._brace); slot.classList.add("on"); sfx.drill(); }
             slot.setAttribute("aria-pressed", String(!!braces[key]));
             renderWork();
             drawTags(false);

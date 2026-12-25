@@ -1,6 +1,7 @@
 /* Valley Grower settings for the shared game shell. Loaded before shared/core.js. */
 window.GAME = {
   id: "valley-grower",
+  background: "farm",   // quiet sound behind the game (BACK in shared/sounds.js)
   storageKey: "valleyGrower.v1",
   hubUrl: "../index.html",
   jobs: [

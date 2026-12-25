@@ -28,7 +28,7 @@
       const els = crates.map((cr) => {
         const g = s("g", { class: "crate-btn" });
         g.append(art.crate(0, 0, W));
-        const toggle = () => { cr.where = cr.where === "pile" ? "truck" : "pile"; sfx.place(); layout(); };
+        const toggle = () => { cr.where = cr.where === "pile" ? "truck" : "pile"; sfx.crate(); layout(); };
         g.addEventListener("click", toggle);
         KIT.keyActivate(g, t("crate"), toggle);
         crateLayer.append(g);
@@ -110,6 +110,7 @@
       const sd = ri(s0, s1) * 10, w = ri(w0, w1) * 10, p = ri(pp0, pp1) * 5;
       const e = sd + w + p, c = sd + w;
       const port = art.port();
+      KIT.background("port"); KIT.onLeave(() => KIT.background());
       sh.svg.append(port.g, art.label(620, 500, t("pacific"), { size: 20, fill: "#E3F2FD" }));
       sh.setPrompt(t("fa3_prompt", { s: sd, w, e }));
       sh.askNumber({
@@ -119,7 +120,7 @@
         good: t("fa3_good", { p }),
         done: (star) => {
           stars[2] = star ? 1 : 0;
-          port.ship.classList.add("sail");
+          port.ship.classList.add("sail"); sfx.horn();
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["agbiz"], msg: t("fa_done_msg") })), 1400);
         }
       });

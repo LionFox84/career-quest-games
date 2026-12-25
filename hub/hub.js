@@ -134,11 +134,13 @@
   const GAME_SPOTS = 6;
   let sel = APPS.some((a) => a.id === hub.app && !a.run) ? hub.app : "bic";
 
+  KIT.music("hub/theme.js");
+
   /* The top corner: language, sound, and read-aloud (the Demo button adds itself, see shared/demo.js) */
   KIT.buildTopbar = function () {
     document.getElementById("topbar").replaceChildren(
       KIT.langButton(),
-      KIT.toggleBtn("sound", t("sound")),
+      KIT.soundMenu(),
       KIT.canSpeak ? KIT.toggleBtn("autoRead", t("read_auto")) : "");
   };
   KIT.rerender = () => render();

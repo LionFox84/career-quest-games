@@ -9,4 +9,7 @@ characters, built from KayKit Adventurers 2.0 and KayKit Character Animations 1.
 https://kaylousberg.itch.io/kaykit-adventurers
 https://kaylousberg.itch.io/kaykit-character-animations
 
+The hammer sound (in ../shared/sounds.js) is wood_hammer_01 and wood_hammer_02 from "100 CC0 metal and wood SFX" by
+rubberduck, released under CC0 1.0 Universal: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+
 three.js (MIT): ../shared/three.LICENSE.txt

@@ -6,6 +6,7 @@ try {
 } catch (e) {}
 window.GAME = {
   id: "clinic-rush",
+  background: "clinic",   // quiet sound behind the game (BACK in shared/sounds.js)
   storageKey: "clinicRush.v1",
   hubUrl: "../index.html",
   jobs: [

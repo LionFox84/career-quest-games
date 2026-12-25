@@ -402,7 +402,7 @@
     /* In 3D the builder walks over and builds, and the pieces appear then. Flat, they appear at once. */
     const after = () => { if (B().job === j && !left(j).length) { sfx.good(); if (view) view.cheer(); MK.toast(t("build_done"), "good"); } };
     if (view) view.build(built, after); else built.forEach(fill);
-    sfx.place(); MK.save(); buildPanel();
+    (sp.type === "brace" ? sfx.zip : sp.mat === "wood" ? sfx.hammer : sfx.place)(); MK.save(); buildPanel();
     if (!view) after();
   }
   /* Ran out before the job was done: a trip back to the store costs coins */
