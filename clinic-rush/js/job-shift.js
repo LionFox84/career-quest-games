@@ -72,7 +72,7 @@
 
     /* Step 1 with a patient: listen to how they feel and choose caring words */
     function meet(room) {
-      sfx.pop();
+      sfx.door();
       const v = { name: room.name, feel: t("feel_" + room.type) };
       sh.setFeedback("");
       KIT.crFace(sh, room.look);
@@ -96,7 +96,7 @@
         done: (star) => {
           if (star) solved++;
           helped++;
-          world.finish(room);
+          world.finish(room); sfx.chart();
           setTimeout(() => sh.nextButton(t(helped === 5 ? "cr_finish" : "cr_next"), helped === 5 ? done : walk), 800);
         }
       });

@@ -1,6 +1,7 @@
 /* Build-It Crew settings for the shared game shell. Loaded before shared/core.js. */
 window.GAME = {
   id: "build-it-crew",
+  background: "yard",   // quiet sound behind the game (BACK in shared/sounds.js)
   storageKey: "buildItCrew.v1",
   hubUrl: "../index.html",
   jobs: [

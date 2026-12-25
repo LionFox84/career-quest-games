@@ -7,7 +7,8 @@
     carpenter: "fence", designer: "tile", engineer: "porch", welder: "steel",
     farmer: "spring", envsci: "summer", agmech: "truck", agbiz: "fall",
     coder: "code", gameart: "sprite", ux: "mini", robotics: "robot",
-    medassist: "front", nurse: "exam", pharmtech: "pharm", labsci: "lab", pt: "rehab", doctor: "cardio", emt: "amb"
+    medassist: "front", nurse: "exam", pharmtech: "pharm", labsci: "lab", pt: "rehab", doctor: "cardio", emt: "amb",
+    owner: "market", marketing: "ballpark", planner: "fair", bookkeeper: "mini"
   };
   KIT.short = KIT.GAME ? SHORT[KIT.GAME.id] : null;
   const url = (g, id) => ((KIT.places || {})[g] || {})[id];

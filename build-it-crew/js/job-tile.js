@@ -30,7 +30,7 @@
           if (cell.dataset.done) return;
           cell.dataset.done = "1"; cell.removeAttribute("tabindex");
           tiles.append(art.tile(f, i, j));
-          sfx.pop(); placed++;
+          sfx.tile(); placed++;
           if (placed === A) setTimeout(ask, 350);
         };
         cell._place = place;
@@ -128,7 +128,7 @@
       const fast = KIT.reducedMotion() || W * H > 150; // big floors fill at once to keep old laptops smooth
       for (let i = i0; i < W; i++) for (let j = j0; j < H; j++) {
         const d = fast ? 0 : (i + j) * 45;
-        setTimeout(() => { layer.append(art.tile(f, i, j)); if ((i + j) % 3 === 0) sfx.pop(); }, d);
+        setTimeout(() => { layer.append(art.tile(f, i, j)); if ((i + j) % 3 === 0) sfx.tile(); }, d);
       }
     }
 

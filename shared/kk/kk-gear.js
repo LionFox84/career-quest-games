@@ -328,6 +328,31 @@
     }, !o.from, (u, v) => { const [t, side] = row(v), l = lock(o.from + u * wide, t); return K.times(base, side < 0 ? 0.7 : 1.04 - Math.min(1, t * 3) * 0.26 * Math.pow(1 - l, 2)); });
   }
   const SOFT = {
+    /* A small open cash box: a tray of coins with the lid standing up behind it */
+    cashbox(g) {
+      const K = V.clay;
+      g.carry(clayMesh((b) => {
+        b.box("#2F8F92", 0.52, 0.2, 0.36, 0, 0, 0, 0, 0, 0, 0.05).box("#1F6B6E", 0.44, 0.03, 0.28, 0, 0.095, 0, 0, 0, 0, 0.012).box("#2F8F92", 0.52, 0.3, 0.06, 0, 0.22, -0.2, 0, -0.18, 0, 0.03).box("#FFC83D", 0.1, 0.08, 0.04, 0, 0.03, 0.185, 0, 0, 0, 0.015);
+        [[-0.14, 0.04], [0, 0.07], [0.14, 0.03], [-0.07, -0.06], [0.08, -0.07]].forEach(([x, z], i) => b.put(K.turn([[0, 0.03], [0.06, 0.03], [0.07, 0.015], [0.06, 0], [0, 0]], 14), i % 3 ? "#FFC83D" : "#E59550", x, 0.105 + (i % 2) * 0.012, z, 0, 0.12 * (i % 3 - 1)));
+      }), "handslot.l", [-0.02, 0.06, 0.24]);
+    },
+    /* A megaphone: a wide bell, a round back, and a grip under it */
+    megaphone(g) {
+      const K = V.clay;
+      g.carry(clayMesh((b) => {
+        b.put(K.turn([[0.215, 0.3], [0.24, 0.31], [0.25, 0.28], [0.09, -0.12], [0.1, -0.16], [0.09, -0.27], [0, -0.27]], 24), "#FBF4E6", 0, 0, 0.1, 0, Q).put(K.turn([[0.256, 0.32], [0.268, 0.295], [0.252, 0.262]], 24), "#D9604F", 0, 0, 0.1, 0, Q);
+        b.put(K.turn([[0, 0.16], [0.13, 0.17], [0.222, 0.304]], 22), "#B9493C", 0, 0, 0.1, 0, Q).put(K.turn([[0.104, 0], [0.114, -0.03], [0.114, -0.09], [0.104, -0.12]], 20), "#D9604F", 0, 0, -0.04, 0, Q).box("#3A3F4A", 0.07, 0.2, 0.09, 0, -0.15, -0.02, 0, 0.12, 0, 0.03);
+      }), "handslot.r", [0, 0.16, 0.06]);
+    },
+    /* A thick ledger with a green cover, open to two pages of rows */
+    ledger(g) {
+      g.carry(clayMesh((b) => {
+        [-1, 1].forEach((sd) => {
+          b.box("#3F7F4E", 0.3, 0.44, 0.035, sd * 0.145, 0, 0, -sd * 0.22, 0, 0, 0.014).box("#FFFEF8", 0.265, 0.4, 0.05, sd * 0.138, 0, 0.03, -sd * 0.22, 0, 0, 0.014);
+          for (let i = 0; i < 5; i++) b.at(sd * 0.138, 0.13 - i * 0.065, 0.058, -sd * 0.22, 1, () => b.box("#9DB4A2", 0.12, 0.016, 0.008, -0.045, 0, 0, 0, 0, 0, 0.003).box(i % 2 ? "#D9604F" : "#5FA052", 0.055, 0.022, 0.008, 0.075, 0, 0, 0, 0, 0, 0.003));
+        });
+      }), "handslot.l", [0.02, 0.08, 0.2]);
+    },
     /* The stethoscope hangs around the neck, comes to a point below the collar, and ends in a gold disc */
     steth(g, c) {
       const dark = "#3A3F4A", r = 0.027, b = V.Clay(), pts = [];
@@ -597,7 +622,7 @@
     if (clay && c.kk.arms === "short") [1, -1].forEach((sd) => sleeve(k, sd, c.kk.colors.sleeve || c.kk.colors.top));
     if (c.kk.torso) { const w = Cloth(c); (c.kk.details || []).forEach((d) => DETAILS[d](w, c)); k.cloth = w; }
     /* Each piece of gear is named after what it is, for tools/model-check.js */
-    ex.forEach((e) => { const had = k.children.length; (clay && SOFT[e] || KKX[e])(k, c); k.children.slice(had).forEach((x) => { x.name = e + (x.name ? ", " + x.name : ""); }); });
+    ex.forEach((e) => { const had = k.children.length; (clay && SOFT[e] || KKX[e] || SOFT[e])(k, c); k.children.slice(had).forEach((x) => { x.name = e + (x.name ? ", " + x.name : ""); }); });
     if (k.cloth) k.cloth.done(k);
     if (clay) joinGear(k);
     /* k.play(clip, frame, o) is how every game and the reference viewer show a clip, so a person moves the same way

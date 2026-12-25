@@ -33,14 +33,17 @@
   function defaults() {
     const stars = {};
     JOBS.forEach((j) => (stars[j] = [0, 0, 0]));
-    return { stars, careers: {}, met: {}, mini: {}, adapt: {}, replay: { best: 0, daily: null, days: 0 }, settings: { sound: true, autoRead: false, rush: false, lang: "en" } };
+    return { stars, careers: {}, met: {}, mini: {}, adapt: {}, replay: { best: 0, daily: null, days: 0 }, settings: { sound: true, background: true, music: true, autoRead: false, rush: false, lang: "en" } };
   }
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
   /* Returns false when the browser would not save (saving is blocked, or its storage is full) */
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const raw = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  /* Someone who turned sound off before background sound (2026-12-24) or music (2026-12-25) existed wanted quiet, so the new
+     switch starts off for them */
+  const readSettings = () => { const s = read(SETTINGS_KEY); if (s.sound === false && s.background === undefined) s.background = false; if (s.music === undefined && (s.sound === false || s.background === false)) s.music = false; return s; };
   const state = defaults();
-  Object.assign(state.settings, read(SETTINGS_KEY));
+  Object.assign(state.settings, readSettings());
   /* Demo mode (the Demo button in the top corner, see shared/demo.js) plays from a separate save,
      so turning it on or off never changes a student's real stars, crew, or levels. */
   KIT.demo = !!state.settings.demo;
@@ -135,7 +138,7 @@
   window.addEventListener("storage", (e) => {
     if (stale || e.key !== null && e.key !== SETTINGS_KEY && e.key !== KEY) return;
     if (raw(SETTINGS_KEY) === seen.set && (!KEY || raw(KEY) === seen.game)) return;
-    const next = fill(Object.assign(defaults(), { settings: Object.assign(defaults().settings, read(SETTINGS_KEY)) }));
+    const next = fill(Object.assign(defaults(), { settings: Object.assign(defaults().settings, readSettings()) }));
     const onMini = document.body && document.body.classList.contains("mini");
     const played = JSON.stringify(state.mini.game) !== JSON.stringify(next.mini.game);
     if (!!next.settings.demo !== KIT.demo || (onMini && played)) { restart(); return; }
@@ -143,6 +146,7 @@
     patch(state, next);
     if (KIT.midRound && KIT.midRound()) held = lang;
     markSeen();
+    KIT.soundChanged();
     if (KIT.onSaveChanged) KIT.onSaveChanged();
   });
   window.addEventListener("pageshow", (e) => {
@@ -160,55 +164,17 @@
     return str;
   };
 
-  /* ---------- Sound (made in code, no audio files) ---------- */
-  let ctx = null;
-  function ac() {
-    if (!state.settings.sound) return null;
-    if (!ctx) {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return null;
-      ctx = new C();
-    }
-    /* Safari on an iPad or iPhone also pauses sound as "interrupted" (after the app was left and opened again), so wake it from any state but running */
-    if (ctx.state !== "running" && ctx.resume) { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
-    return ctx;
-  }
-  function tone(f, d, type, vol, when) {
-    const c = ac(); if (!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    const t0 = c.currentTime + (when || 0);
-    o.type = type || "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-    o.connect(g).connect(c.destination);
-    o.start(t0); o.stop(t0 + d + 0.05);
-  }
-  function noise(d, vol, freq) {
-    const c = ac(); if (!c) return;
-    const len = Math.floor(c.sampleRate * d);
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const src = c.createBufferSource(); src.buffer = buf;
-    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = freq || 260;
-    const g = c.createGain(); g.gain.value = vol || 0.4;
-    src.connect(lp).connect(g).connect(c.destination);
-    src.start();
-  }
-  KIT.sfx = {
-    tap: () => tone(520, 0.06, "square", 0.04),
-    place: () => { tone(300, 0.07, "triangle", 0.14); tone(620, 0.05, "square", 0.025, 0.015); },
-    pop: () => { tone(700 + Math.random() * 200, 0.06, "sine", 0.1); },
-    good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.2, "triangle", 0.13, i * 0.09)),
-    bad: () => { tone(240, 0.16, "sine", 0.1); tone(190, 0.22, "sine", 0.09, 0.12); },
-    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.24, "triangle", 0.12, i * 0.11)),
-    rumble: (d) => { noise(d, 0.55, 140); tone(55, d, "sawtooth", 0.05); },
-    crack: () => { noise(0.3, 0.5, 1200); tone(110, 0.2, "square", 0.05); }
-  };
+  /* ---------- Sound ----------
+     All of it is in shared/sounds.js, which every page loads right after this file. */
+  KIT.sfx = {};
+  KIT.soundChanged = () => {};      // a sound switch changed
+  KIT.duck = () => {};              // quieter while words are read aloud
 
   /* ---------- Read aloud (browser speech, works offline on ChromeOS) ---------- */
   KIT.canSpeak = "speechSynthesis" in window;
+  /* The words being read now, or null. Some browsers never say that reading ended, so a slow check looks too. */
+  let saying = null, listen = 0;
+  const said = () => { saying = null; clearInterval(listen); KIT.duck(false); };
   KIT.speak = function (text) {
     if (!KIT.canSpeak) return;
     speechSynthesis.cancel();
@@ -223,9 +189,13 @@
     const v = best(all.filter((x) => x.localService)) || best(all);
     if (v) u.voice = v;
     u.rate = 0.92;
+    clearInterval(listen);
+    saying = u; u.onend = u.onerror = () => { if (saying === u) said(); };   // words that were cut off by newer ones do not count
+    KIT.duck(true);
+    listen = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) said(); }, 1000);
     speechSynthesis.speak(u);
   };
-  KIT.stopSpeaking = () => { if (KIT.canSpeak) speechSynthesis.cancel(); };
+  KIT.stopSpeaking = () => { if (KIT.canSpeak) { speechSynthesis.cancel(); said(); } };
   KIT.plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent; };
 
   /* Screen reader announcements */

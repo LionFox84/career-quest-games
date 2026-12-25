@@ -68,6 +68,14 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .board-btn { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
 .tb-stars { font-weight: 900; color: var(--yellow); font-size: 17px; margin-right: 4px; white-space: nowrap; }
 
+/* The Sound button's switches */
+.sound-menu { position: relative; }
+.sound-btn { white-space: nowrap; }
+.sound-btn::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 9px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sound-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; display: grid; gap: 8px; padding: 12px; background: #FFFDF6; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+.sound-pop[hidden] { display: none; }
+.sound-pop .tb-btn { background: #fff; border-color: var(--ink); color: var(--ink); min-height: 44px; text-align: left; white-space: nowrap; }
+
 /* ---------- Buttons ---------- */
 .btn {
   border: 3px solid var(--ink); background: #fff; border-radius: 14px; padding: 10px 18px;
@@ -262,7 +270,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .teacher p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
 
 /* ---------- Crew ---------- */
-.crew { max-width: 1240px; margin: 0 auto; padding: 18px 24px 24px; }
+.crew:not(.job) { max-width: 1240px; margin: 0 auto; padding: 18px 24px 24px; }   /* a mini game's "job crew" screen fills the window, like every job */
 .crew h1 { margin: 0; font-size: 34px; font-weight: 900; }
 .crew-intro { font-size: 18px; font-weight: 700; color: var(--ink-soft); margin: 4px 0 16px; }
 .crew-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }

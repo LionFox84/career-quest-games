@@ -49,7 +49,7 @@
       h("div", { class: "tb-spacer" }),
       h("div", { class: "tb-stars", id: "tbStars" }),
       KIT.langButton(),
-      KIT.toggleBtn("sound", t("sound")),
+      KIT.soundMenu(),
       KIT.canSpeak ? KIT.toggleBtn("autoRead", t("read_auto")) : null
     );
     KIT.updateTopbar();
@@ -65,9 +65,24 @@
   KIT.toggleBtn = function (key, label) {
     const b = h("button", { type: "button", class: "tb-btn toggle", "aria-pressed": String(!!store.s.settings[key]) });
     const render = () => { b.setAttribute("aria-pressed", String(!!store.s.settings[key])); b.textContent = label + ": " + t(store.s.settings[key] ? "on" : "off"); };
-    b.addEventListener("click", () => { store.s.settings[key] = !store.s.settings[key]; store.save(); render(); if (key === "sound") sfx.tap(); if (key === "autoRead" && !store.s.settings[key]) KIT.stopSpeaking(); });
+    b.addEventListener("click", () => { store.s.settings[key] = !store.s.settings[key]; store.save(); render(); if (key === "sound") sfx.tap(); KIT.soundChanged(); if (key === "autoRead" && !store.s.settings[key]) KIT.stopSpeaking(); });
     render();
     return b;
+  };
+  /* One Sound button that opens the switches, so the bar stays short. Escape or a choice anywhere else closes it. */
+  KIT.soundMenu = function () {
+    const rows = [["sound", "sound_fx"], ["background", "sound_bg"], ["music", "sound_music"]].filter(([key]) => key !== "music" || KIT.hasMusic).map(([key, word]) => KIT.toggleBtn(key, t(word)));
+    const pop = h("div", { class: "sound-pop", id: "soundPop", role: "group", "aria-label": t("sound"), hidden: true }, rows);
+    const b = h("button", { type: "button", class: "tb-btn sound-btn", "aria-expanded": "false", "aria-controls": "soundPop", onclick: () => { sfx.tap(); show(pop.hidden); } }, t("sound"));
+    const box = h("div", { class: "sound-menu" }, b, pop);
+    const away = (e) => { if (!box.isConnected || !box.contains(e.target)) show(false); };
+    const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); show(false); b.focus(); } };
+    function show(open) {
+      pop.hidden = !open; b.setAttribute("aria-expanded", String(open));
+      const on = open ? "addEventListener" : "removeEventListener";
+      document[on]("pointerdown", away, true); document[on]("focusin", away); document[on]("keydown", esc, true);
+    }
+    return box;
   };
   KIT.updateTopbar = function () {
     const st = document.getElementById("tbStars");

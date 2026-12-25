@@ -100,7 +100,7 @@
         walkWith();
         return;
       }
-      sfx.good();
+      sfx.good(); sfx.door();
       clearRoots();
       if (cur.wrong === 0) firstTry++;
       /* Record the word root result for adaptive difficulty (2 wrong doors counts as "shown") */
@@ -128,7 +128,7 @@
         done: (star) => {
           if (star) solved++;
           helped++;
-          world.seat(room);
+          world.seat(room); sfx.chart();
           setTimeout(() => sh.nextButton(t(helped === 5 ? "cr_finish" : "cr_next"), helped === 5 ? done : next), 800);
         }
       });

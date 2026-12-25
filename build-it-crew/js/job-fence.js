@@ -61,7 +61,7 @@
           if (g.dataset.done) return;
           g.dataset.done = "1"; g.classList.add("used"); g.removeAttribute("tabindex");
           pieces.append(art.fencePiece(f, a, b, c, d));
-          sfx.place(); placed++;
+          sfx.hammer(); placed++;
           if (placed === P) setTimeout(ask, 350);
         };
         g._place = place;
@@ -110,7 +110,7 @@
         done: (star) => {
           KIT.bicLight(sh.svg);
           stars[1] = star ? 1 : 0;
-          sh.svg.append(art.fenceAround(f)); sfx.place();
+          sh.svg.append(art.fenceAround(f)); sfx.hammer();
           setTimeout(() => sh.nextButton(t("next"), round3), 1500);
         }
       });
@@ -140,7 +140,7 @@
           KIT.bicLight(sh.svg);
           stars[2] = star ? 1 : 0;
           qLabel.replaceWith(lbl(f, L, Wd / 2, 56, 0, Wd + " " + t("u_ft"), { fill: "#C8F7C5" }));
-          sh.svg.append(art.fenceAround(f)); sfx.place();
+          sh.svg.append(art.fenceAround(f)); sfx.hammer();
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["carpenter"], msg: t("f_done_msg") })), 1500);
         }
       });

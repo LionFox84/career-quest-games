@@ -91,12 +91,14 @@
   /* ---------- Right answers in a row ----------
      Counts answers that were right with no help since the last one. Any hint or shown answer starts it over.
      It only makes the cheer bigger. It never changes stars or levels. Kept while the page is open, not saved. */
+  KIT.bigStreak = (n) => n >= 3 && (n === 3 || n % 5 === 0);   // these get the big cheer, and bells in the chime
+  KIT.onStreak = KIT.onStreak || (() => {});                   // shared/sounds.js: the chime climbs with the count
   KIT.streak = (function () {
     let n = 0, helped = false, last = -1;
     return {
       get n() { return n; },
       miss() { n = 0; helped = true; },
-      right() { if (helped) { helped = false; return n; } return ++n; },
+      right() { if (helped) helped = false; else n++; KIT.onStreak(n); return n; },
       /* A praise line that is never the same twice in a row */
       praise(big) {
         const count = big ? 3 : 8;
@@ -226,7 +228,7 @@
     function cheer() {
       const n = KIT.streak.right();
       KIT.coachMood("happy");
-      const big = n >= 3 && (n === 3 || n % 5 === 0);
+      const big = KIT.bigStreak(n);
       endCheer();
       const pic = KIT.cheerPic, k = pic ? 104 / pic.h : 1, px = (v) => (v * k).toFixed(1) + "px";
       const body = pic

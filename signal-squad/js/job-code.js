@@ -83,7 +83,7 @@
       const words = KIT.ssCode.board(sh.svg, row, t("cd2_send"), n, true);
       const showTotal = () => { words.low.textContent = lv === 0 || over ? t("cd2_total", { s: cur }) : ""; };
       row.bulbs.forEach((b) => {
-        const flip = () => { if (over) return; cur ^= b.value; b.set(cur & b.value); cur & b.value ? sfx.pop() : sfx.tap(); showTotal(); };
+        const flip = () => { if (over) return; cur ^= b.value; b.set(cur & b.value); sfx.light(!!(cur & b.value), b.value); showTotal(); };
         b.g.classList.add("tappable");
         b.g.addEventListener("click", flip);
         KIT.keyActivate(b.g, t("cd_light", { v: b.value }), flip);

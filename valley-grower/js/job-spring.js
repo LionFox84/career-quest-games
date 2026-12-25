@@ -76,7 +76,7 @@
       const { f, field } = setup(d);
       const picker = cropPicker(["almonds", "tomatoes", "grapes"]);
       paintable(field, (row, i) => {
-        if (row.crop !== picker.get()) { field.plant(i, picker.get()); sfx.pop(); }
+        if (row.crop !== picker.get()) { field.plant(i, picker.get()); sfx.plant(); }
       });
       const done = h("button", { type: "button", class: "btn primary big", onclick: check }, t("done_planting"));
       sh.setPrompt(t("sp1_prompt", { a, b, d }));
@@ -196,7 +196,7 @@
       sh.svg.append(art.partLines(f, d, m));
       paintable(field, (row, i, mode) => {
         const m2 = mode || (row.crop ? "remove" : "add");
-        if (m2 === "add" && !row.crop) { field.plant(i, "oranges"); sfx.pop(); }
+        if (m2 === "add" && !row.crop) { field.plant(i, "oranges"); sfx.plant(); }
         if (m2 === "remove" && row.crop) { field.plant(i, null); sfx.tap(); }
         return m2;
       });

@@ -350,7 +350,7 @@
     else if (!MK.spend(c.seed, "seeds")) return broke(c.seed);
     p.crop = k; p.stage = 0; p.wet = false; p.rest = false;
     if (c.tree) p.young = c.tree; else delete p.young;
-    sfx.place(); MK.save(); draw();
+    sfx.plant(); MK.save(); draw();
     /* A young tree needs no water yet, so the water lesson waits for the first crop */
     if (c.tree) { if (once("tree")) MK.say(t("tut_tree")); }
     else if (once("planted")) MK.say(t("tut_water"));
@@ -360,14 +360,14 @@
     const p = F().plots[i], cost = waterCost(p);
     if (!MK.spend(cost, "water")) return broke(cost);
     p.wet = true;
-    sfx.pop(); MK.save(); draw();
+    sfx.water(0.7); MK.save(); draw();
     if (once("watered")) MK.say(t("tut_next"));
   }
   function waterAll() {
     const f = F();
     let done = 0, stuck = 0;
     f.plots.forEach((p) => { if (!thirsty(p)) return; if (MK.spend(waterCost(p), "water")) { p.wet = true; done++; } else stuck = stuck || waterCost(p); });
-    if (done) sfx.pop();
+    if (done) sfx.water(1.4);
     MK.save(); draw();
     if (stuck) broke(stuck);
   }

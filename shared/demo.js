@@ -16,7 +16,7 @@
   const { h, t, store } = KIT;
   const G = window.GAME || null;
   /* Jobs that can start on round 2 or 3 (KIT.demoRound). The others start at the beginning. */
-  const ROUND_JUMP = { fence: 3, tile: 3, house: 2, spring: 3, summer: 3, fall: 3, code: 3, sprite: 3, robot: 3 };
+  const ROUND_JUMP = { fence: 3, tile: 3, house: 2, spring: 3, summer: 3, fall: 3, code: 3, sprite: 3, robot: 3, market: 3, ballpark: 3, fair: 3 };
   /* The short names the game chooser's words use for each game folder (g_bic, g_vg, ...) */
   const SHORT = { "build-it-crew": "bic", "valley-grower": "vg", "signal-squad": "ss", "clinic-rush": "cr" };
 

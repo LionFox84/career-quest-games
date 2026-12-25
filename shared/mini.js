@@ -332,7 +332,7 @@
       h("div", { class: "tb-spacer" }),
       store.miniOpen() ? coinPill(true) : null,
       KIT.langButton(),
-      KIT.toggleBtn("sound", t("sound")),
+      KIT.soundMenu(),
       KIT.canSpeak ? KIT.toggleBtn("autoRead", t("read_auto")) : null].filter(Boolean));
   }
   /* Opened before any career person has been met: say how to open it */
