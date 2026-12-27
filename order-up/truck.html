@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Food Truck</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/mini.css">
+  <link rel="stylesheet" href="../shared/mini-more.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="truck.css">
+  <!-- The warm look, shared by all the games. -->
+  <link rel="stylesheet" href="../shared/warm.css">
+  <link rel="stylesheet" href="../shared/screens.css">
+</head>
+<body class="ou mini warm">
+  <div id="app">
+    <header id="topbar"></header>
+    <main id="screen"></main>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <noscript>This game needs JavaScript turned on.</noscript>
+
+  <!-- My Food Truck, Order Up!'s career mini game. It is its own page so the main game's page does not grow.
+       Its rush, kitchen, and food are the main game's own (js/rush.js, js/kitchen.js, js/scene-truck.js).
+       Plain script tags (no build step) so it runs by opening this file. -->
+  <script src="../shared/strings.js"></script>
+  <script src="../shared/strings-mini.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/strings-shifts.js"></script>
+  <script src="js/strings-truck.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/core.js"></script>
+  <script src="../shared/sounds.js"></script>
+  <script src="../shared/portrait.js"></script>
+  <script src="../shared/art.js"></script>
+  <script src="js/pics-ou.js"></script>
+  <script src="js/art-ou.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="js/coach-cheer.js"></script>
+  <script src="../shared/three.min.js"></script>
+  <script src="../shared/vg3d.js"></script>
+  <script src="../shared/clay-kit.js"></script>
+  <script src="../shared/clay-farm.js"></script>
+  <script src="../shared/kk/kaykit-lite.js"></script>
+  <script src="../shared/kk/kk-rig.js"></script>
+  <script src="../shared/kk/kk-gear.js"></script>
+  <script src="../shared/kk/cast.js"></script>
+  <script src="../shared/shell.js"></script>
+  <script src="../shared/mini.js"></script>
+  <script src="../shared/pics-people.js"></script>
+  <script src="../shared/mini-more.js"></script>
+  <script src="js/scene-truck.js"></script>
+  <script src="js/life-ou.js"></script>
+  <script src="js/truck-yard.js"></script>
+  <script src="js/kitchen.js"></script>
+  <script src="js/rush.js"></script>
+  <script src="js/ask.js"></script>
+  <script src="js/truck.js"></script>
+  <script src="../shared/demo.js"></script>
+  <script>KIT.mini.start();</script>
+</body>
+</html>

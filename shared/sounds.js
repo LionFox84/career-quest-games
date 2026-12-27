@@ -5,7 +5,8 @@
      2. KIT.sfx            sound effects. Each one is fn(e, t, ...): e is the player, t is when to start
      3. BACK               background sound. KIT.background("port") changes it for one screen, KIT.background() goes back to
                            the game's own (GAME.background in the game's js/game.js)
-     4. KIT.music(file)    a tune that repeats. Only the Career Phone has one, hub/theme.js
+     4. The theme tune     shared/theme.js. KIT.inPlace(false) plays it while the student is choosing, and no background is
+                           heard. KIT.inPlace(true) stops it and lets the background play. KIT.go in shared/shell.js calls it
      5. Quieter while words are read aloud: KIT.duck(true or false), called by KIT.speak in shared/core.js
    Rules: a sound is never the only signal, nothing plays while the page is hidden, and each kind follows its own switch in
    the Sound menu (settings.sound for effects, settings.background for background sound, settings.music for music). */
@@ -278,6 +279,18 @@
   /* A pen checks off a chart, then three bells. It waits for the right-answer chime to finish */
   F.chart = (e, t) => { t += 0.6; const b = e.bus(0.18, { wet: 0.3 }); e.air(b, t, 0.08, { f: 3000, to: 2200, q: 1.4, vol: 0.5, a: 0.02 }); e.air(b, t + 0.12, 0.17, { f: 2300, to: 4600, q: 1.4, vol: 0.6, a: 0.04 }); e.struck(b, t + 0.42, 300, WOOD, 0.4); [77, 81, 84].forEach((m, i) => bell(e, b, t + 0.48 + i * 0.12, m, 0.42, 0.9)); };
 
+  /* Order Up! */
+  /* Food goes on a hot grill or pan: one hiss that dies down, with small spits of oil */
+  F.sizzle = (e, t) => { const b = e.bus(0.12, { wet: 0.12 }); e.air(b, t, 0.95, { type: "highpass", f: 3400, to: 2500, vol: 0.55, a: 0.03 }); e.air(b, t, 0.5, { f: 1500, q: 0.6, vol: 0.3, a: 0.02, pink: true }); for (let k = 0; k < 9; k++) e.air(b, t + rnd(0.08, 0.85), 0.012, { f: rnd(2600, 5200), q: 2, vol: rnd(0.3, 0.7) }); };
+  /* The blender runs for a moment and spins down */
+  F.whirr = (e, t) => { const b = e.bus(0.14, { wet: 0.15 }); [1, 2.02, 3].forEach((m, i) => { const s = e.tone(b, t, 118 * m, 0.95, { type: "sawtooth", vol: 0.3 / (i + 1), a: 0.08, hold: 0.55, lp: 1500 }); s.frequency.linearRampToValueAtTime(205 * m, t + 0.18); s.frequency.setValueAtTime(205 * m, t + 0.62); s.frequency.linearRampToValueAtTime(90 * m, t + 1); }); e.air(b, t, 0.8, { f: 1900, q: 0.8, vol: 0.25, a: 0.08 }); };
+  /* A pizza slides onto the stone */
+  F.oven = (e, t) => { const b = e.bus(0.17, { wet: 0.25 }); e.air(b, t, 0.24, { f: 900, to: 520, q: 0.9, vol: 0.6, a: 0.05 }); e.struck(b, t + 0.25, 210, WOOD, 0.7); e.air(b, t + 0.3, 0.7, { type: "lowpass", f: 420, vol: 0.5, a: 0.2, pink: true }); };
+  /* The food truck pulls away, and then rolls up and stops */
+  F.drive = (e, t) => { const b = e.bus(0.085, { wet: 0.2 }); [[0, 1, 62, 118, 0.6], [1.15, 1.45, 112, 54, 0.6]].forEach(([x, d, f, to, vol]) => { [1, 2.01, 3.02].forEach((m, i) => e.tone(b, t + x, f * m, d, { type: "sawtooth", to: to * m, vol: vol / (i + 1), a: 0.18, hold: d * 0.6, lp: 620 })); e.air(b, t + x, d, { f: 420, q: 0.6, vol: 0.4, a: 0.2, pink: true }); }); e.air(b, t + 2.55, 0.22, { type: "highpass", f: 3000, vol: 0.35, a: 0.02 }); };
+  /* "Order up!": two taps on a counter bell */
+  F.orderup = (e, t) => { const b = e.bus(0.13, { wet: 0.3 }); [0, 0.16].forEach((x, i) => { bell(e, b, t + x, 93, i ? 0.75 : 0.5, 0.8); e.air(b, t + x, 0.008, { f: 5200, vol: 0.25 }); }); };
+
   /* Everything goes through one of three volume knobs, so all can drop while words are read aloud */
   let knobs = null, fx = null, talking = false;
   const QUIET = { sound: 0.5, background: 0.2, music: 0.2 };
@@ -326,7 +339,8 @@
     (e, b, t) => { e.tone(b, t, 2350, 0.22, { to: 2900, vol: 0.3, a: 0.04 }); e.tone(b, t + 0.3, 2250, 0.34, { to: 2100, vol: 0.32, a: 0.04 }); },
     (e, b, t) => { [2700, 3200, 2900, 3600].forEach((f, k) => e.tone(b, t + k * 0.12, f, 0.1, { to: f * rnd(0.85, 1.2), vol: 0.26, a: 0.015 })); }
   ];
-  const birds = (e, vol, gap, first) => { const spots = [-0.7, -0.25, 0.3, 0.75].map((pan, i) => e.bus(vol * (i % 2 ? 0.6 : 1), { pan, wet: 0.6, space: "hall" })); return now_then(gap, first, (t) => { const i = Math.floor(rnd(0, 4)); BIRDS[i](e, spots[i], t); if (Math.random() < 0.4) BIRDS[i](e, spots[i], t + rnd(0.7, 1.1)); }); };
+  /* near: no echo, and no bird that says the same thing twice in a row, which sounds like one */
+  const birds = (e, vol, gap, first, near) => { const spots = [-0.7, -0.25, 0.3, 0.75].map((pan, i) => e.bus(vol * (i % 2 ? 0.6 : 1), { pan, wet: near ? 0 : 0.6, space: "hall" })); return now_then(gap, first, (t) => { const i = Math.floor(rnd(0, 4)); BIRDS[i](e, spots[i], t); if (!near && Math.random() < 0.4) BIRDS[i](e, spots[i], t + rnd(0.7, 1.1)); }); };
   const cluck = (e, b, t, long) => { const f = rnd(430, 520), d = long ? 0.28 : 0.07; [1, 2.1].forEach((m, i) => e.tone(b, t, f * m, d, { type: "sawtooth", to: f * m * (long ? 1.35 : 0.72), vol: 0.32 / (i + 1), a: long ? 0.05 : 0.008, lp: 1700, q: 3 })); };
   const hens = (e) => { const b = e.bus(0.085, { pan: 0.45, wet: 0.2 }); return now_then([5, 10], 2.2, (t) => { const n = Math.round(rnd(2, 5)); for (let k = 0; k < n; k++) cluck(e, b, t + k * rnd(0.2, 0.26), false); if (Math.random() < 0.5) cluck(e, b, t + n * 0.25, true); }); };
 
@@ -358,29 +372,111 @@
       now_then([8, 13], 5, (t) => { for (let k = 0; k < 6; k++) { e.struck(hall, t + k * 0.52, 190, WOOD, 0.35 + 0.08 * k); e.air(hall, t + k * 0.52, 0.03, { f: 800, vol: 0.2 }); } }));
   };
 
+  /* Plays everything in a list once, in a mixed order, before anything comes back */
+  const in_turn = (list) => { let left = []; return (...a) => { if (!left.length) left = [...list].sort(() => Math.random() - 0.5); left.pop()(...a); }; };
+
+  /* Order Up!'s three places. Chris took out the people talking, the claps, the crates, and the music box, and then the
+     echo on the birds (2026-12-26) */
+  L.market = (e) => birds(e, 0.045, [2, 5], 0.6, true);
+
+  /* The ballpark's organ, far away, and nothing else. Each tune is a list of [piano keys, when, how long], counted in
+     beats, after the length of one beat in seconds. Two are old songs that anyone may use: "Take Me Out to the Ball Game"
+     (1908) and "Shave and a Haircut" (1899). The rest were written for this game. */
+  const ORGAN = [
+    [0.24, [[60], 0, 1], [[64], 1, 1], [[67], 2, 1], [[72], 3, 1], [[67], 4, 1], [[72], 5, 3]],
+    [0.27, [[60], 0, 2], [[72], 2, 1], [[69], 3, 1], [[67], 4, 1], [[64], 5, 1], [[67], 6, 3], [[62], 9, 3], [[60], 12, 2], [[72], 14, 1], [[69], 15, 1], [[67], 16, 1], [[64], 17, 1], [[67], 18, 4]],
+    [0.2, [[67, 72], 0, 2], [[67], 2, 1], [[67], 3, 1], [[69], 4, 2], [[67], 6, 2], [[71, 74], 10, 2], [[72, 76], 12, 3]],
+    /* Climbs a step at a time, faster and faster */
+    [0.1, [[60, 64], 0, 4], [[61, 65], 5, 4], [[62, 66], 10, 3], [[63, 67], 14, 3], [[64, 68], 18, 2], [[65, 69], 21, 2], [[66, 70], 24, 1.5], [[67, 71], 26, 1.5], [[68, 72], 28, 1.5], [[69, 73], 30, 1.5], [[67, 72, 76], 32, 9]],
+    /* Two slow, three quick, and then the same a little higher */
+    [0.2, [[60, 64, 67], 0, 1.4], [[60, 64, 67], 2, 1.4], [[60, 64, 67], 4, 0.8], [[60, 64, 67], 5, 0.8], [[60, 64, 67], 6, 1.4], [[62, 65, 69], 9, 1.4], [[62, 65, 69], 11, 1.4], [[62, 65, 69], 13, 0.8], [[62, 65, 69], 14, 0.8], [[64, 67, 72], 15, 3]],
+    /* Low and high by turns, with a run up to the end */
+    [0.19, [[48], 0, 1], [[64, 67], 1, 1], [[55], 2, 1], [[64, 67], 3, 1], [[53], 4, 1], [[65, 69], 5, 1], [[55], 6, 1], [[65, 71], 7, 1], [[67], 8, 1], [[69], 9, 1], [[71], 10, 1], [[72], 11, 1], [[74], 12, 1], [[64, 67, 76], 13, 1], [[64, 67, 72], 15, 3]]
+  ];
+  L.ballpark = (e) => {
+    const organ = e.bus(0.028, { pan: 0.4, wet: 0.9, space: "hall" });
+    /* All six fit in the ballpark's longer loop, once each */
+    return now_then([11.8, 12.1], 2, in_turn(ORGAN.map(([beat, ...notes]) => (t) => notes.forEach(([keys, at, long]) => keys.forEach((m) => [1, 2].forEach((x) => {
+      const d = long * beat; e.tone(organ, t + at * beat, hz(m) * x, d * 0.84, { type: "triangle", vol: 0.4 / x / Math.sqrt(keys.length), a: 0.02, hold: d * 0.5 });
+    }))))));
+  };
+
+  /* The fair's organ tunes, in simple versions: one line of tune over a few low notes. All three are old enough that anyone
+     may use them. tune: [piano key, beats], with 0 for a rest. low: the piano keys under each beat. end: the last chord */
+  const CHORDS = { G: [55, 59, 62], C: [48, 64, 67], D7: [50, 60, 66], F: [53, 60, 69], G7: [55, 59, 65], Am: [57, 60, 64] };
+  const waltz = (bars) => bars.split(" ").flatMap((name) => { const [one, ...rest] = CHORDS[name]; return [[one], rest, rest]; });
+  const FAIR = [
+    /* "Entry of the Gladiators," the circus march by Julius Fučík (1897), twice through */
+    { beat: 0.25, times: 2,
+      tune: [[79, 1], [78, 1], [77, 0.5], [78, 0.5], [77, 0.5], [76, 0.5], [75, 1], [74, 1], [73, 1], [74, 1],
+        [76, 1], [75, 1], [74, 0.5], [75, 0.5], [74, 0.5], [73, 0.5], [72, 1], [71, 1], [70, 1], [71, 1],
+        [74, 1], [72, 0.5], [72, 0.5], [68, 1], [69, 1], [74, 1], [72, 0.5], [72, 0.5], [68, 1], [69, 1],
+        [66, 0.5], [67, 0.5], [68, 0.5], [69, 0.5], [70, 0.5], [71, 0.5], [72, 0.5], [73, 0.5], [74, 0.5], [75, 0.5], [76, 0.5], [77, 0.5], [76, 1], [74, 1]],
+      low: [55, 59, 50, 59, 55, 59, 50, 59, 55, 59, 50, 59, 55, 59, 50, 59, 57, 60, 50, 60, 57, 60, 50, 60, 60, 59, 57, 55, 54, 52, 50, 50].map((m) => [m]),
+      end: [55, 71, 79] },
+    /* "Over the Waves," the trapeze waltz, by Juventino Rosas of Mexico (1888) */
+    { beat: 0.25, times: 1,
+      tune: [[71, 3], [70, 1], [71, 1], [74, 1], [79, 4], [78, 1], [79, 1], [81, 1], [79, 1], [78, 1], [79, 1], [71, 1], [74, 1], [78, 3], [0, 3],
+        [72, 3], [71, 1], [72, 1], [74, 1], [78, 4], [77, 1], [78, 1], [79, 1], [78, 1], [77, 1], [78, 1], [72, 1], [78, 1], [71, 3], [0, 3]],
+      low: waltz("G G G G G G D7 D7 Am Am D7 D7 D7 D7 G G"),
+      end: [55, 71, 79] },
+    /* "Daisy Bell," the bicycle song, by Harry Dacre (1892), with a short ending of its own */
+    { beat: 0.25, times: 1,
+      tune: [[79, 3], [76, 3], [72, 3], [67, 3], [69, 1], [71, 1], [72, 1], [69, 2], [72, 1], [67, 5], [0, 1],
+        [74, 3], [79, 3], [76, 3], [72, 3], [69, 1], [71, 1], [72, 1], [74, 2], [76, 1], [74, 5], [0, 1]],
+      low: waltz("C C C C F F C C G7 G7 C C D7 D7 G7 G7"),
+      end: [48, 64, 72] }
+  ];
+  const organ = (e, b, { beat, times, tune, low, end }) => (t0) => {
+    const pipe = (t, m, d, vol) => { e.tone(b, t, hz(m), d, { type: "triangle", vol, a: 0.018, hold: d * 0.55 }); e.tone(b, t, hz(m) * 2, d, { vol: vol * 0.35, a: 0.018, hold: d * 0.55 }); };
+    let t = t0;
+    for (let k = 0; k < times; k++) {
+      low.forEach((keys, i) => keys.forEach((m) => pipe(t + i * beat, m, beat * 0.5, (keys.length > 1 ? 0.1 : i % 2 && times > 1 ? 0.14 : 0.22))));
+      tune.forEach(([m, n]) => { if (m) pipe(t, m, n * beat * 0.82, 0.4); t += n * beat; });
+    }
+    end.forEach((m, i) => pipe(t, m, beat * 3, i === end.length - 1 ? 0.4 : 0.2));
+  };
+
+  /* One organ tune at a time, each once before any comes back. In the quiet after it, birds, and one carnival game at a
+     time: a prize wheel, a strongman bell, a ring toss, bottles knocked down, and a winner's bell */
+  L.fair = (e) => {
+    const at = (vol, pan) => e.bus(vol, { pan, wet: 0.12 }), wheel = at(0.026, -0.5), tower = at(0.011, 0.55), rings = at(0.018, -0.15), stand = at(0.021, 0.25), prize = at(0.012, -0.4);
+    const ding = (b, t, m, vol, len) => bell(e, b, t, m, vol, len), band = e.bus(0.0155, { pan: -0.2, wet: 0.2 });
+    const games = in_turn([
+      (t) => { let w = 0; for (let k = 0; k < 17; k++) { e.struck(wheel, t + w, 880, WOOD, 0.6); w += 0.055 + 0.0009 * k * k; } ding(prize, t + w + 0.15, 91, 0.7, 0.8); },
+      (t) => { e.struck(stand, t, 130, WOOD, 0.9, 1.5); e.tone(tower, t + 0.08, 330, 0.42, { to: 1300, vol: 0.22, a: 0.03 }); ding(tower, t + 0.55, 88, 1, 1.5); },
+      (t) => { const n = Math.round(rnd(3, 5)); let w = 0; for (let k = 0; k < n; k++) { e.struck(rings, t + w, rnd(2100, 2900), TILE, 0.8 - 0.13 * k, 1.6); e.struck(rings, t + w, 1650, METAL, 0.25); w += 0.24 - 0.035 * k; } },
+      (t) => { e.struck(stand, t, 210, WOOD, 0.9, 1.4); for (let k = 0; k < 6; k++) e.struck(stand, t + 0.09 + k * rnd(0.06, 0.1), rnd(320, 620), WOOD, 0.55 - 0.05 * k, 1.2); },
+      (t) => [0, 0.17, 0.34].forEach((x, k) => ding(prize, t + x, 86, k === 2 ? 1 : 0.7, 0.9))
+    ]);
+    return all(now_then([36, 36], 1, in_turn(FAIR.map((song) => organ(e, band, song)))), birds(e, 0.045, [6, 10], 3.5, true),
+      now_then([3.6, 5.2], 19, (t) => { if (t % 36 > 18.5 && t % 36 < 34) games(t); }));
+  };
+
   /* ---------- Playing the background ----------
-     A background is worked out once into LOOP seconds of sound and then repeats, which costs a student's laptop almost
-     nothing while it plays. What still rings at the end is mixed into the start, so the repeat has no seam.
+     A background is worked out once into LOOP seconds of sound (LONG for the ones that need more) and then repeats,
+     which costs a student's laptop almost nothing while it plays. What still rings at the end is mixed into the start, so the repeat has no seam.
      How loud each one plays was set by measuring it, well under the effects. */
-  const LOOP = 48, TAIL = 8, LEVEL = { farm: 3.71, yard: 3.83, port: 1.15, computer: 1.3, clinic: 4.85 };
+  const LOOP = 48, LONG = { ballpark: 72, fair: 108 }, TAIL = 8, LEVEL = { farm: 3.71, yard: 3.83, port: 1.15, computer: 1.3, clinic: 4.85, market: 4.5, ballpark: 2.6, fair: 4.5 };
   const made = {};
   function make(name) {
     const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const loop = LONG[name] || LOOP;
     let c;
-    try { c = new C(2, 22050 * (LOOP + TAIL), 22050); } catch (e) { c = new C(2, 44100 * (LOOP + TAIL), 44100); }   // older Safari has no 22050
+    try { c = new C(2, 22050 * (loop + TAIL), 22050); } catch (e) { c = new C(2, 44100 * (loop + TAIL), 44100); }   // older Safari has no 22050
     const g = c.createGain(); g.gain.value = LEVEL[name]; g.connect(c.destination);
-    L[name](player(c, g))(0, LOOP);
+    L[name](player(c, g))(0, loop);
     return new Promise((ok) => { c.oncomplete = (ev) => ok(ev.renderedBuffer); c.startRendering(); }).then((all) => {
-      const n = LOOP * all.sampleRate, b = c.createBuffer(2, n, all.sampleRate);
+      const n = loop * all.sampleRate, b = c.createBuffer(2, n, all.sampleRate);
       for (let ch = 0; ch < 2; ch++) { const from = all.getChannelData(ch), to = b.getChannelData(ch); to.set(from.subarray(0, n)); for (let i = n; i < from.length; i++) to[i - n] += from[i]; }
       return b;
     });
   }
 
   const home = KIT.GAME.background || null;
-  let want = home, on = null, awake = false;
+  let want = home, on = null, awake = false, inside = false;   // inside: the student is in a job or a mini game, not choosing one
   function tune() {
-    const name = awake && KIT.store.s.settings.background ? want : null;
+    const name = awake && inside && KIT.store.s.settings.background ? want : null;
     if (on && on.name === name) return;
     if (on) { const old = on; on = null; old.stop(); }
     const ctx = name && audio("background");
@@ -395,36 +491,46 @@
   }
   KIT.background = (name) => { want = name || home; tune(); };
 
-  /* ---------- Music ----------
-     A tune is a recording in its own file, which is loaded the first time it plays. The file has a little extra sound at
-     both ends, so the repeat points are inside it and there is no gap. */
+  /* ---------- The theme tune ----------
+     It plays on the Career Phone and on the screens for choosing in each game. It is a recording in its own file, which is
+     loaded the first time it plays. The file has a little extra sound at both ends, so the repeat points are inside it and
+     there is no gap. */
   KIT.songs = {};
-  const load = (file) => new Promise((ok, no) => {
-    const el = document.createElement("script"); el.src = file; el.onerror = no;
-    el.onload = () => ok(KIT.songs[file]);
+  const THEME = document.currentScript.src.replace(/sounds\.js.*$/, "theme.js"), KEEP = "cteGames.tune";
+  let ready = null, playing = null;
+  const load = (ctx) => new Promise((ok, no) => {
+    const el = document.createElement("script"); el.src = THEME; el.onload = ok; el.onerror = no;
     document.head.append(el);
-  });
-  let song = null, playing = null;
-  const ready = {};
+  }).then(() => decode(ctx, KIT.songs.theme.mp3)).then((buf) => ({ s: KIT.songs.theme, buf }));
+  /* From the Career Phone to a game and back is a new page. The tune goes on from where it was, if that was a moment ago */
+  let left = null;
+  try { left = JSON.parse(sessionStorage.getItem(KEEP)); sessionStorage.removeItem(KEEP); } catch (e) {}
+  if (left && !(Math.abs(Date.now() - left.when) < 15000)) left = null;
+  window.addEventListener("pagehide", () => { if (playing && playing.src) try { sessionStorage.setItem(KEEP, JSON.stringify({ at: playing.at(), when: Date.now() })); } catch (e) {} });
   function music() {
-    const file = awake && KIT.store.s.settings.music ? song : null;
-    if (playing && playing.file === file) return;
-    if (playing) { const old = playing; playing = null; old.stop(); }
-    const ctx = file && audio("music");
+    const yes = awake && !inside && KIT.store.s.settings.music;
+    if (!!playing === !!yes) return;
+    if (playing) { const old = playing; playing = null; old.stop(); return; }
+    const ctx = audio("music");
     if (!ctx) return;
-    const g = ctx.createGain(), me = (playing = { file, src: null, stop() { fade(g, 0, 0.5); setTimeout(() => { if (me.src) me.src.stop(); g.disconnect(); }, 600); } });
+    const g = ctx.createGain(), me = (playing = { src: null, stop() { fade(g, 0, 0.5); setTimeout(() => { if (me.src) me.src.stop(); g.disconnect(); }, 600); } });
     g.gain.value = 0; g.connect(knobs.music);
-    ready[file] = ready[file] || load(file).then((s) => decode(ctx, s.mp3).then((buf) => ({ s, buf })));
-    ready[file].then(({ s, buf }) => {
+    ready = ready || load(ctx);
+    ready.then(({ s, buf }) => {
       if (playing !== me) return;
-      const src = (me.src = ctx.createBufferSource()); src.buffer = buf; src.loop = true; src.loopStart = s.start; src.loopEnd = s.start + s.length;
-      src.connect(g); src.start(0, s.start); fade(g, s.volume, 0.4);
+      const src = (me.src = ctx.createBufferSource()), from = left ? left.at % s.length : 0, t0 = ctx.currentTime; left = null;
+      me.at = () => (from + ctx.currentTime - t0) % s.length;
+      src.buffer = buf; src.loop = true; src.loopStart = s.start; src.loopEnd = s.start + s.length;
+      src.connect(g); src.start(0, s.start + from); fade(g, s.volume, 0.4);
     }, () => {});   // no music is fine, the page works without it
   }
-  KIT.music = (file) => { song = file || null; KIT.hasMusic = !!song; music(); };
+  KIT.inPlace = (yes) => { inside = yes; tune(); music(); };
 
   KIT.soundChanged = () => { tune(); music(); };   // a switch in the Sound menu changed
   /* Browsers allow sound only after the student does something on the page */
   const wake = () => { ["pointerdown", "keydown"].forEach((k) => document.removeEventListener(k, wake, true)); setTimeout(() => { awake = true; tune(); music(); }, 400); };
   ["pointerdown", "keydown"].forEach((k) => document.addEventListener(k, wake, true));
+  /* After a page where the tune was playing, most browsers let the next page play right away. If this one does not, the tune
+     waits for a tap or a key as usual. */
+  if (left) setTimeout(() => { const ctx = !awake && !inside && audio("music"); if (ctx) setTimeout(() => { if (ctx.state === "running") { awake = true; tune(); music(); } }, 200); }, 0);
 })();

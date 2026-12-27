@@ -259,6 +259,34 @@
     if (next) next.focus({ preventScroll: true });
   };
 
+  /* ---------- An accidental second click ----------
+     One rule for every game (Chris, 2026-12-26): for half a second after a click, another click in the same place counts only
+     if the same button is still there. So a double click on Next never answers the question that comes after it, and a double
+     click on an X never presses what was under the window. A button drawn again in the same place with the same look, such
+     as a + that redraws its row, is the same button. Yellow buttons and Next are always new ones, because they go on.
+     Holding Enter down does not press a button that was not there when the key went down either.
+     A choice that stays on the screen but changes its meaning (a number pad's Check, a plate in a kitchen) looks at
+     KIT.SECOND_CLICK by itself. */
+  KIT.SECOND_CLICK = 500;
+  (function () {
+    const sel = 'button, a[href], [role="button"], input, .ou-spot';
+    let last = null, held = null;
+    const look = (el) => { const r = el.getBoundingClientRect(); return { el, x: r.left, y: r.top, w: r.width, h: r.height, cls: (el.getAttribute("class") || "").split(" ")[0] }; };
+    const same = (a, b) => a.el === b.el || (a.cls === b.cls && !b.el.matches(".primary, .next") && Math.abs(a.x - b.x) < 3 && Math.abs(a.y - b.y) < 3 && Math.abs(a.w - b.w) < 3 && Math.abs(a.h - b.h) < 3);
+    document.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
+      const el = e.target.closest && e.target.closest(sel), now = performance.now(), keys = e.detail === 0;
+      const near = last && now - last.at < KIT.SECOND_CLICK && last.keys === keys && (keys || Math.hypot(e.clientX - last.cx, e.clientY - last.cy) < 24);
+      if (near && el && !same(last.look, look(el))) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      if (el) last = { at: now, cx: e.clientX, cy: e.clientY, keys, look: look(el) };
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (!e.repeat) { held = document.activeElement; return; }
+      if (document.activeElement !== held && document.activeElement && document.activeElement.matches(sel)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  })();
+
   /* Make an SVG element act like a button for keyboard users */
   KIT.keyActivate = function (el, label, fn) {
     el.setAttribute("tabindex", "0");

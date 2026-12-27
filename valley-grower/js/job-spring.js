@@ -100,7 +100,7 @@
           reveal: t("sp1_reveal", { d, a, b, g }), example: () => EX.rest(),
           good: t("sp1_good", { g, d }),
           done: (star) => {
-            stars[0] = star ? 1 : 0;
+            stars[0] = sh.star(0, star);
             // Line rows up (almonds, tomatoes, grapes) so equal groups line up with the grapes
             const arrange = () => { for (let i = 0; i < d; i++) field.plant(i, i < a ? "almonds" : i < a + b ? "tomatoes" : "grapes"); };
             setTimeout(() => offerReduce({ f, n: g, d, what: t("what_grapes"), arrange, next: round2 }), 700);
@@ -131,7 +131,7 @@
         reveal: t(k3 + "_reveal", v), example: () => EX.add(!!r),
         good: t(k3 + "_good", v),
         done: (star) => {
-          stars[1] = star ? 1 : 0;
+          stars[1] = sh.star(1, star);
           tags.remove();
           sh.svg.append(art.fracBracket(f, 0, sum, sum + "/" + d, "#2E7D32"));
           setTimeout(() => offerReduce({ f, n: sum, d, what: t(r ? "what_veg3" : "what_veg"), next: round3 }), 800);
@@ -219,7 +219,7 @@
           reveal: t("sp3_reveal", { n, per, k, m, d }), example: () => EX.equiv(),
           good: t("sp3_good", { n, m, k, d }),
           done: (star) => {
-            stars[2] = star ? 1 : 0;
+            stars[2] = sh.star(2, star);
             setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["farmer"], msg: t("sp_done_msg") })), 800);
           }
         });

@@ -52,7 +52,7 @@
         reveal: t("h_area_reveal", { l: L, w: W, a: A }),
         example: () => { const l = KIT.ri(3, 6), w = KIT.ri(2, 4); return KIT.example(t("rb_area_prompt", { w: l, h: w }), "h_area_reveal", { l, w }, "a", l * w, { unit: t("u_sqft") }); },
         done: (star) => {
-          areaStar = star ? 1 : 0;
+          areaStar = sh.star(0, star);
           const go = () => {
             if (A < MIN_AREA) { sfx.bad(); design(); sh.setFeedback(t("h_too_small", { a: A }), "hint"); return; }
             const base = P * WALL + A * FLOOR;
@@ -194,7 +194,8 @@
       sh.setPrompt(t("h_pass_coach"));
       /* In 3D the crew cheers beside the house (cheer-bic.js), so the coach's cheer over the scene is skipped */
       sh.setFeedback(t("h_pass"), "good", { quiet: !!(KIT.vg3d && KIT.vg3d.stage) });
-      const starTests = tests <= 3 ? 1 : 0;
+      const starTests = sh.star(1, tests <= 3);
+      sh.star(2, true);
       sh.nextButton(t("continue"), () => sh.finish({
         stars: [areaStar, starTests, 1],
         unlocks: ["engineer", "welder"],

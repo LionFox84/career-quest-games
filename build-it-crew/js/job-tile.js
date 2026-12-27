@@ -49,7 +49,7 @@
           reveal: t("t1_reveal", { w: W, h: H, a: A }), example: () => KIT.bicEx.area("t1_reveal", "u_sqft"),
           good: t("t1_good", { a: A }),
           done: (star) => {
-            stars[0] = star ? 1 : 0;
+            stars[0] = sh.star(0, star);
             sh.svg.append(lbl(f, W / 2, 0, 0, -40, W + " " + t("u_ft")), lbl(f, 0, H / 2, -58, 0, H + " " + t("u_ft")));
             setTimeout(() => sh.nextButton(t("next"), round2), 700);
           }
@@ -77,7 +77,7 @@
         reveal: t("t2_reveal", { w: W, h: H, a: A }), example: () => KIT.bicEx.area(),
         good: t("t2_good", { w: W, h: H, a: A }),
         done: (star) => {
-          stars[1] = star ? 1 : 0;
+          stars[1] = sh.star(1, star);
           sweep(tiles, f, 1, 1, W, H);
           setTimeout(() => sh.nextButton(t("next"), round3), 1300);
         }
@@ -98,7 +98,7 @@
         reveal: t("t3_reveal", { w, a: A, l: L }), example: () => KIT.bicEx.len(),
         good: t("t3_good", { w, a: A, l: L }),
         done: (star) => {
-          stars[2] = star ? 1 : 0;
+          stars[2] = sh.star(2, star);
           const r = draw(true);
           sweep(r.tiles, r.f, 1, 0, L, w);
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["designer"], msg: t("t_done_msg") })), 1400);

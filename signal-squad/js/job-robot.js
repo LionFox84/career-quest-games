@@ -237,7 +237,7 @@
         /* The coach's bubble goes back to the job, so an old hint does not stay beside the good news */
         if (ok) { sfx.good(); sh.setPrompt(t(debug ? "rb2_prompt" : "rb1_prompt")); sh.setFeedback(t(debug ? "rb2_good" : (prog.length <= m.path.length ? "rb1_good_best" : "rb1_good"), { n: prog.length, k: m.path.length }), "good"); }
         AD.report(sh, "robot", result);
-        stars[debug ? 1 : 0] = ok ? 1 : 0;
+        stars[debug ? 1 : 0] = sh.star(debug ? 1 : 0, ok);
         pad.remove();
         setTimeout(() => {
           const b = h("button", { type: "button", class: "btn primary big next", onclick: () => { sfx.tap(); debug ? round3() : coding(true); } }, t("next"));
@@ -262,7 +262,7 @@
         hints: [t(p.round ? "rb3_h1_round" : "rb3_h1", v), t("rb3_h2", v)], reveal: t("rb3_reveal", v), good: t("rb3_good", v),
         example: batteryExample,
         done: (star) => {
-          stars[2] = star ? 1 : 0;
+          stars[2] = sh.star(2, star);
           let i = 0, pos = p.m.start.slice();
           timer = setInterval(() => {
             if (i >= p.m.path.length) { clearInterval(timer); view.win(); return; }

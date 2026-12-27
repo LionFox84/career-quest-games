@@ -45,7 +45,7 @@
 
       function ask() { sh.setPrompt(t("su1_prompt_intro") + t("su1_q_" + order[step])); }
       function finishRound() {
-        stars[0] = mistakes <= 2 ? 1 : 0;
+        stars[0] = sh.star(0, mistakes <= 2);
         sh.setPrompt(t("su1_done"));
         setTimeout(() => sh.nextButton(t("next"), round2), 600);
       }
@@ -84,7 +84,7 @@
           sh.setFeedback("");
           next++;
           if (next === 5) {
-            stars[1] = mistakes <= 2 ? 1 : 0;
+            stars[1] = sh.star(1, mistakes <= 2);
             sh.setFeedback(t("su2_good"), "good");
             setTimeout(() => sh.nextButton(t("next"), round3), 900);
           }
@@ -112,7 +112,7 @@
         reveal: t("su3_reveal", { t: total, e, r }), example: () => KIT.vgEx.share(),
         good: t("su3_good", { t: total, e, r }),
         done: (star) => {
-          stars[2] = star ? 1 : 0;
+          stars[2] = sh.star(2, star);
           const fast = KIT.reducedMotion();
           wr.rows.slice(0, r).forEach((row, i) => setTimeout(() => { row.classList.add("wet"); }, fast ? 0 : i * 90));
           setTimeout(() => sfx.water(Math.max(1.2, r * 0.09 + 0.5)), 450);   // after the right-answer chime

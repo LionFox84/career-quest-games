@@ -95,6 +95,7 @@
         answer: a.answer, unit: a.unit, track: a.track, hints: a.hints, reveal: a.reveal, good: a.good, example: a.example,
         done: (star) => {
           if (star) solved++;
+          [2, 4, 5].forEach((n, i) => sh.star(i, solved >= n));
           helped++;
           world.finish(room); sfx.chart();
           setTimeout(() => sh.nextButton(t(helped === 5 ? "cr_finish" : "cr_next"), helped === 5 ? done : walk), 800);
@@ -104,7 +105,7 @@
 
     function done() {
       sh.finish({
-        stars: [solved >= 2 ? 1 : 0, solved >= 4 ? 1 : 0, solved >= 5 ? 1 : 0],
+        stars: [2, 4, 5].map((n) => (solved >= n ? 1 : 0)),
         unlocks: KIT.GAME.careers.filter((c) => c.job === "morning").map((c) => c.id),
         msg: t("cr_done_msg", { n: solved, seed })
       });

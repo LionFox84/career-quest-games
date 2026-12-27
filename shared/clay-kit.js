@@ -236,10 +236,12 @@
   };
   /* A round shape turned on a wheel. rows: [[radius, height], ...] from the top down. */
   K.turn = (rows, n, tint) => K.surf(n || 16, rows.length - 1, (u, v) => { const q = rows[Math.round(v * (rows.length - 1))], a = u * TAU; return [Math.cos(a) * q[0], q[1], -Math.sin(a) * q[0]]; }, true, tint);
-  /* A round tube through a list of points. r is its radius, or r(v) for one that gets thinner from v = 0 to 1. */
+  /* A round tube through a list of points. r is its radius, or r(v) for one that gets thinner from v = 0 to 1.
+     Each ring's sideways direction a follows on from the ring before it. If it were worked out again at each point, it could
+     jump to the other side where the tube turns to straight up or down, and the tube would pinch to nothing there. */
   K.tube = function (pts, r, n) {
     const p = pts.map((q) => new T.Vector3(q[0], q[1], q[2])), up = new T.Vector3(0.13, 1, 0.07).normalize(), f = [];
-    p.forEach((q, i) => { const d = p[Math.min(p.length - 1, i + 1)].clone().sub(p[Math.max(0, i - 1)]).normalize(), a = d.clone().cross(Math.abs(d.y) > 0.95 ? new T.Vector3(1, 0, 0) : up).normalize(); f.push([q, a, a.clone().cross(d)]); });
+    p.forEach((q, i) => { const d = p[Math.min(p.length - 1, i + 1)].clone().sub(p[Math.max(0, i - 1)]).normalize(), a = i ? f[i - 1][1].clone() : new T.Vector3(); a.addScaledVector(d, -a.dot(d)); if (a.length() < 0.1) a.copy(d).cross(Math.abs(d.y) > 0.95 ? new T.Vector3(1, 0, 0) : up); a.normalize(); f.push([q, a, a.clone().cross(d)]); });
     n = n || 7;
     return K.surf(n, p.length - 1, (u, v) => { const [q, a, b] = f[Math.round(v * (p.length - 1))], t = u * TAU, w = typeof r === "function" ? r(v) : r, c = Math.cos(t) * w, s = Math.sin(t) * w; return [q.x + a.x * c + b.x * s, q.y + a.y * c + b.y * s, q.z + a.z * c + b.z * s]; }, true);
   };

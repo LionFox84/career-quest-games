@@ -1,6 +1,6 @@
 /* The little career town behind the game chooser (since 2026-12-24): a farm, a building site, a signal tower, a clinic,
-   and the street that joins them. Choosing a game on the phone makes the town glide to that game's place.
-   It is pictures, not live 3D, so the first screen stays light. The street is five wide pictures, and each person, car,
+   a food truck, and the street that joins them. Choosing a game on the phone makes the town glide to that game's place.
+   It is pictures, not live 3D, so the first screen stays light. The street is six wide pictures, and each person, car,
    and bird is a small picture on top (hub/town-pics.js, made by tools/town-pics.js). Only transform and opacity change,
    which the browser moves without drawing the page again.
    Places are in the town's own units: x along the street, y up, z toward the viewer. */
