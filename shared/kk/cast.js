@@ -9,6 +9,7 @@ window.GAMES = {
   vg: { name: "Valley Grower", style: "3D clay" },
   bic: { name: "Build-It Crew", style: "2D gameplay, 3D character pictures" },
   ss: { name: "Signal Squad", style: "2D gameplay, 3D character pictures" },
+  ou: { name: "Order Up!", style: "3D clay" },
   hub: { name: "Career Phone (game chooser)", style: "3D character picture" },
   mini: { name: "Career mini games", style: "3D in the scene, and pictures of the 3D character everywhere else" },
   kit: { name: "Shared parts", style: "Base bodies and props" }
@@ -153,6 +154,18 @@ window.STATUS = {
   add({ id: "SS-ROBOTICS", game: "ss", name: "Robotics Engineer", status: "pic", extras: ["goggles", "robot"],
     kk: kk("Barbarian", "Rogue", person(S[2], "#3E2723", "#58677A", BLACK), coveralls("#455A64", null, "#43C59E"), { boots: true }), notes: "Slate coveralls with a green patch, safety goggles, work boots, and a small robot." });
 
+  /* ---------- Order Up! ---------- */
+  add({ id: "OU-COACH", game: "ou", name: "Nico (food truck owner, coach)", status: "world", extras: ["mustache", "apron"],
+    kk: kk("Knight", "Rogue", person(S[3], "#2B1B12", DENIM, BLACK), striped("#D9604F", "#F4F1EA")), notes: "Red T-shirt with a cream stripe, brown apron, jeans, and a mustache. Owns the food truck, stands in the kitchen, and guides the player." });
+
+  add({ id: "OU-OWNER", game: "ou", name: "Small Business Owner", status: "pic", extras: ["shorthair", "cashbox"],
+    kk: kk("Barbarian", "Rogue", person(S[5], "#1B1B1B", "#58677A", BLACK), cardigan("#EDB84A", "#F4F1EA")), notes: "Gold cardigan over a white shirt, slate pants, short hair, and a teal cash box with coins." });
+  add({ id: "OU-MARKETING", game: "ou", name: "Marketing Specialist", status: "pic", extras: ["ponytail", "megaphone"], tint: { tie: "#2F8F92" },
+    kk: kk("Mage", "Mage", person(S[2], "#3E2723", DENIM, WHITE), coat("#D9604F", "#F4F1EA", 0.44)), notes: "Coral blazer over a white shirt, jeans, sneakers, a ponytail with a teal tie, and a megaphone." });
+  add({ id: "OU-PLANNER", game: "ou", name: "Event Planner", status: "pic", extras: ["headset", "clipboard"],
+    kk: kk("Ranger", "Rogue", person(S[1], "#6D4C41", "#3F4652", BLACK), polo("#8E6FC0", "#EDE4FF")), notes: "Purple polo with a light collar, dark pants, a headset with a microphone, and a clipboard for the schedule." });
+  add({ id: "OU-BOOKKEEPER", game: "ou", name: "Bookkeeper", status: "pic", extras: ["bun", "glasses", "ledger"],
+    kk: kk("Rogue", "Mage", person(S[6], "#1B1B1B", "#6B5E57", BLACK), cardigan("#5FA052", "#FFF3D2")), notes: "Green cardigan over a cream shirt, round glasses, hair in a bun, and an open ledger with rows of numbers." });
 
 
 

@@ -236,8 +236,8 @@ button.bd-item { font: inherit; color: inherit; background: none; border: 0; mar
 .pp::before { content: ""; position: absolute; left: 42.4%; top: 0; bottom: 0; width: 26px; margin-left: -13px; background: linear-gradient(90deg, transparent, rgba(74, 47, 27, .16) 48%, rgba(74, 47, 27, .16) 52%, transparent); }
 .pp-page { display: flex; flex-direction: column; min-width: 0; } .pp-page:first-child { padding-right: 26px; } .pp-page:last-child { padding-left: 28px; }
 .pp-page h2 { font-size: 30px !important; } .cq-panel .pp-page h3 { font-size: 24px; color: var(--s-ink); } .pp-page p { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--s-soft); margin: 2px 0 10px; }
-.pp-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 0 10px; }
-.pp-game { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: center; }
+.pp-games { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; padding: 8px 0 10px; }
+.pp-game { flex: 0 0 calc((100% - 8px) / 3); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: center; }
 .pp-n { margin-top: auto; font-weight: 900; white-space: nowrap; } .pp-n i { font-style: normal; color: #B36B00; margin-right: 3px; }
 .pp-badges { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px 10px; min-height: 84px; margin-top: 4px; padding: 8px; border: 3px dashed #D9B36C; border-radius: 14px; background: #FBEFCB; }
 .pp-badges p { margin: 0; align-self: center; text-align: center; }

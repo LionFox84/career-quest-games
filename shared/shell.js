@@ -7,7 +7,10 @@
   let current = { name: "title", arg: null };
 
   /* ---------- Router ---------- */
+  /* On these screens the student is still choosing, so the theme tune plays and no place is heard (Chris, 2026-12-26) */
+  const choosing = (name, arg) => ["title", "board", "crew", "mode", "locked"].includes(name) || (name === "endless" && !arg);
   KIT.go = function (name, arg) {
+    KIT.inPlace(!choosing(name, arg));
     KIT.runLeave();
     KIT.stopSpeaking();
     document.querySelectorAll(".confetti").forEach((c) => c.remove());
@@ -71,7 +74,7 @@
   };
   /* One Sound button that opens the switches, so the bar stays short. Escape or a choice anywhere else closes it. */
   KIT.soundMenu = function () {
-    const rows = [["sound", "sound_fx"], ["background", "sound_bg"], ["music", "sound_music"]].filter(([key]) => key !== "music" || KIT.hasMusic).map(([key, word]) => KIT.toggleBtn(key, t(word)));
+    const rows = [["sound", "sound_fx"], ["background", "sound_bg"], ["music", "sound_music"]].map(([key, word]) => KIT.toggleBtn(key, t(word)));
     const pop = h("div", { class: "sound-pop", id: "soundPop", role: "group", "aria-label": t("sound"), hidden: true }, rows);
     const b = h("button", { type: "button", class: "tb-btn sound-btn", "aria-expanded": "false", "aria-controls": "soundPop", onclick: () => { sfx.tap(); show(pop.hidden); } }, t("sound"));
     const box = h("div", { class: "sound-menu" }, b, pop);
@@ -93,7 +96,7 @@
     const hub = document.querySelector(".hub-btn");
     if (hub) hub.hidden = inside;
     const lang = document.querySelector(".lang-btn");
-    if (lang) lang.hidden = current.name === "job" || current.name === "replay";
+    if (lang) lang.hidden = current.name === "job" || current.name === "replay" || (current.name === "endless" && !!current.arg);
   };
 
   /* ---------- Title ---------- */

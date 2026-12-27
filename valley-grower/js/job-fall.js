@@ -60,7 +60,7 @@
           reveal: t("fa1_reveal", { n, c, m: n * c }), example: () => KIT.vgEx.crates(),
           good: t("fa1_good", { n, c, m: n * c }),
           done: (star) => {
-            stars[0] = star ? 1 : 0;
+            stars[0] = sh.star(0, star);
             const load = s("g", { class: "drive" });
             truck.replaceWith(load); load.append(truck);
             crateLayer.querySelectorAll(".crate-btn").forEach((g, k) => { if (crates[k].where === "truck") load.append(g); });
@@ -99,7 +99,7 @@
         hints: [t("fa2_h1", vars), t("fa2_h2", vars)],
         reveal: t("fa2_reveal", vars), example: () => KIT.vgEx.change(),
         good: t("fa2_good", vars),
-        done: (star) => { stars[1] = star ? 1 : 0; setTimeout(() => sh.nextButton(t("next"), round3), 800); }
+        done: (star) => { stars[1] = sh.star(1, star); setTimeout(() => sh.nextButton(t("next"), round3), 800); }
       });
     }
 
@@ -119,7 +119,7 @@
         reveal: t("fa3_reveal", { s: sd, w, c, e, p }), example: () => KIT.vgEx.profit(),
         good: t("fa3_good", { p }),
         done: (star) => {
-          stars[2] = star ? 1 : 0;
+          stars[2] = sh.star(2, star);
           port.ship.classList.add("sail"); sfx.horn();
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["agbiz"], msg: t("fa_done_msg") })), 1400);
         }

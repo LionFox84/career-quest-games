@@ -217,7 +217,7 @@
         },
         reveal: () => { grid.each((r, c) => { if (!given(r, c)) { const [tr, tc] = twin(r, c); grid.set(r, c, grid.get(tr, tc)); } }); wrongCells(); return t("sp1_reveal"); },
         good: t("sp1_good"),
-        done: (star) => { paint.lock(); stars[0] = star ? 1 : 0; setTimeout(() => sh.nextButton(t("next"), round2), 800); }
+        done: (star) => { paint.lock(); stars[0] = sh.star(0, star); setTimeout(() => sh.nextButton(t("next"), round2), 800); }
       }));
     }
 
@@ -248,7 +248,7 @@
       AD.ask(sh, "sprite", {
         unit: t("u_lines"), answer: n, hints: [t("sp2_h1"), t("sp2_h2")], reveal: t(n ? "sp2_reveal" : "sp2_reveal0", { n }), good: t(n ? "sp2_good" : "sp2_good0", { n }),
         example: symExample,
-        done: (star) => { stars[1] = star ? 1 : 0; tools.clear(); drawLines(sh.svg, grid, rows); setTimeout(() => sh.nextButton(t("next"), round3), 800); }
+        done: (star) => { stars[1] = sh.star(1, star); tools.clear(); drawLines(sh.svg, grid, rows); setTimeout(() => sh.nextButton(t("next"), round3), 800); }
       });
     }
 
@@ -262,7 +262,7 @@
         answer: p.answer, hints: [t("sp3_h1", v), t(p.ask === 6 ? "sp3_h2_skip" : "sp3_h2", v)], reveal: t(p.ask === 6 ? "sp3_reveal_skip" : "sp3_reveal", v), good: t("sp3_good", v),
         example: patternExample,
         done: (star) => {
-          stars[2] = star ? 1 : 0; strip.fill();
+          stars[2] = sh.star(2, star); strip.fill();
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["gameart", "ux"], msg: t("sp_done_msg") })), 800);
         }
       });

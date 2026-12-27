@@ -3,21 +3,26 @@
   const { h, s, t, sfx, store } = KIT;
 
   /* ---------- On-screen number pad (also takes keyboard digits) ---------- */
+  /* o.digits: how many digits can be typed, 4 unless a game asks for more. Then the number also gets its commas. */
   KIT.Numpad = function (o) {
     let val = "";
-    let disabled = false, locked = false;
+    let disabled = false, locked = false, lockedAt = 0;
     const out = h("output", { class: "np-value", "aria-label": t("np_label") });
     const unit = h("span", { class: "np-unit" }, o.unit || "");
     const display = h("div", { class: "np-display" }, out, unit);
     const pad = h("div", { class: "np-keys" });
-    const render = () => { out.textContent = val || "?"; display.classList.toggle("empty", !val); };
+    const render = () => { out.textContent = val.replace(/\B(?=(\d{3})+$)/g, o.digits ? "," : "") || "?"; display.classList.toggle("empty", !val); };
     const press = (k) => {
       if (disabled) return;
       /* The coach is talking: the first tap sends the coach away. A number still counts, so typing 24 gives 24. */
-      if (locked) { if (o.onLocked) o.onLocked(); if (locked || k === "del" || k === "ok") return; }
+      if (locked) {
+        if (k === "ok" && performance.now() - lockedAt < KIT.SECOND_CLICK) return;   // the second half of a double click on Check
+        if (o.onLocked) o.onLocked();
+        if (locked || k === "del" || k === "ok") return;
+      }
       if (k === "del") val = val.slice(0, -1);
       else if (k === "ok") { if (val) o.onSubmit(parseInt(val, 10)); return; }
-      else if (val.length < 4) val = (val === "0" ? "" : val) + k;
+      else if (val.length < (o.digits || 4)) val = (val === "0" ? "" : val) + k;
       sfx.tap(); calm(); render();
     };
     const calm = () => display.classList.remove("shake");   // the red box is for the last answer, not the next one
@@ -47,7 +52,7 @@
       disable() { disabled = true; el.classList.add("done"); document.removeEventListener("keydown", onKey); },
       setValue(v) { val = String(v); render(); },
       /* Pause the pad while the coach is talking over the scene */
-      lock(on) { locked = !!on; el.classList.toggle("locked", locked); },
+      lock(on) { if (on && !locked) lockedAt = performance.now(); locked = !!on; el.classList.toggle("locked", locked); },
       setUnit(u) { unit.textContent = u || ""; },
       /* Mark the pad as answering the coach's practice question, not the real one */
       practice(on) { el.classList.toggle("practice", !!on); tag.hidden = !on; }
@@ -173,11 +178,11 @@
        Students look at the scene, not the side panel, so help and praise show up there.
        guide(): the coach pops up with a hint, an example, or the answer, and reads it aloud when Sound is on.
        cheer(): the coach cheers after a right answer, with a new praise line each time and a count of answers in a row. */
-    let guideEl = null, guideDone = null, guideFrom = null;
+    let guideEl = null, guideDone = null, guideFrom = null, guideAt = 0;
     const closeGuide = (silent) => {
       if (!guideEl) return;
       /* The keyboard goes back to where the student was working */
-      if (guideEl.contains(document.activeElement) && guideFrom && guideFrom.isConnected) setTimeout(((el) => () => { if (!guideEl && document.activeElement === document.body) el.focus({ preventScroll: true }); })(guideFrom), 0);
+      if (guideEl.contains(document.activeElement) && guideFrom && guideFrom.isConnected) setTimeout(((el) => () => { if (guideEl || document.activeElement !== document.body) return; const to = el.disabled ? work.querySelector(".btn.primary:not(:disabled)") || work.querySelector("button:not(:disabled)") : el; if (to) to.focus({ preventScroll: true }); })(guideFrom), 0);
       guideEl.remove(); guideEl = null; root.classList.remove("has-guide");
       stage.removeEventListener("pointerdown", outside, true);
       const fn = guideDone; guideDone = null;
@@ -185,7 +190,7 @@
       if (!silent) KIT.stopSpeaking();
       if (fn && !silent) fn();
     };
-    function outside(e) { if (guideEl && !guideEl.contains(e.target) && !guideEl.classList.contains("sticky")) closeGuide(); }
+    function outside(e) { if (guideEl && performance.now() - guideAt > KIT.SECOND_CLICK && !guideEl.contains(e.target) && !guideEl.classList.contains("sticky")) closeGuide(); }
     /* o: { kind: "hint" | "reveal" | "example" | "together", title, button, onClose, sticky (stays until told to close), more: [label, fn] } */
     function guide(html, o) {
       o = o || {};
@@ -207,7 +212,7 @@
           h("div", { class: "guide-btns" },
             KIT.canSpeak ? h("button", { type: "button", class: "speak", "aria-label": t("read_aloud"), title: t("read_aloud"), onclick: say }, speakerIcon()) : null,
             ok, more)));
-      guideDone = o.onClose || null;
+      guideDone = o.onClose || null; guideAt = performance.now();
       /* In the warm look the help takes the place of the coach's large bubble, which lies across the scene and the
          strip below it, so it hangs from the whole job and not from the scene alone (shared/warm.css) */
       endCheer(); if (document.body.classList.contains("warm")) { root.append(guideEl); root.classList.add("has-guide"); } else stage.append(guideEl);
@@ -278,6 +283,12 @@
         roundText.textContent = t("round_of", { n: i + 1, total: o.rounds });
         api.setTrack(null);
         closeGuide(true);
+      },
+      /* A round ended, and won says if it earned its star. The star is saved right away, so a student who leaves early
+         keeps it (Chris, 2026-12-26). Every job calls this when a round's last answer is in. Gives 1 or 0. */
+      star(i, won) {
+        if (won && isJob) { store.recordStars(o.id, [0, 1, 2].map((k) => (k === i ? 1 : 0))); KIT.updateTopbar(); }
+        return won ? 1 : 0;
       },
       /* Adaptive difficulty: show the level for the skill this round practices (see shared/adapt.js) */
       setTrack(tr) { track = tr; lvlEl.replaceChildren(tr ? KIT.adapt.badge(tr) : ""); },
@@ -368,7 +379,7 @@
             { kind: "example", title: t("guide_tg_title"), onClose: back, button: t("guide_try_yours") });
         }
         const np = KIT.Numpad({
-          unit: q.unit,
+          unit: q.unit, digits: q.digits,
           onLocked: () => closeGuide(),
           onSubmit: (n) => {
             if (practice) { practiceAnswer(n); return; }

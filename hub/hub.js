@@ -3,7 +3,7 @@
    dock along the bottom (since 2026-12-22).
    Tapping an app opens its page beside the phone. Kristen talks in one speech bubble at the top. She is a nod to the
    CTE director for Fresno Unified (cast ID HUB-KRISTEN, picture in hub/pics-hub.js).
-   The game apps show an object in the style of the logo (hard hat, tractor, robot, clinic), not a person.
+   The game apps show an object in the style of the logo (hard hat, tractor, robot, clinic, food truck), not a person.
 
    Every app is one entry in APPS, and every game is open from the start.
 
@@ -30,6 +30,9 @@
     { id: "cr", url: "clinic-rush/index.html", key: "clinicRush.v1", path: "path_health", tile: "#6FC9BD", ring: "#0E8A9A", scene: () => art.crTitle(), portrait: ["think", "comm", "empathy", "adapt"], is3D: true,
       skills: [["sk_roots", ["L44b"]], ["sk_units", ["4MDA1"]], ["sk_measure", ["4MDA2"]], ["sk_fracadd", ["4NFB3"]], ["sk_muldiv", ["4NBT4", "4NBT5", "4NBT6"]], ["sk_rules", ["4OAC5"]], ["sk_multistep", ["4OAA3"]]],
       careers: [["medassist", () => art.clinic.medassist()], ["nurse", () => art.clinic.nurse()], ["pharmtech", () => art.clinic.pharmtech()], ["labsci", () => art.clinic.labsci()], ["pt", () => art.clinic.pt()], ["doctor", () => art.clinic.doctor()], ["emt", () => art.clinic.emt()]] },
+    { id: "ou", url: "order-up/index.html", key: "orderUp.v2", path: "path_business", tile: "#F4A3B8", ring: "#C0436A", portrait: ["think", "comm", "adapt"], is3D: true,
+      skills: [["sk_scoops", ["4NFB4"]], ["sk_compfrac", ["4NFA2"]], ["sk_times", ["4OAA2"]], ["sk_decimals", ["4NFC5", "4NFC6", "4NFC7"]]],
+      careers: [["owner", () => art.ouCrew.owner()], ["marketing", () => art.ouCrew.marketing()], ["planner", () => art.ouCrew.planner()], ["bookkeeper", () => art.ouCrew.bookkeeper()]] },
     /* Shutter Scouts is on hold (2026-12-06): its app is off the phone, its files stay in shutter-scouts/. See docs/DECISIONS.md. */
   ];
 
@@ -88,7 +91,7 @@
   };
 
   /* The game apps: one chunky object each, outlined in the logo's dark brown. The hard hat, tractor, and clinic are the
-     ones on the logo. Signal Squad is not on the logo, so it gets a robot drawn the same way. */
+     ones on the logo. Signal Squad and Order Up! are not on the logo, so they get a robot and a food truck drawn the same way. */
   const obj = (kids) => s("svg", { viewBox: "0 0 64 64", class: "cq-ico", stroke: "#4A2F1B", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round", "aria-hidden": "true" }, kids);
   const GAME_ICON = {
     bic: () => obj([
@@ -117,7 +120,18 @@
       s("rect", { x: 22, y: 4.5, width: 20, height: 18, rx: 3.5, fill: "#FFFFFF" }),
       s("path", { d: "M29.5 7.5h5v3.5H38v5h-3.5v3.5h-5V16H26v-5h3.5z", fill: "#D9433F", stroke: "none" }),
       s("rect", { x: 26, y: 37, width: 12, height: 19, rx: 2, fill: "#6FB7F0", "stroke-width": 2 }),
-      s("rect", { x: 12.5, y: 35, width: 9, height: 9, rx: 2, fill: "#CDE9F2", "stroke-width": 2 }), s("rect", { x: 42.5, y: 35, width: 9, height: 9, rx: 2, fill: "#CDE9F2", "stroke-width": 2 })])
+      s("rect", { x: 12.5, y: 35, width: 9, height: 9, rx: 2, fill: "#CDE9F2", "stroke-width": 2 }), s("rect", { x: 42.5, y: 35, width: 9, height: 9, rx: 2, fill: "#CDE9F2", "stroke-width": 2 })]),
+    ou: () => obj([
+      s("path", { d: "M43 25h8.5a4 4 0 0 1 3.6 2.3L60 37v12H43z", fill: "#38A3A5" }),
+      s("path", { d: "M47.5 29h4.2l3.6 7.5h-7.8z", fill: "#CDE9F2", "stroke-width": 2 }),
+      s("rect", { x: 4, y: 11, width: 41, height: 38, rx: 4, fill: "#38A3A5" }),
+      s("rect", { x: 9, y: 22, width: 30, height: 14, rx: 2, fill: "#5B3A26", "stroke-width": 2 }),
+      s("path", { d: "M17 35.5c0-9 13-9 13 0z", fill: "#FFC83D", "stroke-width": 2 }),
+      s("path", { d: "M7 16h34v7a4.25 4.25 0 0 1-8.5 0 4.25 4.25 0 0 1-8.5 0 4.25 4.25 0 0 1-8.5 0 4.25 4.25 0 0 1-8.5 0z", fill: "#FFFDF4" }),
+      s("path", { d: "M15.5 16H24v7a4.25 4.25 0 0 1-8.5 0zM32.5 16H41v7a4.25 4.25 0 0 1-8.5 0z", fill: "#D9433F", "stroke-width": 2 }),
+      s("rect", { x: 6.5, y: 35.5, width: 35, height: 4.5, rx: 2, fill: "#E9B872", "stroke-width": 2 }),
+      s("circle", { cx: 16, cy: 50, r: 7, fill: "#3A3F4A" }), s("circle", { cx: 16, cy: 50, r: 2.6, fill: "#FFF6DC", "stroke-width": 1.5 }),
+      s("circle", { cx: 48, cy: 50, r: 7, fill: "#3A3F4A" }), s("circle", { cx: 48, cy: 50, r: 2.6, fill: "#FFF6DC", "stroke-width": 1.5 })])
   };
   /* Kristen's picture is taken of her 3D character. The flat drawing is only for when the picture file is missing. */
   const kristen = art.withPic(KIT.hubPics, "kristen", "#FBE9B7", () => art.person({ hatStyle: "none", skin: "#C68642", hair: "#3E2723", shirt: "#2F3E5C", stripes: false, bg: "#FBE9B7" }));
@@ -134,7 +148,7 @@
   const GAME_SPOTS = 6;
   let sel = APPS.some((a) => a.id === hub.app && !a.run) ? hub.app : "bic";
 
-  KIT.music("hub/theme.js");
+  KIT.inPlace(false);   // the theme tune plays here (shared/sounds.js)
 
   /* The top corner: language, sound, and read-aloud (the Demo button adds itself, see shared/demo.js) */
   KIT.buildTopbar = function () {
@@ -307,7 +321,8 @@
       ["g_bic", ["4MDA3", "4MDA2", "4OAA3", "ETS1_1", "ETS1_3", "ESS3_2"], GAMES[0].portrait],
       ["g_vg", ["4NFA1", "4NFB3", "4NBT5", "4NBT6", "4MDA2", "4OAA3", "LS1_1", "HSS446", "HSS447"], GAMES[1].portrait],
       ["g_ss", ["PS4_3", "ETS1_3", "4GA3", "4OAC5", "4OAA3"], GAMES[2].portrait],
-      ["g_cr", ["L44b", "4MDA1", "4MDA2", "4NFB3", "4NBT4", "4NBT5", "4NBT6", "4OAC5", "4OAA3"], GAMES[3].portrait]
+      ["g_cr", ["L44b", "4MDA1", "4MDA2", "4NFB3", "4NBT4", "4NBT5", "4NBT6", "4OAC5", "4OAA3"], GAMES[3].portrait],
+      ["g_ou", ["4NFB4", "4NFA2", "4OAA2", "4NFC5", "4NFC6", "4NFC7"], GAMES[4].portrait]
     ];
     m = KIT.modal(h("div", { class: "teacher" },
       h("h2", {}, t("teach_title")),

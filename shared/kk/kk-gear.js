@@ -328,6 +328,7 @@
     }, !o.from, (u, v) => { const [t, side] = row(v), l = lock(o.from + u * wide, t); return K.times(base, side < 0 ? 0.7 : 1.04 - Math.min(1, t * 3) * 0.26 * Math.pow(1 - l, 2)); });
   }
   const SOFT = {
+    /* ----- Order Up!'s career people ----- */
     /* A small open cash box: a tray of coins with the lid standing up behind it */
     cashbox(g) {
       const K = V.clay;
@@ -336,13 +337,15 @@
         [[-0.14, 0.04], [0, 0.07], [0.14, 0.03], [-0.07, -0.06], [0.08, -0.07]].forEach(([x, z], i) => b.put(K.turn([[0, 0.03], [0.06, 0.03], [0.07, 0.015], [0.06, 0], [0, 0]], 14), i % 3 ? "#FFC83D" : "#E59550", x, 0.105 + (i % 2) * 0.012, z, 0, 0.12 * (i % 3 - 1)));
       }), "handslot.l", [-0.02, 0.06, 0.24]);
     },
-    /* A megaphone: a wide bell, a round back, and a grip under it */
+    /* A megaphone: a wide bell, a round back, and a grip under it. It points out to the side, so its cone shows from the front */
     megaphone(g) {
       const K = V.clay;
-      g.carry(clayMesh((b) => {
+      const horn = clayMesh((b) => {
         b.put(K.turn([[0.215, 0.3], [0.24, 0.31], [0.25, 0.28], [0.09, -0.12], [0.1, -0.16], [0.09, -0.27], [0, -0.27]], 24), "#FBF4E6", 0, 0, 0.1, 0, Q).put(K.turn([[0.256, 0.32], [0.268, 0.295], [0.252, 0.262]], 24), "#D9604F", 0, 0, 0.1, 0, Q);
         b.put(K.turn([[0, 0.16], [0.13, 0.17], [0.222, 0.304]], 22), "#B9493C", 0, 0, 0.1, 0, Q).put(K.turn([[0.104, 0], [0.114, -0.03], [0.114, -0.09], [0.104, -0.12]], 20), "#D9604F", 0, 0, -0.04, 0, Q).box("#3A3F4A", 0.07, 0.2, 0.09, 0, -0.15, -0.02, 0, 0.12, 0, 0.03);
-      }), "handslot.r", [0, 0.16, 0.06]);
+      });
+      horn.rotation.y = -1.05;
+      g.carry(horn, "handslot.r", [-0.07, 0.16, 0.08]);
     },
     /* A thick ledger with a green cover, open to two pages of rows */
     ledger(g) {

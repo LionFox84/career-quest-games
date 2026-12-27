@@ -1,0 +1,75 @@
+/* My Food Truck (truck.html): the food truck business's own pieces. The kit's pieces are in ../shared/mini.css and
+   ../shared/mini-more.css, and the rush's are in game.css. */
+.yard-stage.flat { background: #A5D46A; }
+.yard .crew-svg { position: relative; }
+.yard-stage .farm-hud { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; left: 8px; }
+.yard .crew-body { display: flex; flex-direction: column; gap: 6px; }
+.yard .panel-head h2 { font-size: 26px; }
+.happy-pill { font-weight: 900; font-size: 15px; background: #FFE9A8; border: 2px solid var(--yellow-dark); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.truck-hit, .name-hit { cursor: pointer; }
+.name-pen circle { fill: #FFC83D; stroke: #4A2F1B; stroke-width: 2.5; } .name-pen path { fill: #4A2F1B; } .name-hit:hover .name-pen circle { fill: #FFE08A; }
+
+/* Naming the truck */
+.namer h2 { margin: 0 0 8px; padding-right: 48px; }
+.tn-shown { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 12px; padding: 9px 14px; background: #FBF4E6; border: 4px solid var(--paint); border-radius: 18px; color: var(--paint); font-size: 30px; line-height: 1.15; text-align: center; } .tn-mark { font-size: 24px; color: #B26A00; } .tn-mark:empty { display: none; }
+.tn-rows { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; } .tn-row > b { display: block; margin-bottom: 3px; font-size: 16px; } .tn-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tn-opt { min-height: 48px; padding: 6px 14px; border: 3px solid #8A5A34; border-radius: 14px; background: #FFFEF8; color: #4A2F1B; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; } .tn-opt:hover { background: #FFF6DC; } .tn-opt[aria-pressed="true"] { background: #FFC83D; border-color: #4A2F1B; box-shadow: inset 0 0 0 2px #FFF6DC; }
+@media (max-height: 699px) { .tn-shown { font-size: 25px; padding: 5px 12px; margin-bottom: 8px; } .tn-rows { gap: 6px; margin-bottom: 9px; } .tn-row > b { margin-bottom: 1px; } }
+
+/* Nico's messages in the yard: the buttons sit below the words, on the right */
+.warm.mini .mini-say .guide-btns { margin-top: 12px; max-width: none; justify-content: flex-end; } .warm.mini .mini-say .guide-btns .btn { flex: 0 0 auto; } .warm.mini .mini-say .guide-btns .speak { margin-right: auto; }
+/* The name tab hangs over the bubble's top edge, so nothing may cut it off */
+.warm.mini .mini-say { top: 26px; } .warm.mini .mini-say .guide-bubble { overflow: visible; max-height: none; }
+/* The buttons at the top of the yard wait while a message is up, unless the picture is wide enough for both */
+@media (max-width: 1919px) { .yard-stage:has(> .mini-say) .farm-hud { visibility: hidden; } }
+
+/* Where to park */
+.offer { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 10px; min-height: 84px; box-shadow: var(--shadow); }
+.offer:hover, .offer:focus-visible { background: #FFF3C4; }
+.offer:active { transform: translateY(2px); }
+.offer.party { background: #F3ECFF; }
+.offer-pic { width: 58px; height: 58px; flex-shrink: 0; }
+.offer-pic svg, .offer-pic img, .dish-pic svg { width: 100%; height: 100%; display: block; }
+.offer-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.offer-txt b { font-size: 18px; }
+.offer-pay { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+
+/* The menu board */
+.sheet { margin: 0; font-size: 16px; font-weight: 800; }
+.dish { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; text-align: left; background: #fff; border: 3px solid #C9D3C0; border-radius: 14px; padding: 2px 10px; }
+.dish.on { border-color: var(--ink); background: #FFF8E1; }
+button.dish:hover, button.dish:focus-visible { background: #FFF3C4; }
+.dish-pic { width: 40px; height: 40px; flex-shrink: 0; }
+.dish-txt { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; } .dish-txt .price { vertical-align: -4px; }
+.dish-txt b { display: block; font-size: 17px; }
+.dish-txt b::first-letter, .sales-list b::first-letter { text-transform: uppercase; }
+.dish-like { color: #B3261E; font-size: 14px; white-space: nowrap; }
+.dish-mark { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 900; border: 2px solid var(--ink-soft); color: var(--ink-soft); }
+.dish.on .dish-mark { background: #2E9E5B; border-color: #1D7A43; color: #fff; }
+
+/* The bookkeeper's sales chart */
+.sales-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sales-list li { display: grid; grid-template-columns: 40px 118px 1fr auto; align-items: center; gap: 10px; font-size: 16px; }
+.sales-list b { display: inline-block; }
+.sales-track { height: 22px; background: #EFE7D6; border-radius: 6px; overflow: hidden; }
+.sales-track i { display: block; height: 100%; background: #2F8F92; border-radius: 0 6px 6px 0; }
+
+/* A rush in the mini game has no standard to show, and one round. Its scene and help sit where they do in the shifts
+   (the same numbers as the rules for the main games in ../shared/screens.css). */
+.warm .job.ou-truck .panel .std, .ou-truck .panel .round-text { display: none; }
+@media (min-width: 1181px) {
+  .warm.mini .job.ou-truck .stage { margin-top: 88px; }
+  .warm.mini .job.ou-truck.has-guide .stage { margin-top: max(88px, calc(var(--guide-h, 120px) - 2px)); }
+}
+@media (max-width: 1180px) {
+  .warm.mini .job.ou-truck > .guide { left: 12px; right: calc(var(--w-panel, 360px) + 26px); bottom: 12px; }
+  .warm.mini .job.ou-truck.has-guide .stage { margin-bottom: calc(var(--guide-h, 150px) + 12px); }
+}
+
+@media (max-height: 619px) {
+  .offer { min-height: 62px; padding: 3px 8px; } .offer-txt { font-size: 14px; line-height: 1.2; } .offer-txt b { font-size: 16.5px; }
+  .offer-pic { width: 44px; height: 44px; }
+  .yard .crew-body { gap: 5px; }
+  .dish { min-height: 46px; padding: 2px 8px; gap: 8px; } .yard .panel-head h2 { font-size: 21px; } .yard .panel-meta { margin-top: 0; }
+  .dish-pic { width: 32px; height: 32px; }
+}

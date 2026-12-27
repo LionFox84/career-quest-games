@@ -80,7 +80,7 @@
           reveal: t("f1_reveal", { w: W, h: H, p: P }), example: () => EX.perim("f1_reveal"),
           good: t("f1_good", { p: P }),
           done: (star) => {
-            stars[0] = star ? 1 : 0;
+            stars[0] = sh.star(0, star);
             sh.svg.append(lbl(f, W / 2, 0, 0, -34, W + " " + t("u_ft")), lbl(f, W, H / 2, 52, 0, H + " " + t("u_ft")));
             setTimeout(() => sh.nextButton(t("next"), round2), 700);
           }
@@ -109,7 +109,7 @@
         onWrong: () => { KIT.bicLight(sh.svg, f, W, H); },
         done: (star) => {
           KIT.bicLight(sh.svg);
-          stars[1] = star ? 1 : 0;
+          stars[1] = sh.star(1, star);
           sh.svg.append(art.fenceAround(f)); sfx.hammer();
           setTimeout(() => sh.nextButton(t("next"), round3), 1500);
         }
@@ -138,7 +138,7 @@
         onWrong: (n) => { KIT.bicLight(sh.svg, f, L, n > 1 ? "?" : null); },   // first the two long sides, then the two short ones
         done: (star) => {
           KIT.bicLight(sh.svg);
-          stars[2] = star ? 1 : 0;
+          stars[2] = sh.star(2, star);
           qLabel.replaceWith(lbl(f, L, Wd / 2, 56, 0, Wd + " " + t("u_ft"), { fill: "#C8F7C5" }));
           sh.svg.append(art.fenceAround(f)); sfx.hammer();
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["carpenter"], msg: t("f_done_msg") })), 1500);

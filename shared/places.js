@@ -2,13 +2,13 @@
    Pictures come from each game's js/places-*.js and its character pictures. */
 (function () {
   const { h } = KIT;
-  const SHORT = { "build-it-crew": "bic", "valley-grower": "vg", "signal-squad": "ss", "clinic-rush": "cr" };
+  const SHORT = { "build-it-crew": "bic", "valley-grower": "vg", "signal-squad": "ss", "clinic-rush": "cr", "order-up": "ou" };
   const WORK = {   // where each career person works
     carpenter: "fence", designer: "tile", engineer: "porch", welder: "steel",
     farmer: "spring", envsci: "summer", agmech: "truck", agbiz: "fall",
     coder: "code", gameart: "sprite", ux: "mini", robotics: "robot",
     medassist: "front", nurse: "exam", pharmtech: "pharm", labsci: "lab", pt: "rehab", doctor: "cardio", emt: "amb",
-    owner: "market", marketing: "ballpark", planner: "fair", bookkeeper: "mini"
+    owner: "market", marketing: "ballpark", planner: "fair", bookkeeper: "mini",
   };
   KIT.short = KIT.GAME ? SHORT[KIT.GAME.id] : null;
   const url = (g, id) => ((KIT.places || {})[g] || {})[id];

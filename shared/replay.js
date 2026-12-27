@@ -167,7 +167,7 @@
       sh.setPrompt(p.prompt);
       if (rush) timer = startTimer(p.secs + (store.s.settings.autoRead || KIT.lang() !== "en" ? 15 : 0));
       sh.askNumber({
-        unit: p.unit, answer: p.answer, hints: p.hints, reveal: p.reveal, good: p.good, example: p.example,
+        unit: p.unit, digits: p.digits, answer: p.answer, hints: p.hints, reveal: p.reveal, good: p.good, example: p.example,
         tries: daily ? 3 : 2,
         onWrong: (n) => { if (p.miss) p.miss(n, sh.svg); if (daily) return false; wrongNow++; lives--; meta(); return lives <= 0; },
         done: (ok) => {

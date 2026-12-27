@@ -69,7 +69,7 @@
       const v = { list: vals.join(", "), sum: vals.join(" + "), n };
       AD.ask(sh, "code", {
         answer: n, hints: [t("cd1_h1"), t("cd1_h2", v)], reveal: t("cd1_reveal", v), good: t("cd1_good", v), example: codeExample,
-        done: (star) => { stars[0] = star ? 1 : 0; setTimeout(() => sh.nextButton(t("next"), round2), 800); }
+        done: (star) => { stars[0] = sh.star(0, star); setTimeout(() => sh.nextButton(t("next"), round2), 800); }
       });
     }
 
@@ -96,7 +96,7 @@
         check: (wrong) => cur === n ? true : t(cur > n ? "cd2_high" : "cd2_low", { s: cur, n }) + (wrong ? " " + t("cd2_h2", { big: onValues(n, bits)[0] }) : ""),
         reveal: () => { over = true; cur = n; row.set(n); showTotal(); return t("cd2_reveal", v); },
         good: t("cd2_good", v),
-        done: (star) => { over = true; showTotal(); stars[1] = star ? 1 : 0; setTimeout(() => sh.nextButton(t("next"), round3), 800); }
+        done: (star) => { over = true; showTotal(); stars[1] = sh.star(1, star); setTimeout(() => sh.nextButton(t("next"), round3), 800); }
       }));
     }
 
@@ -129,7 +129,7 @@
         reveal: () => { grid.load(rows); mark(); return t("cd3_reveal", { pic: t("pic_" + name) }); },
         good: t("cd3_good", { pic: t("pic_" + name) }),
         done: (star) => {
-          paint.lock(); stars[2] = star ? 1 : 0;
+          paint.lock(); stars[2] = sh.star(2, star);
           setTimeout(() => sh.nextButton(t("continue"), () => sh.finish({ stars, unlocks: ["coder"], msg: t("cd_done_msg") })), 800);
         }
       }));
