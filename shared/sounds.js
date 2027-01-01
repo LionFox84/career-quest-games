@@ -339,8 +339,8 @@
     (e, b, t) => { e.tone(b, t, 2350, 0.22, { to: 2900, vol: 0.3, a: 0.04 }); e.tone(b, t + 0.3, 2250, 0.34, { to: 2100, vol: 0.32, a: 0.04 }); },
     (e, b, t) => { [2700, 3200, 2900, 3600].forEach((f, k) => e.tone(b, t + k * 0.12, f, 0.1, { to: f * rnd(0.85, 1.2), vol: 0.26, a: 0.015 })); }
   ];
-  /* near: no echo, and no bird that says the same thing twice in a row, which sounds like one */
-  const birds = (e, vol, gap, first, near) => { const spots = [-0.7, -0.25, 0.3, 0.75].map((pan, i) => e.bus(vol * (i % 2 ? 0.6 : 1), { pan, wet: near ? 0 : 0.6, space: "hall" })); return now_then(gap, first, (t) => { const i = Math.floor(rnd(0, 4)); BIRDS[i](e, spots[i], t); if (!near && Math.random() < 0.4) BIRDS[i](e, spots[i], t + rnd(0.7, 1.1)); }); };
+  /* No echo, and no bird that says the same thing twice in a row, which sounds like one (Chris, 2026-12-26 and 27) */
+  const birds = (e, vol, gap, first) => { const spots = [-0.7, -0.25, 0.3, 0.75].map((pan, i) => e.bus(vol * (i % 2 ? 0.6 : 1), { pan })); return now_then(gap, first, (t) => { const i = Math.floor(rnd(0, 4)); BIRDS[i](e, spots[i], t); }); };
   const cluck = (e, b, t, long) => { const f = rnd(430, 520), d = long ? 0.28 : 0.07; [1, 2.1].forEach((m, i) => e.tone(b, t, f * m, d, { type: "sawtooth", to: f * m * (long ? 1.35 : 0.72), vol: 0.32 / (i + 1), a: long ? 0.05 : 0.008, lp: 1700, q: 3 })); };
   const hens = (e) => { const b = e.bus(0.085, { pan: 0.45, wet: 0.2 }); return now_then([5, 10], 2.2, (t) => { const n = Math.round(rnd(2, 5)); for (let k = 0; k < n; k++) cluck(e, b, t + k * rnd(0.2, 0.26), false); if (Math.random() < 0.5) cluck(e, b, t + n * 0.25, true); }); };
 
@@ -352,9 +352,9 @@
       now_then([9, 14], 4.4, (t) => { for (let k = 0; k < 6; k++) e.air(saw, t + k * 0.32, 0.2, { f: k % 2 ? 1500 : 2100, to: k % 2 ? 2000 : 1500, q: 1.6, vol: 0.6, a: 0.06 }); }));
   };
   L.port = (e) => {
-    const sea = e.bus(0.055), foam = e.bus(0.03, { pan: 0.3 }), sky = e.bus(0.08, { pan: -0.4, wet: 0.9, space: "hall" }), buoy = e.bus(0.045, { pan: 0.65, wet: 0.8, space: "hall" });
+    const sea = e.bus(0.055), foam = e.bus(0.03, { pan: 0.3 }), gulls = e.bus(0.08, { pan: -0.4 }), buoy = e.bus(0.045, { pan: 0.65, wet: 0.8, space: "hall" });
     return all(now_then([3.4, 4.6], 0, (t) => { e.swell(sea, t, 7, { type: "bandpass", f: 480, q: 0.35 }, [[0.4, 1], [0.6, 0.6]]); e.swell(foam, t + 2.2, 4, { type: "bandpass", f: 2600, q: 0.4 }, [[0.25, 0.8]]); }),
-      now_then([4, 8], 1.4, (t) => { const n = pick([2, 3, 4]); for (let k = 0; k < n; k++) { const s = e.tone(sky, t + k * 0.42, 950, 0.3, { type: "sawtooth", vol: 0.35, a: 0.05, lp: 2600, q: 2 }); s.frequency.linearRampToValueAtTime(1450, t + k * 0.42 + 0.09); s.frequency.linearRampToValueAtTime(900, t + k * 0.42 + 0.33); } }),
+      now_then([4, 8], 1.4, (t) => { const n = pick([2, 3, 4]); for (let k = 0; k < n; k++) { const s = e.tone(gulls, t + k * 0.42, 950, 0.3, { type: "sawtooth", vol: 0.35, a: 0.05, lp: 2600, q: 2 }); s.frequency.linearRampToValueAtTime(1450, t + k * 0.42 + 0.09); s.frequency.linearRampToValueAtTime(900, t + k * 0.42 + 0.33); } }),
       now_then([5, 8], 3, (t) => { bell(e, buoy, t, 69, 0.6, 1); bell(e, buoy, t + 0.7, 69, 0.35, 1); }));
   };
   L.computer = (e) => {
@@ -377,7 +377,7 @@
 
   /* Order Up!'s three places. Chris took out the people talking, the claps, the crates, and the music box, and then the
      echo on the birds (2026-12-26) */
-  L.market = (e) => birds(e, 0.045, [2, 5], 0.6, true);
+  L.market = (e) => birds(e, 0.045, [2, 5], 0.6);
 
   /* The ballpark's organ, far away, and nothing else. Each tune is a list of [piano keys, when, how long], counted in
      beats, after the length of one beat in seconds. Two are old songs that anyone may use: "Take Me Out to the Ball Game"
@@ -449,7 +449,7 @@
       (t) => { e.struck(stand, t, 210, WOOD, 0.9, 1.4); for (let k = 0; k < 6; k++) e.struck(stand, t + 0.09 + k * rnd(0.06, 0.1), rnd(320, 620), WOOD, 0.55 - 0.05 * k, 1.2); },
       (t) => [0, 0.17, 0.34].forEach((x, k) => ding(prize, t + x, 86, k === 2 ? 1 : 0.7, 0.9))
     ]);
-    return all(now_then([36, 36], 1, in_turn(FAIR.map((song) => organ(e, band, song)))), birds(e, 0.045, [6, 10], 3.5, true),
+    return all(now_then([36, 36], 1, in_turn(FAIR.map((song) => organ(e, band, song)))), birds(e, 0.045, [6, 10], 3.5),
       now_then([3.6, 5.2], 19, (t) => { if (t % 36 > 18.5 && t % 36 < 34) games(t); }));
   };
 
